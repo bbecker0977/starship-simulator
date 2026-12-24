@@ -4,6 +4,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), read = f => fs.readFi
 const names = s => s.match(/\['app',[^\]]*\]/)[0].match(/[\w-]+/g), served = names(read('server.mjs')), built = names(read('desktop/build.mjs'));
 check('server and program use the same files', served.join() === built.join());
 const missing = []; for (const n of served) { const s = read(n + '.js'); for (const [, f] of s.matchAll(/(?:from|import) '\.\/([\w-]+)\.js'/g)) if (!served.includes(f)) missing.push(n + ' needs ' + f); } check('every imported file is served', !missing.length, missing.join(', '));
+// the guide for new sessions stays complete
+const guide = read('CLAUDE.md'), gone = [...guide.matchAll(/docs\/[\w-]+\.md/g)].map(m => m[0]).filter(f => !fs.existsSync(path.join(here, f))), arch = read('docs/architecture.md'), untold = served.filter(n => !arch.includes('`' + n + '`') && !arch.includes('`' + n + '.js`')); check('the guide names every document and every file', !gone.length && !untold.length, [...gone, ...untold].join(', '));
 // every file has to be readable as a program
 const errs = (await Promise.all([...served.map(n => n + '.js'), 'server.mjs', 'desktop/main.mjs', 'desktop/build.mjs'].map(f => new Promise(done => { const p = execFile(process.execPath, ['--input-type=module', '--check', '-'], (e, _, err) => done(e ? f + ': ' + err.split('\n').slice(0, 5).join(' ') : '')); p.stdin.end(read(f)); })))).filter(Boolean); check('no syntax errors', !errs.length, errs.join('\n'));
 // the keys: the real handlers of app.js, in a pretend program

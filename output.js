@@ -1,6 +1,6 @@
 // The clean picture for OBS. While an OBS page is watching, every drawn frame is packed into one video picture (colour, below it the transparency when the scene has any, below that the two round webcast instruments),
 // compressed by the graphics card and sent through the local server together with what the webcast graphics need. The OBS page unpacks it and draws the webcast graphics itself, so nothing of the controls can ever get in.
-export const STRIP = 208;
+export const STRIP = 208, LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 export function createOutput({ changed, error }) {
   let ws = null, viewers = 0, ready = null, H = 1080, enc = null, conf = '', codec = '', wantKey = true, sinceKey = 0, stopped = false, last = 0, tmp = null, tx = null, out = null, ox = null, cs = null; const O = {};
   const hellos = new Map(), bad = new Set(); let turn = 0; const W = () => Math.round(H * 16 / 9 / 2) * 2, metas = new Map(), say = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
@@ -16,7 +16,7 @@ export function createOutput({ changed, error }) {
       if (m.viewers != null) { viewers = m.viewers; let left = false; for (const i of hellos.keys()) if (!m.ids.includes(i)) { hellos.delete(i); left = true; } if (!viewers) { turn++; close(); } else if (left) settle(); changed(O); } if (m.hello) { hellos.set(m.id, { h: Math.min(2160, Math.max(480, Math.round((+m.h || 1080) / 2) * 2)), codecs: m.codecs || [] }); if (typeof VideoEncoder === 'undefined') error('This browser can\'t compress video for OBS. Chrome or Edge can.'); else settle(); } if (m.key) wantKey = true; };
     ws.onclose = () => { if (ws !== s) return; viewers = 0; hellos.clear(); turn++; close(); changed(O); if (!stopped) setTimeout(link, 3000); };
   }
-  link();
+  if (LOCAL) link();
   addEventListener('focus', () => { if (stopped) { stopped = false; error('This tab feeds OBS again.'); link(); } });          // two tabs open: the one last used feeds OBS
   return Object.defineProperties(O, Object.getOwnPropertyDescriptors({
     get live() { return viewers > 0 && !!ready; }, get size() { return [W(), H]; },

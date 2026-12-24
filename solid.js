@@ -5,7 +5,7 @@ import { createGimbal, heft, heftB, STOP, HAND } from './rcs.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let RP = null, loading = null;
 // the air on the belly, per kilo and (m/s)²: the same 545 m² as in the free flight, and 200 t of ship and propellant. That makes 77 m/s, 278 km/h, near the ground
 const BELLY = .5 * 1.225 * 545 / 200e3;
-const load = () => loading ??= import('/lib/rapier/rapier.es.js').then(async m => { const k = m.default?.init ? m.default : m; await k.init(); RP = k; }).catch(e => console.warn('Collision engine not available', e.message));
+const load = () => loading ??= import('./lib/rapier/rapier.es.js').then(async m => { const k = m.default?.init ? m.default : m; await k.init(); RP = k; }).catch(e => console.warn('Collision engine not available', e.message));
 
 export function createSolid({ world, radius, spine, walls, version }) {
   // Exact continuous collision against the site's 60,000 triangles took 90 ms a step with a couple of dozen satellites about. Half-length steps with a cheap look-ahead do the same job in 2.

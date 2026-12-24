@@ -1,7 +1,7 @@
 // Face tracking runs here so it never stalls the drawing. Each camera frame comes in, and goes back out
 // together with the landmarks found in that exact frame, so cutouts can't drift from the picture.
 let lm, last = 0;
-const CDN = self.location.origin + '/lib/mediapipe';
+const CDN = '@BASE@lib/mediapipe'; // filled in by the page, which knows its own address
 // The face model has no "tongue out" signal, so look at the picture: a small upright crop from the upper lip down to the chin.
 const TW = 16, TH = 24, cv = new OffscreenCanvas(TW, TH + 1), cx = cv.getContext('2d', { willReadFrequently: true });
 function mouth(bmp, l) {

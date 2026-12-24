@@ -1,0 +1,37 @@
+# How it is put together
+
+`app.js` is the heart: it builds the ship, reads the controls and draws. `step(now, dt)` runs once a frame and calls everything else in a fixed order. The sections are marked `// ---------- name`; search for those.
+
+State worth knowing in `app.js`:
+| Name | Meaning |
+|---|---|
+| `S` | Saved settings (`localStorage.starship3`); `S.gfx`, also called `G`, holds the graphics settings |
+| `fly` | Second of the mission film, −1 when it isn't running. `after` = it has ended |
+| `sim` | The hand-flown flight; `sim.s` is its state |
+| `fall.game` | The landing game |
+| `ctl` | Manual control taken during the film |
+| `P` | What the main vehicle does right now: `alt` in m, `v` in **km/h**, `flow` = where the air blows to, `boost` = the full stack, `heavy` = the booster alone, `mars` = 1 for Mars and 2 for the Moon |
+| `world.B.pose` | The booster after staging, a state of its own like `P` |
+
+## Files
+| Files | What they do |
+|---|---|
+| `world`, `earth`, `site`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
+| `flight`, `orbit`, `rendezvous`, `landing`, `solid`, `flaps`, `rcs`, `filmland` | Physics: free flight, orbits, docking, landing rules, collisions (Rapier), flaps, thrusters, the landing in the film |
+| `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
+| `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam` | Other vehicles and models |
+| `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
+| `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `sound`, `crackle` | Sound |
+| `fun` | The grackles and the score of the landing game |
+| `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
+| `pack` | Squeezes large painted pictures on the graphics card |
+| `worker`, `tongue` | Face tracking |
+| `lib/` | Third-party code, kept here so it also works offline. Don't edit |
+| `*-backup.js`, `app-v1-cartoon.js`, `ui-options.html` | Old versions, not used |
+
+## Good next steps for the structure
+1. One shared helper for "draw from another camera, then put everything back". It is written by hand in about eleven places.
+2. Move the building of the ship (the first 400 lines or so) out of `app.js`.
+
+Leave `step()`, `world.update`, the landing game and the manual flight as they are unless there is a reason: splitting them brings no speed.
