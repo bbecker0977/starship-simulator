@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+// The shape of the ground round a landing on the Moon or on Mars. Hills, crater walls and valleys are measured heights: the Moon from the laser altimeter of the Lunar Reconnaissance Orbiter
+// (LOLA, a height every 118 m), Mars from that of Mars Global Surveyor (MOLA, every 463 m), both read from the public mosaics of the USGS, only the few kilometres that are needed.
+// What is too small for them, craters of a few metres, stones and ripples, is made here and laid on top
+const HOST = 'https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/', DEM = {
+  1: { url: HOST + 'Mars_MGS_MOLA_DEM_mosaic_global_463m.tif', w: 46080, h: 23040, at: 184973, unit: 1, every: 1, n: 64, R: 3.3895e6 },
+  2: { url: HOST + 'Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif', w: 92160, h: 46080, at: 738233, unit: .5, every: 2, n: 128, R: 1.7374e6 } };
+export const PA = 47, PB = 610, C1 = .8253, S1 = .5646;                        // how far the made ground goes before it repeats: the fine one in metres, and the coarse one, turned against it
+const N = 512, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, breath = () => new Promise(r => setTimeout(r));
+async function tile(mars) {
+  const t = new Float32Array(N * N); let sd = mars === 2 ? 77 : 1234; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647, bump = (x, y, R, f, reach) => { const m = Math.ceil(R * reach); for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const l = Math.hypot(i, j) / R; if (l < reach) { const k = (((y + j) | 0) + 4 * N) % N * N + (((x + i) | 0) + 4 * N) % N; t[k] = f(l, t[k], i / R, j / R); } } };
+  const noise = (c, amp, sharp) => { const g = Float32Array.from({ length: c * c }, r); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * c, v = y / N * c, i = u | 0, j = v | 0, a = sm(0, 1, u - i), b = sm(0, 1, v - j), p = (q, s) => g[(s % c) * c + q % c], n = (p(i, j) * (1 - a) + p(i + 1, j) * a) * (1 - b) + (p(i, j + 1) * (1 - a) + p(i + 1, j + 1) * a) * b; t[y * N + x] += amp * (sharp ? 1 - Math.abs(n * 2 - 1) : n - .5); } };
+  const pit = (R, deep) => { const x = r() * N, y = r() * N, d = deep * R / N, tilt = r() * 6.3, e = .8 + .2 * r(), ca = Math.cos(tilt), sa = Math.sin(tilt); bump(x, y, R, (l, h, i, j) => { l = Math.hypot(i * ca + j * sa, (j * ca - i * sa) / e); return h + d * (l < 1 ? (l * l - 1) * .85 + .2 : .2 * Math.exp(-(l - 1) * 4.2) * sm(2.4, 1.5, l)); }, 2.4); };
+  for (const [c, a] of mars === 2 ? [[4, .012], [9, .008], [21, .005], [50, .0022], [120, .0008]] : [[4, .016], [9, .009], [23, .005], [57, .002], [130, .0007]]) { noise(c, a); await breath(); }
+  if (mars === 2) { for (let i = 0; i < 1500; i++) { const R = Math.min(56, 1.7 / Math.pow(1 - r() * .9988, .52)); pit(R, .10 + .28 * r() ** 2); if (i % 200 === 0) await breath(); } }
+  else { for (let i = 0; i < 26; i++) pit(5 + 26 * r() ** 2, .07 + .1 * r()); // wind ripples between the stones
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = x / N * 6.28318, b = y / N * 6.28318, w = 7 * a + 24 * b + 1.6 * Math.sin(3 * a + b) + 1.1 * Math.sin(2 * b - 5 * a), k = sm(-.2, .9, Math.sin(2 * a + 1.3 * Math.sin(b)) + Math.sin(3 * b + a)); t[y * N + x] += .0011 * k * (1 - Math.abs(Math.sin(w))) * 1.2; } }
+  await breath(); const st = mars === 2 ? 300 : 900; for (let i = 0; i < st; i++) { const R = 1.1 + (mars === 2 ? 3.2 : 4.4) * r() ** 7, up = (.45 + .5 * r()) * R / N, a = r() * 6.3, f = .6 + .4 * r(), ca = Math.cos(a), sa = Math.sin(a); bump(r() * N, r() * N, R, (l, h, x, y) => { l = Math.hypot(x * ca + y * sa, (y * ca - x * sa) / f); return h + up * Math.sqrt(Math.max(0, 1 - l * l * l)); }, 1); }
+  return t;
+}
+const tex = (d, n, type, wrap) => { const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, type); t.minFilter = t.magFilter = THREE.LinearFilter; if (wrap) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; return t; };
+export function createRelief(U, blank) {
+  const v = x => ({ value: x }); Object.assign(U, { tDem: v(blank), tDet: v(blank), uDm: v(new THREE.Vector4()), uDr: v(new THREE.Vector4()), uSh: v(new THREE.Vector4()), uFa: v(new THREE.Vector4()), uDn: v(64), uFm: v(0) });
+  const tiles = {}, st = { tries: 0 }; let win = null, next = null, busy = false, wait = 0, w = 0, ref = 0, gone = false, T = null, last = { mars: 0 }, v0 = null, vx = 0, vy = 0;
+  async function read(mars, lat, lon) {
+    const D = DEM[mars], rad = Math.PI / 180, ex = Math.max(1, Math.round(D.every / Math.max(.2, Math.cos(lat * rad)))), n = D.n, cx = (lon + 180) / 360 * D.w, cy = (90 - lat) / 180 * D.h, x0 = Math.round(cx - n * ex / 2), y0 = Math.max(0, Math.min(D.h - n * D.every, Math.round(cy - n * D.every / 2))), out = new Float32Array(n * n), rows = Array.from({ length: n }, (_, j) => j);
+    const span = async (y, x, c) => { const a = D.at + (y * D.w + x) * 2; for (let k = 0; ; k++) try { const q = await fetch(D.url, { cache: k ? 'no-store' : 'default', headers: { Range: `bytes=${a}-${a + c * 2 - 1}` }, signal: AbortSignal.timeout(20000) }); if (q.status !== 206) throw Error('Heights: ' + q.status); return new Int16Array(await q.arrayBuffer()); } catch (e) { if (k > 2) throw e; await new Promise(r => setTimeout(r, 800 * 2 ** k)); } };
+    await Promise.all(Array.from({ length: 12 }, async () => { for (let j; (j = rows.shift()) != null;) { const y = y0 + j * D.every, a = ((x0 % D.w) + D.w) % D.w, c = n * ex, k = Math.min(c, D.w - a), l = await span(y, a, k), m = k < c ? await span(y, 0, c - k) : null; for (let i = 0; i < n; i++) { const p = i * ex; out[j * n + i] = (p < k ? l[p] : m[p - k]) * D.unit; } } }));
+    let s = 0, c = 0; for (let i = 0; i < n; i++) for (const k of [i, i * n, (n - 1) * n + i, i * n + n - 1]) { s += out[k]; c++; } const mean = s / c; let hi = 0; for (let k = 0; k < out.length; k++) { out[k] -= mean; hi = Math.max(hi, out[k]); }
+    return { mars, lat, lon, x0, y0, ex, ey: D.every, n, out, mean, hi, D };
+  }
+  const spl = f => { const g = 1 - f; return [g * g * g / 6, (4 - 6 * f * f + 3 * f * f * f) / 6, (4 - 6 * g * g + 3 * g * g * g) / 6, f * f * f / 6]; };
+  // heights of the window at one of its cells, the same smooth curve as in the picture
+  const dem = (gx, gy) => { const { n, out } = win; gx -= .5; gy -= .5; const i = Math.floor(gx), j = Math.floor(gy), a = spl(gx - i), b = spl(gy - j); let s = 0; for (let q = 0; q < 4; q++) for (let p = 0; p < 4; p++) s += a[p] * b[q] * out[Math.max(0, Math.min(n - 1, j - 1 + q)) * n + Math.max(0, Math.min(n - 1, i - 1 + p))]; const e = Math.max(Math.abs(gx + .5 - n / 2), Math.abs(gy + .5 - n / 2)) / n; return s * sm(.48, .36, e); };
+  const det = (x, y) => { x = (x - Math.floor(x)) * N - .5; y = (y - Math.floor(y)) * N - .5; const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = (q, s) => T[((s + N) % N) * N + (q + N) % N]; return (p(i, j) * (1 - a) + p(i + 1, j) * a) * (1 - b) + (p(i, j + 1) * (1 - a) + p(i + 1, j + 1) * a) * b; };
+  const warp = (E, N_) => { const a = (E * C1 - N_ * S1) / PB * 5, b = (E * S1 + N_ * C1) / PB * 5, c = E / PA, d = N_ / PA; return [256 * det(a, b) + 80 * det(c, d), 256 * det(b + .37, a + .37) + 80 * det(d + .37, c + .37)]; };      // the same as in the picture: it breaks up the smooth lines of the cliffs
+  const cell = (lat, lon) => { if (win.film) return [win.n / 2 + R.E / win.s, win.n / 2 - R.N / win.s]; const d = win.D; let x = (lon + 180) / 360 * d.w - win.x0; x -= Math.round((x - win.n * win.ex / 2) / d.w) * d.w; return [x / win.ex, ((90 - lat) / 180 * d.h - win.y0) / win.ey]; };
+  const R = { st, get w() { return w; }, get ref() { return w * ref; }, get win() { return win; }, flat: 0, oE: 0, oN: 0, lvl: null, sites: null, field: null,      // field = the heights of the hills built for the Mars film
+    // each picture, for the place under the ship. calm = the ground there is to stay level (the hills built for the Mars film stand on a plain)
+    step(P, dt, E, Nn, calm) {
+      const mars = +P.mars || 0, lat = P.lat * 180 / Math.PI, lon0 = P.lon * 180 / Math.PI, lon = lon0 - 360 * Math.round(lon0 / 360), low = mars && P.alt < 6e4;
+      if (mars && P.alt < 3e5 && !tiles[mars]) { tiles[mars] = 'soon'; tile(mars).then(t => { tiles[mars] = { t, tex: tex(Uint16Array.from(t, h => THREE.DataUtils.toHalfFloat(h * 16)), N, THREE.HalfFloatType, true) }; }); }
+      if (last.mars !== mars) { w = 0; if (win) { win.tex.dispose(); win = null; } next = null; } last = { mars };
+      const det_ = tiles[mars]?.t ? tiles[mars] : null; T = det_?.t; let off = 0; if (win && !win.film) { const [x, y] = cell(lat, lon), s = win.D.R * Math.PI / win.D.h * win.ey; off = Math.max(Math.abs(x - win.n / 2), Math.abs(y - win.n / 2)) * s; }
+      if (this.field && T && !this.lvl) { let best = 1e9; for (let k = 0; k < 900; k++) { const e = (k * 97.3) % PB * 3, n = (k * 211.9) % PB * 3, H = (x, y) => det((x * C1 - y * S1) / PB, (x * S1 + y * C1) / PB) * PB; let m = Math.abs(H(e, n)) * .3; const c = H(e, n); for (let i = 0; i < 16; i++) for (const q of [18, 38, 60]) m = Math.max(m, Math.abs(H(e + q * Math.cos(i * .3927), n + q * Math.sin(i * .3927)) - c) * (q < 50 ? 1 : .6)); if (m < best) { best = m; this.lvl = [e, n]; } } }      // the film lands on the most level piece of the made ground
+      this.E = E; this.N = Nn; const film = calm && mars === 1 && this.field; if (win && !!win.film !== !!film && (w <= 0 || film)) { win.tex.dispose(); win = null; U.tDem.value = blank; w = 0; } if (film && !win) { win = film; win.tex = tex(win.out, win.n, THREE.FloatType); U.tDem.value = win.tex; U.uDn.value = win.n; w = 1; next = null; } U.uFm.value = win?.film ? 1 : 0; this.oE = win?.film && this.lvl ? this.lvl[0] : 0; this.oN = win?.film && this.lvl ? this.lvl[1] : 0; if (win?.film) off = 0;
+      const land = P.pin && P.alt < 5; if (dt > 0 && dt < .3 && v0 && Math.abs(lon - v0[0]) < 1) { const k = 1 - Math.exp(-dt * 3); vx += ((lon - v0[0]) / dt - vx) * k; vy += ((lat - v0[1]) / dt - vy) * k; } v0 = [lon, lat]; const sp = win || mars ? Math.hypot(vx * Math.cos(P.lat), vy) * Math.PI / 180 * DEM[mars || 1].R : 0; if (win && off > 13e3) { w = 0; win.tex.dispose(); win = null; U.tDem.value = blank; }
+      if (low && !calm && !busy && performance.now() > wait && sp < 2600 && (!win || off > 4500 && !land)) { busy = true; st.tries++; read(mars, lat + vy * 4, lon + vx * 4).then(n => { if (n.mars === last.mars) next = n; }, e => { wait = performance.now() + 2e4; console.warn('Heights not available', e.message); }).finally(() => busy = false); }
+      const want = win && (win.film ? film : !calm) ? 1 : 0; w = dt > .3 || dt < 0 ? w : w + Math.max(-dt * 1.2, Math.min(dt * .7, want - w)); if (dt > .3) w = want;
+      if (next && win?.film) next = null; if (next) { if (!win) w = 0; win?.tex.dispose(); win = next; next = null; /* the same ground in a window further along: nothing moves */ win.tex = tex(win.out, win.n, THREE.FloatType); U.tDem.value = win.tex; U.uDn.value = win.n; }
+      U.uDr.value.set(0, 0, 0, 0); ref = 0; if (!det_ || !mars || P.alt > 6e4) { this.on = false; return; } U.tDet.value = det_.tex;
+      const rise = 1 - sm(3e4, 5.5e4, P.alt); 
+      if (win) { const s = win.film ? 1 : win.D.R * Math.PI / win.D.h, k = win.film ? 1 / win.s : 1 / (s * win.ex * Math.max(.05, Math.cos(P.lat))), l = win.film ? 1 / win.s : 1 / (s * win.ey), [gx, gy] = cell(lat, lon); ref = dem(gx, gy) * (1 - sm(600, 9000, P.alt)) * rise; this.g = { gx, gy, k, l, rise }; } else this.g = null;
+      this.flat = 1 - sm(150, 700, P.alt); this.on = true; { const x = Math.max(-1e9, E) + this.oE, y = Nn + this.oN; this.c = (det(x / PA, y / PA) * PA + det((x * C1 - y * S1) / PB, (x * S1 + y * C1) / PB) * PB) * this.flat; this.lift = Math.min(.42, Math.max(0, P.alt)); }      /* c = how far the made ground at the ship's own place is above or below the measured one: that is where it stands. lift = its skirt comes to rest a hand's breadth higher than it is counted */ U.uDr.value.set(1, w * ref, (win ? win.hi * w * rise : 0) + 9, this.flat); this.k = w * rise; U.uDk.value = this.g ? this.k : 0; },
+    // for a camera so many metres east and north of the ship; gives how much higher the ground under the ship is than the level the planet is drawn at
+    view(P, cE, cN) { if (!this.on) return 0; const g = this.g, X = P.E + cE + this.oE, Y = P.N + cN + this.oN, fr = x => x - Math.floor(x); U.uSh.value.set(-cE, -cN, this.c + this.lift, 0); U.uFa.value.set(fr(X / PA), fr(Y / PA), fr((X * C1 - Y * S1) / PB), fr((X * S1 + Y * C1) / PB)); if (g) U.uDm.value.set(g.gx + cE * g.k, g.gy - cN * g.l, g.k, -g.l); return w * ref + this.c; },
+    // how high the ground is a few metres to the east and north of the ship, against the ground under it
+    at(e, n) { if (!this.on || !T) return 0; let h = 0; const x = this.E + e + this.oE, y = this.N + n + this.oN; if (win && this.g) { const c = win.film ? warp(x, y) : [0, 0]; h = dem(this.g.gx + (e + c[0]) * this.g.k, this.g.gy - (n + c[1]) * this.g.l) * this.k; } const r = Math.hypot(e, n), up = w * ref; h += (up - h) * this.flat * sm(150, 12, r); const f = det(x / PA, y / PA) * PA + det((x * C1 - y * S1) / PB, (x * S1 + y * C1) / PB) * PB, k = this.flat * sm(26, 6.5, r); return h - up + f * (1 - k) + (this.c + this.lift) * k - this.c; }
+  };
+  // how high the film's hills are at a place, and what lies on them, in metres east and north of the landing spot
+  R.film = (E, N_) => { const f = R.field, keep = win; if (!f) return 0; const e0 = E, n0 = N_; if (R.lvl) { E += R.lvl[0]; N_ += R.lvl[1]; } let c = [0, 0]; if (T) c = warp(E, N_); win = f; const h = dem(f.n / 2 + (e0 + c[0]) / f.s, f.n / 2 - (n0 + c[1]) / f.s); win = keep; return h + (T ? det(E / PA, N_ / PA) * PA + det((E * C1 - N_ * S1) / PB, (E * S1 + N_ * C1) / PB) * PB : 0); };
+  U.uDk = v(0); return R;
+}
+// the same ground for the planet's picture. q = metres east and north of the camera
+export const RELIEF = `uniform highp sampler2D tDem,tDet; uniform vec4 uDm,uDr; uniform vec4 uSh; uniform vec4 uFa; uniform float uDn,uDk,uFm;
+  #if ROUGHER > 0
+  #define MARCH 150
+  #define SHADE 14
+  #else
+  #define MARCH 260
+  #define SHADE 26
+  #endif
+  float demE(vec2 g){ vec2 e=abs(g/uDn-.5); return smoothstep(.48,.36,max(e.x,e.y))*uDk; }
+  float dem(vec2 g){ if(uDk<=0.) return 0.; float k=demE(g); if(k<=0.) return 0.; g-=.5; vec2 i=floor(g),f=g-i,o=1.-f; vec2 w0=o*o*o/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w2=(4.-6.*o*o+3.*o*o*o)/6.,w3=f*f*f/6.; float s=0.; ivec2 I=ivec2(i),M=ivec2(uDn)-1;
+    for(int y=0;y<4;y++){ float wy=y==0?w0.y:y==1?w1.y:y==2?w2.y:w3.y; int Y=clamp(I.y-1+y,0,M.y); s+=wy*(w0.x*texelFetch(tDem,ivec2(clamp(I.x-1,0,M.x),Y),0).r+w1.x*texelFetch(tDem,ivec2(clamp(I.x,0,M.x),Y),0).r+w2.x*texelFetch(tDem,ivec2(clamp(I.x+1,0,M.x),Y),0).r+w3.x*texelFetch(tDem,ivec2(clamp(I.x+2,0,M.x),Y),0).r); } return s*k; }
+  float demQ(vec2 g){ if(uDk<=0.) return 0.; float k=demE(g); if(k<=0.) return 0.; g-=.5; vec2 i=floor(g),f=g-i,o=1.-f; vec2 w0=o*o*o/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,s0=w0+w1,s1=1.-s0,a=(i-.5+w1/s0)/uDn,b=(i+1.5+w3/s1)/uDn; return k*mix(mix(textureLod(tDem,b,0.).r,textureLod(tDem,vec2(a.x,b.y),0.).r,s0.x),mix(textureLod(tDem,vec2(b.x,a.y),0.).r,textureLod(tDem,a,0.).r,s0.x),s0.y); }
+  float fine(vec2 q,float t){ /* where the camera stands in the pattern comes worked out in full precision: far from the point of reference the sums here are too coarse */ float s=0.,l=log2(max(t,1.)*.0011*${N}.); float a=smoothstep(900.,250.,t),b=smoothstep(5.6e3,2e3,t);
+    if(a>0.) s+=a*textureLod(tDet,q/${PA}.+uFa.xy,l-log2(${PA}.)).r*${PA / 16}; if(b>0.) s+=b*textureLod(tDet,vec2(q.x*${C1}-q.y*${S1},q.x*${S1}+q.y*${C1})/${PB}.+uFa.zw,l-log2(${PB}.)).r*${PB / 16}; return mix(s,uSh.z,uDr.w*smoothstep(26.,6.5,length(q-uSh.xy))); }
+  vec2 place(vec2 q){ vec2 g=uDm.xy+q*uDm.zw; if(uFm>0.){ float l=log2(max(length(q),1.)*.0011*${N}.); vec2 b=(vec2(q.x*${C1}-q.y*${S1},q.x*${S1}+q.y*${C1})/${PB}.+uFa.zw)*5., c=q/${PA}.+uFa.xy; g+=uDm.zw*(16.*vec2(textureLod(tDet,b,l-6.93).r,textureLod(tDet,b.yx+.37,l-6.93).r)+5.*vec2(textureLod(tDet,c,l-5.55).r,textureLod(tDet,c.yx+.37,l-5.55).r)); } return g; }
+  float hills(vec2 q){ return mix(demQ(place(q)),uDr.y,uDr.w*smoothstep(150.,12.,length(q-uSh.xy))); }
+  float hillsP(vec2 q){ return mix(dem(place(q)),uDr.y,uDr.w*smoothstep(150.,12.,length(q-uSh.xy))); }
+  // along the view until it meets the ground: how far that is, or -1
+  float march(vec3 d,vec2 k,float h){ float t=0.,c=(1.-d.y*d.y)*.5/uRad; if(h>uDr.z){ if(d.y>=0.) return -1.; t=(h-uDr.z)/-d.y*.98; } float far=uDk>0.?1.7e4:6e3, p=t; bool ok=false;
+    for(int i=0;i<MARCH;i++){ if(t>far) break; float y=h+d.y*t+c*t*t; if(y>uDr.z&&d.y>=0.) break; float f=y-hills(k*t)-fine(k*t,t); if(f<.0012*t+.004){ ok=true; break; } p=t; t+=max(f*mix(uFm>0.?.36:.6,.97,max(-d.y,0.)),(.004+.00005*float(i))*t+.03); }
+    if(!ok&&t<=far) for(int i=0;i<40;i++){ if(t>far) break; float y=h+d.y*t+c*t*t; if(y>uDr.z&&d.y>=0.) break; float f=y-hills(k*t); if(f<.002*t){ ok=true; break; } p=t; t+=max(f*.9,.03*t); } /* long grazing looks: the rest in big steps */
+    if(!ok) return -1.; float a=p,b=t; for(int i=0;i<6;i++){ float m=(a+b)*.5; if(h+d.y*m+c*m*m-hills(k*m)-fine(k*m,m)<0.) b=m; else a=m; } return b; }
+  // the slope there, and whether a hill, a crater wall or a stone stands before the Sun
+  vec2 slope(vec2 q,float t){ float e=uFm>0.?max(.4,t*.0016):12.+t*.002, f=max(.09,t*.0011); float a=hillsP(q), b=fine(q,t); return vec2(hillsP(q+vec2(e,0.))-a,hillsP(q+vec2(0.,e))-a)/e+vec2(fine(q+vec2(f,0.),t)-b,fine(q+vec2(0.,f),t)-b)/f; }
+  float sunlit(vec2 q,float t,vec2 k,float up){ if(up<=-.02) return 0.; float y0=hills(q)+fine(q,t)+.01+t*.0006, s=.12+t*.003, r=1.; for(int i=0;i<SHADE;i++){ float y=y0+up*s+(1.-up*up)*s*s*.5/uRad; if(y>uDr.z||s>1.5e4) break; float f=y-hills(q+k*s)-fine(q+k*s,max(t,s*.3)); r=min(r,.5+f*70./s); if(r<=0.) return 0.; s+=max(abs(f)*.6,s*${'.28'}); } return clamp(r,0.,1.); }
+`;

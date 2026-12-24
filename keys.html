@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Starship Simulator, hotkeys</title><meta name="viewport" content="width=device-width">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;font:15px/1.35 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none}
+  header{height:42px;padding:0 10px 0 16px;display:flex;align-items:center;gap:4px} header span{flex:1;font-size:17px} [hidden]{display:none!important}
+  button{width:34px;height:32px;padding:0;border:0;background:none;color:#ffffffa8;cursor:pointer;display:grid;place-items:center} button:hover{color:#fff;background:#ffffff1c} button:focus-visible{outline:2px solid #fff} button[aria-pressed=true]{background:#fff;color:#0b0e14} svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  #list{height:calc(100% - 42px);box-sizing:border-box;overflow-y:auto;padding:6px 16px 0;scrollbar-width:thin;scrollbar-color:#ffffff50 #0000} #none{position:absolute;inset:42px 0 0;display:grid;place-items:center;color:#ffffff90}
+</style></head><body>
+<header><span>Hotkeys</span><button id="dock" hidden title="Dock it to the camera window. Or drag it to the left or right edge of that window" aria-label="Dock it to the camera window"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM15 5v14M6.5 12h5M9.500 9.500L12 12l-2.500 2.500"/></svg></button><button id="pin" hidden aria-pressed="false" aria-label="Keep it on top of other windows"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></button></header>
+<div id="list"><div id="hk"></div></div><div id="none" hidden>Open this window from the simulator.</div>
+<script type="module">
+import { draw, mark } from './hotkeys.js';
+const $ = i => document.getElementById(i), own = navigator.userAgent.includes('Electron'); draw($("hk")); let host = null, gone = 0;
+const main = () => { try { return window.opener && !window.opener.closed ? window.opener : null; } catch { return null; } };
+// the pin. The desktop program reads it from the end of the address
+const pin = on => { $('pin').setAttribute('aria-pressed', on); $('pin').title = on ? 'It stays on top of other windows. Click to let go' : 'Keep it on top of other windows'; if (own) location.replace('#' + (on ? 'pin' : 'free')); };
+$('pin').hidden = !own; $('pin').onclick = () => { const on = $('pin').getAttribute('aria-pressed') !== 'true'; pin(on); host?.save({ pin: on }); };
+// brought to the left or right edge of the camera window it goes into that window, which makes room for it
+const side = () => { const w = host?.wall(); if (!w) return ''; const l = w.screenX, r = l + w.outerWidth, t = w.screenY, b = t + w.outerHeight, x = screenX, X = x + outerWidth, y = screenY; if (y > b - 40 || y + 60 < t) return ''; return Math.abs(X - r) < 70 || Math.abs(x - r) < 45 ? 'right' : Math.abs(x - l) < 70 || Math.abs(X - l) < 45 ? 'left' : ''; };
+const dock = s => { host?.dock(s); window.close(); }; $('dock').onclick = () => { const w = host?.wall(); if (w) dock(screenX + outerWidth / 2 < w.screenX + w.outerWidth / 2 ? 'left' : 'right'); };
+let at = [screenX, screenY, outerWidth, outerHeight], moved = 0, hint = ''; const show = h => { if (h !== hint) { hint = h; host?.hint(h); } };
+window.dropped = () => { if (!moved) return; moved = 0; const s = side(); show(''); if (s) dock(s); };      // the desktop program calls this when the window is let go
+setInterval(() => { const n = [screenX, screenY, outerWidth, outerHeight]; if (n[2] !== at[2] || n[3] !== at[3]) { moved = 0; show(''); } else if (n[0] !== at[0] || n[1] !== at[1]) { moved = performance.now(); show(side()); } else if (moved && performance.now() - moved > 1200) window.dropped(); at = n; }, 60);
+let k = ''; const tick = () => { const o = main(); if (!o) { window.close(); $('none').hidden = false; $('list').hidden = true; return; } let h = null; try { h = o.keysHost || null; } catch {} if (h !== host) { host = h; if (h) { h.join(window); pin(h.saved().pin !== false); } } if (!host) return; mark($("hk"), host.now()); $('dock').hidden = !host.wall(); if (!moved && !document.hidden && screenX > -30000) { const a = [screenX, screenY, innerWidth, innerHeight], j = a.join(); if (j !== k) { k = j; host.save({ at: a }); } } }; setInterval(tick, 250); tick();
+// the keys work from here too
+const held = new Map(), pass = (type, e) => { const o = main(); if (!o || !host) return; o.document.body.dispatchEvent(new o.KeyboardEvent(type, { key: e.key, code: e.code, shiftKey: e.shiftKey, repeat: !!e.repeat, bubbles: true, cancelable: true })); };
+addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Tab' || /^F\d/.test(e.key)) return; if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('button:focus-visible')) return; e.preventDefault(); if (e.key === 'Escape' || (e.key === '/' || e.key === '?') && !e.repeat) { window.close(); return; } held.set(e.code, { key: e.key, code: e.code }); pass('keydown', e); });
+addEventListener('keyup', e => { if (held.delete(e.code)) { e.preventDefault(); pass('keyup', e); } }); addEventListener('blur', () => { for (const x of held.values()) pass('keyup', x); held.clear(); });
+document.addEventListener('mouseup', () => document.activeElement?.blur?.());
+</script></body></html>
