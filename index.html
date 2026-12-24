@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The page may only load from and talk to its own site and the map servers. What the webcam sees can't be sent anywhere else, whatever goes wrong -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://asc-pds-services.s3.us-west-2.amazonaws.com https://astro.arcgis.com https://basemap.nationalmap.gov https://gibs.earthdata.nasa.gov https://imagery.nationalmap.gov https://planetarymaps.usgs.gov https://trek.nasa.gov; media-src 'self' blob: data:; connect-src 'self' data: blob: ws://localhost:* ws://127.0.0.1:* https://asc-pds-services.s3.us-west-2.amazonaws.com https://astro.arcgis.com https://basemap.nationalmap.gov https://gibs.earthdata.nasa.gov https://imagery.nationalmap.gov https://planetarymaps.usgs.gov https://trek.nasa.gov; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Starship Simulator</title>
 <style>

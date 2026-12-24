@@ -8,3 +8,4 @@
 - East and north to scene: `x = -.9973 E - .0729 N`, `z = -.0729 E + .9973 N`.
 - A new setting needs a value in every preset of `GFX`, a default in `DEF`, and a check in the block that cleans up damaged settings.
 - Three.js shares uniforms by object. A material made with `{...U}` doesn't see entries added to `U` later.
+- The page's security rule (`Content-Security-Policy` in `index.html`) allows only its own site and the map servers. A new outside address must be added there, and never one that webcam data could be sent to.
