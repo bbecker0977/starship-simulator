@@ -33,7 +33,14 @@
 - A key must show within about 0.3 s and move the ship visibly within a second. Check that after any change to `steer`, `dropSteer`, `flipSteer` or `soft()` in `solid.js`, and let the thinking be done by a player who answers a quarter of a second late.
 
 ## The old Pad 1
-- `oldpad.js` and the `old` branches in `site.js` show it as it stood before it was torn down, from photos: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards, and a tower on a plain concrete foot with dark plates round its lower part. The stair scaffolding seen between flights is left out on purpose (no source found for launch day; it would not survive one). There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud. The sizes of the plate and of its feed pipes are read off photos.
+- `oldpad.js` and the `old` branches in `site.js` show it as it stood in 2025, before it was torn down: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards. There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud.
+- Best sources: a San Antonio Express-News photo of November 2023 with a booster on the mount, NASASpaceflight pictures of November 2025 after the last flight, RGV's overhead view of 4 July 2025. Photos of April 2023 show an older state (small hood, no stairs at 120 degrees).
+- Legs: the boxes in front are 4 m wide (a 9 m booster in the same photo gives the scale) and end about 3.5 m below the table. The leg under the hood has stairs in its outer side up to 10 m and open stairs from there; the leg at 120 degrees has stairs in a shaft that goes up over the edge of the table. Both survived the launches, so they are drawn.
+- On launch day nothing stands on the table: no railings, lamps or boxes. The scaffolding there is from the time between flights.
+- The hood of the quick-disconnect stands about 4.6 m above the table. Two rows of thick lagged lines run from it under the edge into the leg next to it.
+- The water comes in through pipes that lie buried: the ground round the plate is flat, dark out to about 22 m.
+- Tower: thick, pale, weathered columns with darker bracing, and dark plates without a gap from the concrete foot up to about 49 m.
+- Assumed: the three legs on the far side look like the one at 60 degrees, and the size of the plate is read off photos.
 
 ## Starlink V3
 - Known: about 7 × 3.5 m folded. SpaceX has published no drawing. The rest is worked out from the two onboard cameras: the folded arms of the solar wings with coil springs at their hinges (`PACK` in `world.js`). How the wings are folded is a guess, marked as such there.
