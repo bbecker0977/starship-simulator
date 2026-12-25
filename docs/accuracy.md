@@ -10,12 +10,18 @@
 - A long thin pipe (`slim`) is easily squashed when the engines light. It needs more pressure steps than it has cells in its length, no pull towards zero pressure at the wall (`leak`), and no dry wall cell counted as gas in a mostly full layer (`heal`). After changing the liquid, compare the room it takes up with drops × drop size: it should stay above 0.9 through a sudden 3.5 g.
 - Push and turning come from the flight (`feel()` in `app.js`). A tank that nothing stirs is braked, small holes inside the liquid are closed (`heal`), and where the film rushes ahead waves die out at once. Before the burn in orbit the film assumes a small settling push.
 - The pipe needs its fine grid (`THIN`): with four cells across, the column collapses under thrust.
+- Loads: booster 3,400 t in V1 and V2, 3,650 t in V3; ship 1,200, 1,500 and 1,600 t. The split between oxygen and methane is an assumed 3.6 to 1. Load divided by tank volume should give about 1,130 to 1,235 kg/m³ for oxygen and 415 to 440 for methane. In V3 the methane pipe of the booster is 3 m wide and the ship's middle dome about 1.1 m lower than in V2 (both NASASpaceflight); the booster's middle dome is where films of booster 19 show the bare band between the frosty tanks, about 25.6 m below its top. The V3 booster has no dome at the bottom of its oxygen tank: photos from inside booster 18 show a round floor from wall to wall, the plate that carries the engines, so our tank ends just above the engine mounts, 69.5 m below the top (estimated from where the engines hang). The oxygen for the landing stands in a separate tank inside the big one, about 2.3 by 11 m on a photo of booster 19's; it takes no room away, since it is full of oxygen too. Loads then fill 99% (oxygen) and 97% (methane) of the V3 booster's tanks and 99% and 93% of the ship's, at 1,230 and 440 kg/m³.
 - Frost and the loading graphic both take their heights from the real tank volumes (`tallAt`). Methane on the booster fills the pipe first.
 - The ship keeps 2 % of its propellant after reaching orbit. That is an estimate.
 
 ## Engines
 - The start clip is timed so that its bang (`BANG` in `sound.js`) falls together with the flame.
 - Staging runs 33, 5, 33, 13, 3 as in `raptor.js`. A shutdown ends in an orange flame-out in the bell, as in SpaceX's film of Flight 5.
+
+## Fire and steam at the pad
+- `createTrenchFire` in `fx.js` works the fire out along every line of sight. After photos of the 33-engine firings: on Pad 2 it fills the whole mouth of the trench on both sides, up along the slope of the mount to about deck height, nearly white at the bottom and orange at 50 to 80 m, where the steam starts. On Pad 1 it blazes under the table and licks out between the legs to about 30 m, inside a ring of low white steam.
+- It races: about 300 m/s at the mouth of the trench on Pad 2, slowing to about 130 at the far end, and about 220 m/s on Pad 1. In 60-pictures-a-second films of the booster 19 firing the pattern in the flames is a new one after one or two pictures, while the steam round it hardly moves; ours was made to match that. The speeds in metres and how deep one sees into the fire are estimates. All its speeds must come out even over the 60 seconds its clock runs for, or it jumps once a minute.
+- The steam (`world.js`, "launch smoke") must start where the fire ends, or it hides it. On Pad 2 a roof of slow steam also stands on top of the fire, close to the mount, lit from below. On Pad 1 it stays low. With all engines lit almost no water is left to see.
 
 ## Booster catch
 - `homecoming.js` flies a body with weight, drag, lift and thrust, with a guess for mass and drag. Its lean is one smooth curve over the whole flight, worked out so that it arrives at the tower: no separate legs, or it seems to jerk from one to the next. It should turn back once at most and stay near 2° a second. After a change check that, on both pads, and that the closing arms (`q.grab` in `world.js`) don't touch it before 388.6 s.
@@ -34,3 +40,15 @@
 
 ## Quick disconnects of the booster on the pad
 - Housings after close photos of Pad 2 (bare steel, sea-green sloping rear cover). How deep their shafts go is not known.
+
+## Onboard cameras
+
+Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through `lens()`. Position and direction are worked out from where the end of the hull and other parts stand in frames of SpaceX's films of Flights 5, 11, 14, 15 and 16. SpaceX publishes neither the places nor the lenses.
+
+- **Front flaps** (ship): on the lower edge of the flap, about 2.6 m off the hull, looking back. The end of the hull stands at 57 % across, 60 % down with the flap out. The camera is fixed to the flap, so the picture rolls as it folds: during re-entry the hull hangs from the top. V2 films show the descent the other way up; that is not copied.
+- **Rear flap** (ship): from the steel side at the inner face of the flap, hinge at the bottom.
+- **Engine bay** (ship): on the wall between two vacuum engines, looking across.
+- **Booster V3**: half way up beside the big outside pipe, looking down the hull, which fills the left fifth of the picture. No grid fin is in view. The view beside a grid fin is our own.
+- **Booster V1, V2**: just under the top, catch pin at the lower left, grid fin standing up at the right.
+- **Down past the Raptors**: bells hang from the top edge, the ground is below.
+- Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).

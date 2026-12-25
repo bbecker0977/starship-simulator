@@ -15,7 +15,7 @@ export const RAPTOR = { 2: raptor(230, 258, 347), 3: raptor(250, 275, 350) };
 // FS = three sea-level engines at the ground (all it lights low down), FSl = the same three in vacuum, FSa/FSv = all six at sea level and in vacuum; mS, mB = kg/s with every engine at full; HS = kg kept in the two header tanks for the landing. Propellant loads are SpaceX's; empty weights are estimates
 const shipV = (dryS, propS, r, HS) => { const e = RAPTOR[r], FSv = (3 * e.slv + 3 * e.rv) * G9; return { dryS, propS, HS, mS: 6 * e.flow, FS: 3 * e.sl * G9, FSl: 3 * e.slv * G9, FSa: (3 * e.sl + 3 * (e.rv - LOSV)) * G9, FSv, ISv: FSv / G9 / 6 / e.flow }; };
 const boostV = (dryB, propB, r) => { const e = RAPTOR[r]; return { dryB, propB, mB: 33 * e.flow, FB: 33 * e.sl * G9, FBv: 33 * e.slv * G9 }; };
-export const VEH = {}, SHIPV = { 3: shipV(160e3, 1600e3, 3, 3e4), 2: shipV(150e3, 1500e3, 2, 3e4), 1: shipV(140e3, 1200e3, 2, 3e4) }, BOOSTV = { 3: boostV(250e3, 3650e3, 3), 2: boostV(270e3, 3650e3, 2), 1: boostV(270e3, 3400e3, 2) };
+export const VEH = {}, SHIPV = { 3: shipV(160e3, 1600e3, 3, 3e4), 2: shipV(150e3, 1500e3, 2, 3e4), 1: shipV(140e3, 1200e3, 2, 3e4) }, BOOSTV = { 3: boostV(250e3, 3650e3, 3), 2: boostV(270e3, 3400e3, 2), 1: boostV(270e3, 3400e3, 2) };
 export const fit = (ship, boost) => Object.assign(VEH, SHIPV[ship] || SHIPV[3], BOOSTV[boost] || BOOSTV[3]); fit(3, 3);
 // thrust of the ship with n engines at full, vac = 0 at the ground ... 1 above the air
 export const shipPush = (n, vac) => n <= 3 ? (VEH.FS + (VEH.FSl - VEH.FS) * vac) * n / 3 : (VEH.FSa + (VEH.FSv - VEH.FSa) * vac) * n / 6;

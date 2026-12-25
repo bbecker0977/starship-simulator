@@ -79,7 +79,7 @@ export function createBooster(steelMap, angles, angle1) {        // angles: wher
     for (let y = -65.7; y < -9; y += 1.83) on(port, mid, new THREE.CylinderGeometry(.14, .14, .09, 20).translate(0, y, 4.74), box(.36, .07, .2, 0, y, 4.58), box(.1, .06, .1, -.27, y, 4.54));
     for (const s of [-1, 1]) { const L = (x, y, r) => new THREE.Vector3(s * x, y, r); on(pipe, mid, tube([L(.03, -67.08, 4.74), L(.2, -67.4, 4.86), L(.42, -67.8, 5.04), L(.6, -68.25, 5.12), L(.7, -68.7, 5.1), L(.73, -69.05, 4.95)], .082)); on(flex, mid, tube([L(.09, -67.17, 4.78), L(.2, -67.4, 4.87), L(.27, -67.52, 4.92)], .108, 16)); }
     add(v3, mergeGeometries(st), std(0xb1b2b2, .9, .44)); add(v3, mergeGeometries(port), mt); add(v3, mergeGeometries(hole), bk); add(v3, mergeGeometries(pipe), std(0x9da0a4, .95, .36)); add(v3, mergeGeometries(flex), std(0x74777c, .85, .55)); add(v3, mergeGeometries(black), std(0x17181b, .4, .55)); }
-  booster.add(v3, eng); Object.assign(booster.userData, { v3, eng, fins3: booster.userData.fins, old: oldBooster({ add, chine, mt, dk, finG: finG2, finM, armG, angle: angle1 }) }); booster.add(booster.userData.old.group); booster.userData.fin = { G: finG, A: armG };      // Booster 12 in the rocket garden wears the same fins
+  booster.add(v3, eng); Object.assign(booster.userData, { v3, eng, pipe: (angles[0] + angles[1]) / 2, fins3: booster.userData.fins, old: oldBooster({ add, chine, mt, dk, finG: finG2, finM, armG, angle: angle1 }) }); booster.add(booster.userData.old.group); booster.userData.fin = { G: finG, A: armG };      // Booster 12 in the rocket garden wears the same fins
   return booster;
 }
 

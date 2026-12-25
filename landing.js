@@ -3,7 +3,7 @@
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, len = Math.hypot, G0 = 9.81;
 // The booster comes home far faster than the ship. SpaceX's own numbers: 4,150 km/h at 28 km and 3,705 at 17.5 km (Flight 16), 2,019 at 6 km, 1,307 at 2 km and 213 at the tower seven seconds after the engines were lit (Flight 5).
 // DRAG is what makes this one pass through the same speeds; BIG = thirteen engines, then five and three. Flight 16 burned thirteen for 6 s, five for 13 s and the last for 5 s
-export const DRAG = 2.7e-4, BIG = { a: 75, dec: 50, v: 65 }, SMALL = 25, HAND = 2100, START = 13500;
+export const DRAG = 2.7e-4, BIG = { a: 75, dec: 50, v: 65 }, SMALL = 25, HAND = 3300, START = 13500;
 export const air = y => Math.exp(-Math.max(0, y) / 7500);
 // the speed to fall at, y metres above the arms: it can be stopped from there with thrust to spare
 export const best = (heavy, y, big) => { const d = heavy ? 6 : 3.8, s = Math.sqrt(2 * d * Math.max(0, y - 1)) + 2.2; if (!heavy || !big || s < BIG.v) return s; const y0 = (BIG.v - 2.2) ** 2 / (2 * d) + 1; return Math.sqrt(BIG.v ** 2 + 2 * BIG.dec * (y - y0)); };
