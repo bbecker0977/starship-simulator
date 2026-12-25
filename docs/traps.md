@@ -14,3 +14,4 @@
 - Map servers widen a requested box that isn't square, unless `adjustAspectRatio=false`. They also hand out damaged pictures now and then: `torn()` in `earth.js` finds those. The graphics card's own `asin` and `atan` jump by up to 0.008°, enough for a seam on a globe; the corrected ones in `earth.js` and `map.js` must stay.
 - While the film rushes, the ship and the booster on its way home run on different clocks (`boosterClock`). Anything that divides by the rate of the film needs the right one (`lapse`, `lapseB`).
 - In thin air each lit engine has its own jet and unlit bells are dark. A shared plume alone makes all 33 look lit.
+- The tower is cut away (`cutP` in `app.js`) where it would stand in front of the ship. Its arms have a cut of their own (`armClip`): seen from nearer than 20 m they stay whole.

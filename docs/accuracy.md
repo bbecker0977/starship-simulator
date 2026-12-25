@@ -6,6 +6,8 @@
 
 ## Liquid in the tanks
 - Every liquid is made of the same drops (`gpufluid.js`): both main tanks, the methane pipe through the oxygen tank (`D`, counted as part of the methane tank) and the two header tanks (`HO`, `HM`). `innerview.js` steps them. The pipe and the headers only while the hull is see-through. Where the graphics card can't run the drops, the tanks look empty.
+- The ship's methane pipe is open at the top: `trade()` in `innerview.js` lets methane run out into the tank when the ship tips and back when it is upright, with the total unchanged. How much stays in a pipe lying flat (12%) and how much gas gets in when weightless (14%) are guesses. The booster's pipe has no such exchange.
+- A long thin pipe (`slim`) is easily squashed when the engines light. It needs more pressure steps than it has cells in its length, no pull towards zero pressure at the wall (`leak`), and no dry wall cell counted as gas in a mostly full layer (`heal`). After changing the liquid, compare the room it takes up with drops × drop size: it should stay above 0.9 through a sudden 3.5 g.
 - Push and turning come from the flight (`feel()` in `app.js`). A tank that nothing stirs is braked, small holes inside the liquid are closed (`heal`), and where the film rushes ahead waves die out at once. Before the burn in orbit the film assumes a small settling push.
 - The pipe needs its fine grid (`THIN`): with four cells across, the column collapses under thrust.
 - Frost and the loading graphic both take their heights from the real tank volumes (`tallAt`). Methane on the booster fills the pipe first.
