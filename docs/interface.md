@@ -4,6 +4,8 @@
 - The controls are mostly visual, with little text, but always make clear what to do next.
 - The tabs stay in one place, at the top. An open tab takes precedence over everything else, and panels must not overlap.
 - Keys that throw something away need Shift (`SHIFTED` in `app.js`). A single key must never end a flight in progress. Every key belongs in `hotkeys.js`.
-- In the landing game the keys beside the ship are orange when they would help and white with a running green arrow while they are held.
+- Landing game: `coach()` in `app.js` shows the three steps (line up, flip or light the engines, land) and one short line. The path and its ring say where to steer; no direction keys are spelled out. The one timed moment is two rings that meet, with Space. Only a press inside the window counts, not a key held since before (`tapped()`). A ship taken over after the best moment gets no timing score.
+- W A S D belong to the vehicle, never to the camera. Every view of the landing game (`CAMS.catch`, key V) must show the path beside the ship, not behind it. Their angles are offsets for `catchCam()`, which also draws their small pictures.
+- What each level of help does is one table, `ASSIST` in `fun.js`. It must match `steer`, `dropStep` and the throttle in `app.js`.
 - First visit: launch pad scene, face tracking off. Everything that belongs to the avatar has the class `av` and is hidden while `body.plain` is set (face off); its keys do nothing then. The avatar tab is the last but one in the settings.
 - The icon shows the full stack at the tower, and the nose alone at small sizes.

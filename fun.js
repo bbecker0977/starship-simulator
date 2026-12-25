@@ -6,10 +6,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ---------- the score of a catch. Best = slow, upright and in the middle, with fuel to spare
 export const LIMIT = { v: 8, side: 4.5, tilt: .2, off: 5.5 };
-export function judge({ v, side, tilt, off, fuel }) {
+// extra = the points for a well-timed flip, up to 20; then the landing itself counts for the other 80
+export function judge({ v, side, tilt, off, fuel, extra }) {
   if (v > LIMIT.v || side > LIMIT.side || tilt > LIMIT.tilt) return { ok: false, why: v > LIMIT.v ? `Came into the arms at ${Math.round(v * 3.6)} km/h and tore them off` : tilt > LIMIT.tilt ? `Came into the arms leaning ${Math.round(tilt * 57.3)}°` : `Slid into the arms sideways at ${Math.round(side * 3.6)} km/h` };
-  const up = (x, good, bad) => 1 - Math.min(1, Math.max(0, (x - good) / (bad - good))), n = 40 * up(v, 1.5, LIMIT.v) + 30 * up(off, .7, LIMIT.off) + 15 * up(tilt, .03, LIMIT.tilt) + 15 * Math.min(1, fuel / .35);
-  return { ok: true, score: Math.round(n), word: n > 92 ? 'Perfect catch' : n > 75 ? 'Great catch' : n > 50 ? 'Good catch' : 'Caught, just' };
+  const up = (x, good, bad) => 1 - Math.min(1, Math.max(0, (x - good) / (bad - good))), n = 40 * up(v, 1.5, LIMIT.v) + 30 * up(off, .7, LIMIT.off) + 15 * up(tilt, .03, LIMIT.tilt) + 15 * Math.min(1, fuel / .35), all = extra == null ? n : n * .8 + extra;
+  return { ok: true, score: Math.round(all), word: all > 92 ? 'Perfect catch' : all > 75 ? 'Great catch' : all > 50 ? 'Good catch' : 'Caught, just' };
 }
 
 // ---------- great-tailed grackles. The bird is "Crow" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, changed here: a long keeled tail, a slimmer body, yellow eyes and the oily blue, violet and bronze shine of a grackle.
@@ -54,7 +55,8 @@ export function createBirds({ scene, perches, place, lean, fixed }) {
 }
 
 // ---------- how much the landing game helps. In the last one nothing holds the ship: it starts belly down, and the keys only push the nose
-export const ASSIST = [['Easy', 'It holds its own speed and slides over the band. Nudge it with W A S D, ↑ slower, ↓ faster.'], ['Normal', 'W A S D slide it, let go and it stops. ↑ and ↓ move the throttle.\nSpace is full throttle while you hold it.'], ['Hard', 'It keeps drifting until you stop it yourself.\n↑ ↓ throttle, Space full.'], ['No help', 'You do the flip. ↑ or Space lights the engines, S lifts the nose, W stops the swing.']];
+// how much the game does for you: [name, one line about it, steering, flip or lighting the engines, throttle]
+export const ASSIST = [['Easy', 'It lines itself up. You nudge it.', 'Lines itself up', 'Automatic', 'Automatic'], ['Normal', 'You steer and time the flip. It stops when you let go.', 'Stops when you let go', 'You time it', 'Automatic'], ['Hard', 'It keeps drifting until you stop it. The throttle is yours too.', 'Keeps drifting', 'You time it', 'Yours, with a guide'], ['No help', 'All yours. Even the lean stays until you take it out.', 'Keeps leaning and drifting', 'You fly it', 'Yours, with a guide']];
 
 // ---------- the storm in orbit: what people have left up there, and the space station
 export function createDebris(scene) {

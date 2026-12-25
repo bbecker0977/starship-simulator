@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { toXZ } from './earth.js';
+import { toXZ0 } from './earth.js';
 import { SEAT } from './spmt.js';
 // The vehicles on show at the production site, built from the shapes and materials of the big models.
 // Rocket garden: Ship 20 (the first flight-worthy ship, 2021: 50 m, black tiles over half the hull with a stepped edge, big front flaps right at the sides) and Booster 12 (71 m, the first one the tower caught:
 // four grid fins, a plain skirt over the outer engines, no truss on top). In the Gigabay: Ship 42, and Ship 40 with its rear flaps taken off
-const P = (E, N) => toXZ(E + 74.5, N - 18.5), { lerp, clamp } = THREE.MathUtils, TAU = Math.PI * 2;
+const P = (E, N) => toXZ0(E + 74.5, N - 18.5), { lerp, clamp } = THREE.MathUtils, TAU = Math.PI * 2;
 let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // the big model as it stands, melted into a few pieces: [shape, what it is made of]. Done once, for the ships in the Gigabay and for the tanker
@@ -21,7 +21,7 @@ export function* melt({ body, aft, mats, FACE }) {
 export function* garden({ prod, stands, body, aft, booster, mats, fixed, radius, FACE }) {
   const copy = (m, o = {}) => { const c = m.clone(); Object.assign(c, o); return fixed(c); }, flat = g => { const q = g.index ? g.toNonIndexed() : g.clone(); for (const k in q.attributes) if (!/^(position|normal|uv)$/.test(k)) q.deleteAttribute(k); q.clearGroups(); return q; };
   const M = { steelA: copy(mats.matA), steelB: copy(mats.matB), hex: copy(mats.hexM), brick: copy(mats.brickM), flap: copy(mats.flapSteel, { side: THREE.DoubleSide }), dark: fixed(new THREE.MeshStandardMaterial({ color: 0x17181b, metalness: .3, roughness: .7, side: THREE.DoubleSide })), hull: copy(booster.children[0].material, { vertexColors: true, side: THREE.DoubleSide }), metal: fixed(new THREE.MeshStandardMaterial({ color: 0xb6babf, metalness: .95, roughness: .4 })), fin: fixed(new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: .75, roughness: .5, side: THREE.DoubleSide })), white: fixed(new THREE.MeshStandardMaterial({ color: 0xd8d8d4, metalness: 0, roughness: .8 })) };
-  const mesh = (g, m, to) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o; }, stand = (kind, to) => { const s = stands[kind].clone(); s.visible = true; s.position.set(0, .06, 0); s.rotation.set(0, 0, 0); to.add(s); }, place = (g, x, z, yaw) => { g.position.set(x, 0, z); g.rotation.y = yaw; return g; }, face = (e, n) => { const [x, z] = toXZ(e, n); return Math.atan2(-x, -z); };      // turned so that the tiles look that way
+  const mesh = (g, m, to) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o; }, stand = (kind, to) => { const s = stands[kind].clone(); s.visible = true; s.position.set(0, .06, 0); s.rotation.set(0, 0, 0); to.add(s); }, place = (g, x, z, yaw) => { g.position.set(x, 0, z); g.rotation.y = yaw; return g; }, face = (e, n) => { const [x, z] = toXZ0(e, n); return Math.atan2(-x, -z); };      // turned so that the tiles look that way
   // steel all round: rings of the hull texture, darker where v is scorched
   const lathe = (pts, tone, seg = 96) => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg), a = g.attributes.position, u = g.attributes.uv, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { const t = tone(a.getY(i), Math.atan2(a.getX(i), a.getZ(i))); c.set([t, t * .97, t * .94], i * 3); u.setY(i, a.getY(i) / 65); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
   const slab = (pts, th, z) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: th - .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelOffset: -.05, bevelSegments: 2 }); return flat(g.translate(0, 0, z - th / 2 + .05)); };
