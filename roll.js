@@ -18,7 +18,9 @@ const G0 = 1.361, REACH = 19.73, TOP = 90, HI = 128.9, GRAB = { ship: 38.93, boo
 
 export function createRoll({ pad, booster, fixed, depth }) {
   let prod = null, way = null, wayB = null, wayG = null, side = null, cells = null, job = null, done = false; const rigs = {}, stands = {}, U = {};
-  const add = g => { g.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); g.visible = false; pad.add(g); return g; }, once = function () { this.array = null; };      // the graphics card has its own copy: the page doesn't keep a second one
+  // many parts of the tower, the pad and the works end in the same plane as their neighbour, and then the two flicker through each other. Which one is in front there is settled by the colour: paint, plates and signs before pipes and rails, those before the bare concrete and the big steel. The step is only as large as the depth buffer can tell apart
+  const LAST = new Set([0x9a958b, 0x756f66, 0x33373d, 0x18191c]), FIRST = new Set([0xdfe1e2, 0xb59a77, 0xb6babf, 0x24262a, 0xc6c8cb, 0xb4c3cb, 0xb3331f]), settle = g => g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (!m.color || m.transparent || m.polygonOffset) continue; const c = m.color.getHex(), k = LAST.has(c) ? 0 : FIRST.has(c) ? 4 : 2; if (k) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -k; } } }); settle(pad);
+  const add = g => { settle(g); g.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); g.visible = false; pad.add(g); return g; }, once = function () { this.array = null; };      // the graphics card has its own copy: the page doesn't keep a second one
   const light = g => g.traverse(o => { const q = o.geometry; if (!q || q.userData.lean) return; q.userData.lean = 1; q.computeBoundingSphere(); for (const k in q.attributes) q.attributes[k].onUpload(once); if (q.index) q.index.onUpload(once); });
   const unit = kind => U[kind] = { kind, rig: { x: 0, z: 0, yaw: 0 }, load: { x: 0, z: 0, yaw: 0 }, on: true, h: DECK, v: { x: 0, z: 0, om: 0 }, auto: null, km: 0, stuck: 0, fx: 0, fz: 0, wx: 0, wz: 0, ax: 0, az: 0, air: null };
   function* build() {
