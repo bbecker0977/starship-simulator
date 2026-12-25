@@ -1,6 +1,6 @@
 // Serves only the app files, only to this computer, and passes the clean picture from the control tab on to the OBS page.
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { createHash } from 'node:crypto';
-// the desktop program may be asked to use another port for testing
+// STARSHIP_PORT: another port for testing
 const PORT = +process.env.STARSHIP_PORT || 8417, js = n => [n, 'text/javascript'], files = { '/': ['index.html', 'text/html'], '/index.html': ['index.html', 'text/html'], '/obs': ['obs.html', 'text/html'], '/wall': ['wall.html', 'text/html'], '/keys': ['keys.html', 'text/html'] };
 for (const n of ['app', 'world', 'earth', 'orbit', 'flight', 'map', 'site', 'engines', 'fx', 'raptor', 'overlay', 'solid', 'tongue', 'fun', 'output', 'worker', 'booster', 'spmt', 'starbase', 'roll', 'garden', 'starbase-data', 'sound', 'crackle', 'relief', 'fluid', 'gpufluid', 'tankview', 'inside', 'innerview', 'satcam', 'pack', 'wreck', 'rcs', 'jets', 'landing', 'maplod', 'flaps', 'rendezvous', 'tanker', 'filmland', 'homecoming', 'hotkeys', 'shock']) files[`/${n}.js`] = js(n + '.js'); for (const n of ['boost', 'land', 'ship', 'vent', 'wind', 'water', 'start3', 'start2', 'one3', 'stop', 'boom', 'blast', 'purge']) files[`/snd/${n}.flac`] = [`snd/${n}.flac`, 'audio/flac']; files['/grackle.glb'] = ['grackle.glb', 'model/gltf-binary'];
 // 3D, face tracking and physics code, kept with the app so it also starts without internet
@@ -34,6 +34,5 @@ server.on('upgrade', (q, s) => {
     for (const o2 of other) { if (o2.writableLength > 8e6) o2.wait = true; else if (o2.wait && all[10] === 1) o2.wait = false; if (!o2.wait) send(o2, op, all); else if (o2.writableLength < 1e6 && Date.now() - (o2.asked || 0) > 500) { o2.asked = Date.now(); send(s, 1, text({ key: 1 })); } }
   } }); s.on('close', gone); s.on('error', gone); s.on('end', gone);
 });
-// started on its own it reports to its black window; inside the desktop program that program decides what to say
-export const ready = new Promise((ok, no) => { server.on('error', no); server.listen(PORT, '127.0.0.1', () => ok('http://localhost:' + PORT)); });
-if (!process.versions.electron) ready.then(u => console.log('Starship Simulator: ' + u + '\nFor OBS:      ' + u + '/obs'), e => { console.log(e.code === 'EADDRINUSE' ? 'Starship Simulator is already running: http://localhost:' + PORT : e.message); process.exit(1); });
+const ready = new Promise((ok, no) => { server.on('error', no); server.listen(PORT, '127.0.0.1', () => ok('http://localhost:' + PORT)); });
+ready.then(u => console.log('Starship Simulator: ' + u + '\nFor OBS:      ' + u + '/obs'), e => { console.log(e.code === 'EADDRINUSE' ? 'Starship Simulator is already running: http://localhost:' + PORT : e.message); process.exit(1); });

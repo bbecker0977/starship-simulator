@@ -1,2 +1,0 @@
-{ "name": "starship-simulator", "productName": "Starship Simulator", "version": "1.0.0", "description": "Starship Simulator", "author": "Starship Simulator", "main": "main.mjs", "type": "module", "private": true,
-  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" } }

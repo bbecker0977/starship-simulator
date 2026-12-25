@@ -1,5 +1,0 @@
-{ "appId": "local.starshipsimulator", "productName": "Starship Simulator", "directories": { "app": "app", "output": "out" }, "files": ["**/*"], "asar": true, "npmRebuild": false, "publish": null, "electronLanguages": ["en-US"], "compression": "normal",
-  "electronVersion": "45.8.2", "electronDist": "node_modules/electron/dist",
-  "electronFuses": { "runAsNode": false, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false },
-  "win": { "target": [{ "target": "portable", "arch": "x64" }, { "target": "dir", "arch": "x64" }], "icon": "icon.ico" },
-  "portable": { "artifactName": "Starship Simulator.exe", "requestExecutionLevel": "user", "splashImage": "splash.bmp" } }

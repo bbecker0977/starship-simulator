@@ -1,7 +1,4 @@
-# one-off edit scripts, tools and built programs
+# one-off edit scripts, and tools
 /e4*.mjs
 node_modules/
-desktop/app/
-desktop/out/
-desktop/icon.ico
 *.log
