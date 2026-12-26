@@ -1,10 +1,10 @@
 # Puts a link to try the pull request's version in a browser under the pull request, and renews it on every push to it.
-# raw.githack.com shows the files of this public repository as a web page. It sends sounds, models and other data on to raw.githubusercontent.com,
+# raw.githack.com shows the files of this public repository as a web page. It sends sounds, models, pictures and other data on to raw.githubusercontent.com,
 # which the page's security rule doesn't allow. So a copy in which it does is kept under refs/previews/, outside the branches. The live page isn't touched
 name: Preview link
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, edited]     # edited: changing the description makes the preview anew with the newest main
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -27,8 +27,9 @@ jobs:
       # the pull request together with main, which is what would go live
       - uses: actions/checkout@v7
       - run: |
-          sed -i "s|connect-src 'self'|& https://raw.githubusercontent.com|" index.html
+          sed -i -E "s#(connect|img)-src 'self'#& https://raw.githubusercontent.com#g" index.html
           grep -q "connect-src 'self' https://raw.githubusercontent.com" index.html
+          grep -q "img-src 'self' https://raw.githubusercontent.com" index.html
           # GitHub lets no workflow push workflow files, and the preview needs none
           rm -r .github
           git add -A
