@@ -75,6 +75,13 @@
 - Less certain: the Starfactory's roof steps in between (18, 24 and 28.5 m; the photos differ by up to 4 m), its slopes, the depth of the wells in the Gigabay's roof (2.4 m here so that they clear the cranes; deeper in reality), the back doors of the Gigabay, and the places of rings, containers and roof coolers, which are read off roughly.
 - The picture on the garage is a free drawing of the real one, not a copy.
 
+## Orbit scene and refueling
+- The Moon is circled at 100 km, Mars at 250 km: chosen by us. Speeds follow from the heights. The Earth stands in the Moon's sky where it belongs.
+- `refuel.js` is the refueling film. The ship goes to the tanker, as in NASA's plan for the Moon lander: a tanker that other flights have filled waits in low Earth orbit, and the lander docks with it and fills up. No published plan was found that puts a tanker round the Moon or Mars.
+- The way up is half a lap from an orbit 40 km lower, by Clohessy and Wiltshire's equations. One burn on one centre engine starts it, the thrusters take out what speed is left. Heights, speeds, times and which engines burn are assumed.
+- Two stretches are hurried: the way up (about 45 minutes in 16 seconds) and the filling (hours in 24 seconds). The Sun stands still meanwhile. The tanker starts with 1,700 t, enough to fill the ship once.
+- In a hand-flown flight it is still the tanker that comes to you (`rendezvous.js`), with 200 t.
+
 ## Starlink V3
 - Known: about 7 × 3.5 m folded. SpaceX has published no drawing. The rest is worked out from the two onboard cameras: the folded arms of the solar wings with coil springs at their hinges (`PACK` in `world.js`). How the wings are folded is a guess, marked as such there.
 

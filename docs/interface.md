@@ -10,4 +10,5 @@
 - W A S D belong to the vehicle, never to the camera. Every view of the landing game (`CAMS.catch`, key V) must show the path beside the ship, not behind it. Their angles are offsets for `catchCam()`, which also draws their small pictures.
 - What each level of help does is one table, `ASSIST` in `fun.js`. It must match `steer`, `dropStep` and the throttle in `app.js`.
 - First visit: launch pad scene, face tracking off. Everything that belongs to the avatar has the class `av` and is hidden while `body.plain` is set (face off); its keys do nothing then. The avatar tab is the last but one in the settings.
+- There is one Orbit scene; Earth, Moon and Mars are chosen in its small panel (`orbP`), not in the Scenes tab. While it refuels, the same panel shows the step, how far it is and the stop button.
 - The icon shows the full stack at the tower, and the nose alone at small sizes.
