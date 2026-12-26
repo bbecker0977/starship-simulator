@@ -7,7 +7,7 @@ State worth knowing in `app.js`:
 |---|---|
 | `S` | Saved settings (`localStorage.starship3`); `S.gfx`, also called `G`, holds the graphics settings |
 | `fly` | Second of the mission film, −1 when it isn't running. `after` = it has ended |
-| `sim` | The hand-flown flight; `sim.s` is its state |
+| `sim` | The hand-flown flight; `sim.s` is its state. The Orbit scene is one too, with `sim.calm` set until somebody takes control |
 | `fall.game` | The landing game |
 | `ctl` | Manual control taken during the film |
 | `P` | What the main vehicle does right now: `alt` in m, `v` in **km/h**, `flow` = where the air blows to, `boost` = the full stack, `heavy` = the booster alone, `mars` = 1 for Mars and 2 for the Moon |

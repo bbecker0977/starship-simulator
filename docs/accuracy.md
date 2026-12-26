@@ -98,11 +98,12 @@
 - The picture on the garage is a free drawing of the real one, not a copy.
 
 ## Orbit scene and refueling
-- The Moon is circled at 100 km, Mars at 250 km: chosen by us. Speeds follow from the heights. The Earth stands in the Moon's sky where it belongs, and round the Moon the stars go by it (`skyOf` in `app.js`), so there the Sun can stand among the wrong stars.
+- The Orbit scene is a hand-flown flight (`flight.js`) that starts in orbit: Earth 210 km, Moon 100 km, Mars 250 km, all chosen by us, with 260, 700 and 900 t of propellant. Orbit, Sun, stars, thrusters and tank pressure are worked out as in any other flight. Left alone it vents about every half hour to hour (first after 26 minutes at the Earth, 18 at the Moon, 48 at Mars).
 - `refuel.js` is the refueling film. The ship goes to the tanker, as in NASA's plan for the Moon lander: a tanker that other flights have filled waits in low Earth orbit, and the lander docks with it and fills up. No published plan was found that puts a tanker round the Moon or Mars, so there the action is grayed out.
+- The film plays on top of the flight: the flight gives place, Sun and time, the film turns the ship and fills its tanks, and the flight goes on from there. It needs a round orbit 150 to 1,000 km up (`refuelWhy` in `app.js`), chosen by us.
 - The way up is half a lap from an orbit 40 km lower, by Clohessy and Wiltshire's equations. One burn on one centre engine starts it, the thrusters take out what speed is left. Heights, speeds, times and which engines burn are assumed.
-- Two stretches are hurried: the way up (about 45 minutes in 16 seconds) and the filling (hours in 24 seconds). The Sun stands still meanwhile. The tanker starts with 1,700 t, enough to fill the ship once.
-- In a hand-flown flight it is still the tanker that comes to you (`rendezvous.js`), with 200 t.
+- Two stretches are hurried: the way up (half a lap to one and a half in 16 seconds, as much as it takes to dock in daylight) and the filling (hours in 24 seconds, in which the flight itself goes on at normal speed). The tanker starts with 1,700 t, enough to fill the ship once.
+- "Call a tanker" is the other way round: there the tanker comes to you (`rendezvous.js`), with 200 t.
 - The tanker's two flashing lamps (`lamps` in `tanker.js`) are assumed, their shape and places too: a foot, a ring and a clear dome on the steel.
 - Mars from orbit: the Murray Lab's mosaic of the Context Camera, `CTX1` on Esri's server. The first one, `CTX`, had 1.4 % without a picture at the start of our orbit, in strips up to about 250 km long that showed as blurred patches; the later one has 0.1 % in the tiles that could be measured, and marks them as clear, so dark ground is no longer taken for a gap. The camera itself is sharp to 5 or 6 m, but the scene loads about 80 m to a dot below the ship and 330 m farther out.
 - `moon.webp` and `mars.webp` are the wide pictures of `earth.js` at 2048 dots round (LRO wide camera, NASA/GSFC/ASU; Viking, NASA/JPL/USGS). They come with the page and are shown until the pictures from the servers are there.
