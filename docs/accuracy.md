@@ -79,7 +79,9 @@
   - NASASpaceflight's ground photo of booster 19 on the pad (18 March 2026), camera worked out from the two towers and the 9 m wide booster: 21.0 m along the trench and 13.6 m high, plus up to about a metre hidden behind the kerb. The slope ends 19 m from the middle.
   - NASASpaceflight's photo straight into the trench (20 November 2025): the height is 0.68 of the width across, so about 15.1 m.
 - The top (deck, clamps, quick-disconnects) was drawn for a deck 17.2 m high and is moved as a whole (`UP2` in `site.js`). The ground and the tower follow from `GY2`.
-- Uncertain: the trench is 18 m wide here; the same pictures suggest 15 to 17 m. The round recess is 15.8 m wide here and looks nearer 12 m from above.
+- The round recess is 12.4 m wide (give or take 0.6 m). Google's satellite picture gives 11.8 m by its own scale. NASASpaceflight's overhead photo of booster 19 on the pad (mid April 2026) gives about 12.2 m by the 9 m booster, and its aerial photo of the empty pad (22 July 2026) 12.4 to 13.2 m by the deck.
+- The trench is 16.4 m wide between its walls (give or take 0.7 m), and off the middle: the wall under the slope is about 3.5 m thick, the one towards the tower 2.3 m. NASASpaceflight's night photo straight into the mouth (published 2025) shows the opening as 0.75 of the width across; the July aerial photo shows the same thick wall.
+- Clamps and covers: NASASpaceflight's close-up of the recess (May 2026) and the July aerial photo. With a booster on the pad the 20 covers lean out over the rim. Afterwards they lie flush against a smooth pale wall that goes down about 5 m. How the covers are hinged and the exact shape of the hooks are estimates.
 
 ## Tank farm and buildings
 - State of August 2026. Outlines and places: OpenStreetMap (© OpenStreetMap contributors). Looks: RGV Aerial's oblique and overhead photos of February and March 2026.
