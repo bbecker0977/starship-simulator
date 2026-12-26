@@ -687,7 +687,7 @@ function flySats(dt) {
 
 // ---------- scenes
 const ringMap = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 2048; const g = c.getContext('2d'); for (let y = 0; y < 15; y++) { const l = rr(200, 222) | 0; g.fillStyle = `rgb(${l},${l},${l + 3})`; g.fillRect(0, y * 136.6, 1024, 138); g.fillStyle = 'rgba(50,48,52,.6)'; g.fillRect(0, y * 136.6, 1024, 2); g.fillStyle = 'rgba(45,42,45,.35)'; for (let x = 10; x < 1024; x += 34) for (let k = 14; k < 130; k += 16) g.fillRect(x, y * 136.6 + k, 2, 4); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
-let fall = null, shake = 0, stDue = 0; const world = createWorld({ renderer, scene, cam, body, steel: { map: ringMap }, uHeat });
+let fall = null, shake = 0, stDue = 0; const world = createWorld({ renderer, scene, cam, body, steel: { map: ringMap }, uHeat }); world.land.load(renderer);
 fleet = createFleet(scene, world.depth); hot.add(fleet.group);
 const solid = createSolid({ world, radius, spine, walls, version: () => S.ship }); frosty(world.booster.children[0].material, 'position.y-35.3', frostB, 'y'); { const c = world.site.mats.cryo; frosty(c, 'position.y', { value: new THREE.Vector4(-9, 0, 0, -1) }, 'x'); const prev = c.onBeforeCompile; c.onBeforeCompile = function (s) { prev.call(this, s); s.uniforms.uFrost = frostLine; s.uniforms.uFrostK = { value: new THREE.Vector2(1, 1) }; }; c.customProgramCacheKey = () => 'cryo'; }
 // after the frost, which goes by each part's own height. Parts hanging straight on the ship fly off one by one in an explosion, so they stay separate

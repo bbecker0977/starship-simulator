@@ -6,6 +6,7 @@ import { createPuffs, createTrenchFire, createDeluge, createWeather, createSheat
 import { createShock, WAVE } from './shock.js';
 import { createBooster } from './booster.js';
 import { createRoll } from './roll.js';
+import { createLand } from './land.js';
 import * as LANDB from './homecoming.js';
 import { ROWS, STEP, LIGHT, LONG, FROM, FLAPS } from './filmland.js';
 // Everything around the ship: sky and ground, re-entry plasma, booster, launch tower, V3 satellites and the mission timeline.
@@ -264,6 +265,8 @@ export function createWorld({ renderer, scene, cam, body, steel, uHeat, sun }) {
 
 
   const pad = new THREE.Group(); const base = new THREE.Group(); /* what stands on the ground, turned to face from the pad in use */ base.add(site.site); pad.add(base); pad.visible = false; scene.add(pad); const depth = fixed(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })); pad.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); const roll = createRoll({ pad: base, booster, fixed, depth });
+  // the land round about as a model; until it has arrived, and from high up, the painted ground stands in for it
+  const land = createLand({ U, base, quality: () => landQ }); let landQ = 2;
   // rocks round the Mars landing spot, and a sheet that only catches shadows
   const stoneM = new THREE.Matrix4(); let stoneK = '';
   // the stones of Mars stand on the ground where it is
@@ -293,13 +296,14 @@ export function createWorld({ renderer, scene, cam, body, steel, uHeat, sun }) {
     sheath.U.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); for (const s of [puffs, vapor]) { s.U.sun.value.copy(P ? P.sun : vr.set(-.4, .6, .6)).transformDirection(cam.matrixWorldInverse); } if (!P) return;
     const low = P.mars ? 0 : PAD.gy, tf = Math.tan(rad(cam.fov / 2)); U.uR.value.set(tf * cam.aspect, tf); U.uCam.value.setFromMatrix4(cam.matrixWorld); U.uH.value = Math.max(1.2, P.alt + cam.position.y - low);
     const [cE, cN] = toEN(cam.position.x, cam.position.z), pk = P.mars ? 0 : 1; U.uEN.value.set(P.E + cE + pk * PAD.E, P.N + cN + pk * PAD.N); if (P.mars) { const R = P.mars === 2 ? 17.374e5 : 33.895e5; U.uLL.value.set(P.lon + cE / (R * Math.cos(P.lat)), P.lat + cN / R); if (!P.other_) U.uH.value += ground.relief.view(P, cE, cN); } else U.uLL.value.set(P.lon + cE / 57.327e5, P.lat + cN / 63.541e5);
+    site.under.visible = !land.aim(cam, P.mars || !pad.visible ? 0 : 1 - smooth(U.uH.value, 3500, 6500));
   }
-  function detail(smoke, land) { puffs.dense = vapor.dense = [.35, .65, 1][smoke]; rough = [2, 1.4, 1][smoke]; ground.wins.max = land ? 2 : 1; const o = land ? 0 : 1; for (const m of [sky, sky2, mist]) if (m.material.defines.ROUGHER !== o) { m.material.defines.ROUGHER = o; m.material.needsUpdate = true; } }
+  function detail(smoke, land) { landQ = [0, 1, 2][smoke]; puffs.dense = vapor.dense = [.35, .65, 1][smoke]; rough = [2, 1.4, 1][smoke]; ground.wins.max = land ? 2 : 1; const o = land ? 0 : 1; for (const m of [sky, sky2, mist]) if (m.material.defines.ROUGHER !== o) { m.material.defines.ROUGHER = o; m.material.needsUpdate = true; } }
   const pt = new THREE.Vector3(), U1 = new THREE.Quaternion(), B = { pose: null, v: new THREE.Vector3(), on: false, t: 0, ax: new THREE.Vector3(), q: new THREE.Quaternion(), p: new THREE.Vector3() }, vr = new THREE.Vector3(), vu = new THREE.Vector3(), vb = new THREE.Vector3(), day = { v: 1 }, light = new THREE.Color(), vcol = new THREE.Color(), fogE = new THREE.FogExp2(0xffffff, .001);
   return {
     // the rocket changes pads: V1 and V2 fly from the old Pad 1, V3 from Pad 2
     usePad(i) { if (i === PAD.i) return false; facePad(i); base.rotation.y = PAD.turn; base.position.set(PAD.x, 0, PAD.z); base.updateMatrixWorld(true); site.use(i, (x, z) => fromSite(x, z)); U.uAx.value.set(...toXZ(-1, 0)); gap = null; LANDB.forget(); TR.s = TR.h = null; stoneK = ''; if (mesas) { mesas.group.removeFromParent(); mesas.group.traverse(o => o.geometry?.dispose()); } mesas = hills = null; B.on = false; B.pose = null; deluge.clear(); deluge = i ? deluge1 : deluge2; trench.now = i ? trench1 : trench2; for (const s of [puffs, vapor]) s.U.oldPad.value = i; puffs.clear(); vapor.clear(); roll.swap(i); return true; },
-    detail, get mesas() { return mesas; }, get wet() { return wet; }, set wet(v) { wet = v; }, pad, booster, sky, sky2, U, site, rocks, puffs, vapor, trench, get deluge() { return deluge; }, weather, sheath, shock, roll, aim, boomed, ground, B, depth,
+    detail, get mesas() { return mesas; }, get wet() { return wet; }, set wet(v) { wet = v; }, pad, booster, sky, sky2, U, site, rocks, puffs, vapor, trench, get deluge() { return deluge; }, weather, sheath, shock, roll, land, aim, boomed, ground, B, depth,
     // the flight was moved to film second f: work out where the booster has got to by then
     scorch(k, t) { scU.k.value = k; scU.t.value = t % 60; scorchQ.visible = k > .01; },
     rebuild(f) { B.on = false; B.pose = null; if (f < SEP || f > HOME_END) return; const p0 = mission(SEP); booster.quaternion.copy(p0.q); booster.position.set(0, -33, 0).applyQuaternion(p0.q); booster.position.y += 33; this.detach(p0); booster.visible = true; away(p0); away(mission(Math.max(SEP, f - .05))); away(mission(f)); },
