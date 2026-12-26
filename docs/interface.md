@@ -13,3 +13,4 @@
 - What each level of help does is one table, `ASSIST` in `fun.js`. It must match `steer`, `dropStep` and the throttle in `app.js`.
 - First visit: launch pad scene, face tracking off. Everything that belongs to the avatar has the class `av` and is hidden while `body.plain` is set (face off); its keys do nothing then. The avatar tab is the last but one in the settings.
 - The icon shows the full stack at the tower, and the nose alone at small sizes.
+- Pointing at a star, planet, galaxy or the Milky Way shows its name, what it is and how far away (`starTip` in `app.js`), in every scene with a visible night or space sky. It never shows for something behind the vehicle or the horizon, and hides with H.
