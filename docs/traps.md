@@ -18,3 +18,9 @@
 - The bend of the hull is patched into `project_vertex` and into `worldpos_vertex`: without the second one shadows are looked up where the unbent ship would stand.
 - The tower is cut away (`cutP` in `app.js`) where it would stand in front of the ship. Its arms have a cut of their own (`armClip`): seen from nearer than 20 m they stay whole.
 - **A camera bolted to the ship** must go through `bendPt()`: the V1 ship is drawn 1.83 m shorter than its coordinates, and with a face the nose bends. Without it the camera ends up inside a flap.
+- **The clouds** (`clouds.js`) are worked out once for each picture and camera, in `world.cloudy(slot, own)`, called by `paint()`. A picture that comes every frame needs its own slot name ('m' main, 'b' booster): it builds on its last one, and two cameras in one slot smear. One-off pictures use ''.
+- `uVo` says how much the volumes show (0 = off, on other worlds, or high up). The painted clouds in `earth.js` are multiplied by `1 - uVo`: anything new that paints clouds needs the same.
+- `weather.air` is the weather itself; `weather.now` is what the vehicle feels, which fades to calm above the cloud tops. Tests that need the new weather at once call `weather.settle()`.
+- `over()` in `clouds.js` repeats the sum of the shader's `cover()` for the light on the ship. Change both.
+- Numbers put into shader text need a decimal point (`f1()`): `vec2 / 206400` doesn't compile.
+- Reflections can look up the clouds with `CLOUDS_LOW` and `clouds.dome`. That picture is only drawn while `clouds.wantDome` is true.

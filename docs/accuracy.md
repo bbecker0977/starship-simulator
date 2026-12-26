@@ -89,3 +89,9 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - **Booster V1, V2**: just under the top, catch pin at the lower left, grid fin standing up at the right.
 - **Down past the Raptors**: bells hang from the top edge, the ground is below.
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
+
+## Clouds and weather
+- The clouds are volumes between a base and a top. The heights follow the usual ones for each kind of cloud and are chosen by eye, not taken from a forecast or a measurement: small fair-weather clouds, a closed grey layer, a deep storm cloud, and ice clouds as one thin sheet at 9.4 km (`WEATHER` in `fx.js`).
+- They drift with the wind of the chosen weather, over the real ground. Where each cloud stands is made up.
+- A change of weather takes 40 seconds of real time (`CHANGE` in `fx.js`): real weather needs far longer. Clouds come first, then wind and darkness, rain last; clearing up runs the other way round.
+- From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud.
