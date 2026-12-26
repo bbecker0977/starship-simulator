@@ -23,3 +23,4 @@
 - `waterLook` works only where the ground is really water. Damp ground is slightly blue as well, so `wet` in `earth.js` compares blue with red instead of taking `water`.
 - The steel mirrors a small picture of its surroundings (`surround()` in `app.js`). In space it is blurred up and down (`br`) and the Earth in it made brighter, or the hull turns almost black.
 - When comparing colours of the ground, wait until the wide maps have loaded (`world.U.h1_` is 1): before that the land is browner.
+- At night the real surroundings are black, so with steel reflections on the launch site gets its light from `fl` in `surround()` (floodlights) and from the lamp beside the camera, which `lightUp()` turns down only by day. Check changes to the light with the Sun below the horizon too.
