@@ -3,6 +3,8 @@
 - Nothing pops in or out. Everything fades or eases.
 - The controls are mostly visual, with little text, but always make clear what to do next.
 - The tabs stay in one place, at the top. An open tab takes precedence over everything else, and panels must not overlap. A press on the picture closes any open tab, Views and Settings too.
+- H leaves only the picture: everything in `body` is hidden except what the `#ui.off` rule in `index.html` names, so a new panel needs nothing. Guides drawn into the scene itself, like the landing rings, ask `bare()` in `app.js`. The extra camera picture stays, it has its own key (0). OBS is not affected.
+- Frame rates are written "60 FPS".
 - Keys that throw something away need Shift (`SHIFTED` in `app.js`). A single key must never end a flight in progress. Every key belongs in `hotkeys.js`.
 - Landing game: `coach()` in `app.js` shows the three steps (line up, flip or light the engines, land) and one short line. The path and its ring say where to steer; no direction keys are spelled out. The one timed moment is two rings that meet, with Space. Only a press inside the window counts, not a key held since before (`tapped()`). A ship taken over after the best moment gets no timing score.
 - W A S D belong to the vehicle, never to the camera. Every view of the landing game (`CAMS.catch`, key V) must show the path beside the ship, not behind it. Their angles are offsets for `catchCam()`, which also draws their small pictures.
