@@ -53,6 +53,14 @@
 - Estimated from photos: upright tanks 14 to 22 m tall (give or take 2 m), vaporisers 14 m, megabunker 10.5 m, power buildings 6.5 m. The number of pumps is counted roughly, what each pipe does is a guess.
 - Air separation plant: the tower of 159 feet (48.5 m) comes from press reports about its building permit. The second block (22 m) and the places of the machines are estimates; it was still being built in the photos.
 
+## Production site
+- State of December 2026. Outlines and places: OpenStreetMap (© OpenStreetMap contributors). Looks: RGV Aerial's photos of August to December 2026.
+- Mapped heights: Gigabay 116 m, Mega Bays 100 m, low hall of the Starfactory 16.3 m, Raptor Nest 15.8 m, big tent 14 m.
+- Measured in two photos (one from the south-east, November; one from the west, December) whose camera was worked out from nine to thirteen known corners, error about 6 pixels or 1 to 2 m: Mega Bay rings every 9.45 m from 7.3 m up, windows at 91.4 to 97.8 m (Mega Bay 2) and 90.4 to 94.2 m (Mega Bay 1), Gigabay windows around 97.5 m and doorways 88 m, highway front of the Starfactory 30.5 m, garage 17 m, offices by the village 19.5 m.
+- Each Mega Bay has one doorway, 27 % of its side wide, with one ring of steel passing above it. Its height (82.5 m) is where that ring hides the edge.
+- Less certain: the Starfactory's roof steps in between (18, 24 and 28.5 m; the photos differ by up to 4 m), its slopes, the depth of the wells in the Gigabay's roof (2.4 m here so that they clear the cranes; deeper in reality), the back doors of the Gigabay, and the places of rings, containers and roof coolers, which are read off roughly.
+- The picture on the garage is a free drawing of the real one, not a copy.
+
 ## Starlink V3
 - Known: about 7 × 3.5 m folded. SpaceX has published no drawing. The rest is worked out from the two onboard cameras: the folded arms of the solar wings with coil springs at their hinges (`PACK` in `world.js`). How the wings are folded is a guess, marked as such there.
 
