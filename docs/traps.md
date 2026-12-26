@@ -24,6 +24,8 @@
 - **The clouds** (`clouds.js`) are worked out once for each picture and camera, in `world.cloudy(slot, own)`, called by `paint()`. A picture that comes every frame needs its own slot name ('m' main, 'b' booster): it builds on its last one, and two cameras in one slot smear. One-off pictures use ''.
 - `uVo` says how much the volumes show (0 = off, on other worlds, or high up). The painted clouds in `earth.js` are multiplied by `1 - uVo`: anything new that paints clouds needs the same.
 - `weather.air` is the weather itself; `weather.now` is what the vehicle feels, which fades to calm above the cloud tops. Tests that need the new weather at once call `weather.settle()`.
+- The places in the cloud patterns wrap round (`fr` in `place()`). Multiply a wrapped place only by whole numbers: with any other the clouds jump when the camera crosses the line where it wraps.
+- Storm debris (`junkStep` in `app.js`) starts and ends far outside the picture, or grows and shrinks there: how far out depends on the zoom (`reach`). Take things away with `fadeOut`, not by hiding them.
 - `over()` in `clouds.js` repeats the sum of the shader's `cover()` for the light on the ship. Change both.
 - Numbers put into shader text need a decimal point (`f1()`): `vec2 / 206400` doesn't compile.
 - Reflections can look up the clouds with `CLOUDS_LOW` and `clouds.dome`. That picture is only drawn while `clouds.wantDome` is true.

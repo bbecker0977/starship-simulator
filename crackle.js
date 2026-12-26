@@ -21,3 +21,11 @@ const wash = (sec, lo, hi, env, seed, sr) => { const n = Math.round(sec * sr), o
 export const stagePush = (sr = 48000) => wash(2.6, 24, 110, t => .2 * (1 - Math.exp(-t / .12)) * Math.exp(-t / .75), 5, sr);
 // after a catch: no clang. The engine noise is gone within a second and a hiss at 1 to 4 kHz comes up behind it, then thins out
 export const catchHiss = (sr = 48000) => wash(6.5, 1100, 3600, t => .1 * (1 - Math.exp(-Math.max(0, t - .5) / .7)) * Math.exp(-Math.max(0, t - 2.2) / 1.7), 9, sr);
+
+// thunder: the sound of every bend of a channel kilometres long, one after the other. near = 1: it opens with a crack; 0: far away only the low roll is left, because air swallows the high notes
+export function thunder(sr, { seed = 1, near = 0, sec = 7 } = {}) {
+  const n = Math.round(sr * sec), o = new Float32Array(n), e = new Float32Array(n), r = rng(seed), start = near ? .02 : .25, claps = near ? 26 : 18;
+  for (let i = 0; i < claps; i++) { const t = start + (sec - 2.2) * Math.pow(r(), near ? 2.4 : 1.6) * (i ? 1 : 0), a = (i ? .25 + .75 * r() : near ? 1.5 : .6) * Math.exp(-t * (near ? .55 : .4)), up = (near ? .004 + .05 * r() * Math.min(1, t) : .08 + .25 * r()) * sr, tau = (near ? .09 + .5 * r() * Math.min(1, .3 + t) : .35 + .6 * r()) * sr, s = Math.round(t * sr); for (let k = 0; s + k < n && k < up + tau * 6; k++) e[s + k] += a * (k < up ? k / up : Math.exp((up - k) / tau)); }
+  let a = 0, b = 0, c = 0, d = 0, m = 0; for (let i = 0; i < n; i++) { const t = i / sr, f = near ? 90 + 2600 * Math.exp(-t * 3.2) + 260 * Math.exp(-t * .5) : 75 + 130 * Math.exp(-t * .6), k = 1 - Math.exp(-6.283 * f / sr), l = 1 - Math.exp(-6.283 * 24 / sr); a += (r() * 2 - 1 - a) * k; b += (a - b) * k; c += (b - c) * l; d += (b - c - d) * l; o[i] = (b - c - d) / Math.sqrt(k) * e[i] * Math.min(1, (n - i) / (sr * 1.2)); m = Math.max(m, Math.abs(o[i])); }
+  const roll = near ? thunder(sr, { seed: seed + 50, sec }) : null; for (let i = 0; i < n; i++) o[i] = Math.tanh(o[i] / m * 1.6) * .8 + (roll ? roll[i] * .55 : 0); return o;
+}

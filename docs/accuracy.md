@@ -115,6 +115,10 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 
 ## Clouds and weather
 - The clouds are volumes between a base and a top. The heights follow the usual ones for each kind of cloud and are chosen by eye, not taken from a forecast or a measurement: small fair-weather clouds, a closed grey layer, a deep storm cloud, and ice clouds as one thin sheet at 9.4 km (`WEATHER` in `fx.js`).
-- They drift with the wind of the chosen weather, over the real ground. Where each cloud stands is made up.
+- They drift the way the wind blows, over the real ground: 8 m/s plus 1.1 times the wind at the pad, 60 at most, because it blows harder up there (about 10 m/s in clear weather, 26 in a thunderstorm). A second, wider pattern that thickens and thins them drifts at about half that speed, so clouds grow and dissolve on their way. Where each cloud stands is made up, and different every time; the start is chosen so that the launch site has clouds.
+- Lightning: about one flash in four strikes the ground, the others run between the clouds or only light them up from inside. Strikes are 1 to 7 km away.
+- Thunder is made at run time (`thunder` in `crackle.js`) and arrives as late as sound needs, 3 seconds for each kilometre. It is much softer than the real thing on purpose. Only its shape follows how thunder comes about; it was not compared with a recording.
+- The tornado of the absurd sideways storm (`tornado.js`): about 90 m wide at the ground, 12 m/s, and never closer to the pad than about 1.5 km. It takes 28 seconds to come down, stays for 2.5 to 4 minutes and takes 45 to die, thin and crooked as real ones do. Sizes and times by eye.
+- The rain of that storm falls at least 8 degrees below level.
 - A change of weather takes 40 seconds of real time (`CHANGE` in `fx.js`): real weather needs far longer. Clouds come first, then wind and darkness, rain last; clearing up runs the other way round.
 - From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud.
