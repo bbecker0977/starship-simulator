@@ -10,6 +10,7 @@
 - Three.js shares uniforms by object. A material made with `{...U}` doesn't see entries added to `U` later.
 - The page's security rule (`Content-Security-Policy` in `index.html`) allows only its own site and the map servers. A new outside address must be added there, and never one that webcam data could be sent to.
 - Two surfaces in the same plane flicker. On the vehicles move one of them a centimetre; around the pad `settle()` in `roll.js` decides by colour which one is in front.
+- The ship is drawn turned about `PIVOT` (33 m up its axis), but its place is that of its foot. Whoever tilts it by `P.q` and wants the foot to stay put must shift the place as `foot()` in `roll.js` does, or it slides.
 - The hull is bent by `BEND` in the vertex shader. Lamps and rooms inside the tanks and the bay need the define `NOBEND`, or loose bright dots appear.
 - Map servers widen a requested box that isn't square, unless `adjustAspectRatio=false`. They also hand out damaged pictures now and then: `torn()` in `earth.js` finds those. The graphics card's own `asin` and `atan` jump by up to 0.008°, enough for a seam on a globe; the corrected ones in `earth.js` and `map.js` must stay.
 - While the film rushes, the ship and the booster on its way home run on different clocks (`boosterClock`, from film second 77 on). Anything that divides by the rate of the film needs the right one (`lapse`, `lapseB`).

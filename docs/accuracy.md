@@ -33,6 +33,11 @@
 - The catch pins of V1 and V2 are bare steel like the hull (NASASpaceflight's photo of booster 12, October 2024). Any brown in them is the ground mirrored in the metal, so it belongs to the reflections, not to the colour.
 - `homecoming.js` flies a body with weight, drag, lift and thrust, with a guess for mass and drag. Its lean is one smooth curve over the whole flight, worked out so that it arrives at the tower: no separate legs, or it seems to jerk from one to the next. It should turn back once at most and stay near 2° a second. After a change check that, on both pads, and that the closing arms (`q.grab` in `world.js`) don't touch it before 388.6 s.
 
+## Rollout: tipping and collisions
+- Transporter, stand and vehicle rock as one block about the wheels (`sway`, `tilt` in `roll.js`). An empty ship needs about 0.33 g sideways to go over, an empty booster 0.21 g, from the width of the transporters and estimated masses. So neither can tip from steering at 25 km/h, and both do in a hard turn at 90.
+- The two pairs are solid to each other (`ram.js`): momentum is shared, frames spring back 15 %, struck tyres scrape, and the load rocks because its wheels are jerked. Masses are 360 t (ship) and 440 t (booster) with transporter and stand, both estimates.
+- Both blow up when a knock crushes more than 12 MJ of steel (about 40 km/h between two loaded pairs), when the leaning hulls meet with more than 1 MJ, or when one falls against the other. Those two limits are guesses. The empty tanks of a real rollout would hardly burn; the fireball is for show.
+
 ## Landing game
 - It may help more than a real ship could, but only for a player on Easy, Normal and Hard: it pushes sideways up to 6 m/s² and leans about half of what that takes, is pushed across its hull while belly down, and brakes the speed of the flip off before it hands over. The autopilot, the film and "No help" fly without that ("No help" has twice the real thrusters).
 - The booster answers more slowly than the ship (`quick` in `steer`), and every push builds up over a moment. Sudden pushes made it rock.
