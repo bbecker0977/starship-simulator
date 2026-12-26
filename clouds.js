@@ -125,6 +125,8 @@ export function createClouds(renderer, scene, U, WV) {
     // how much sunlight gets through to a place at this height
     light(E, No, alt, sun) { if (!fade || !sun) return 1; const { y: b, z: t } = C.uC0.value, up = Math.max(sun.y, .12), k = Math.max(0, b * 1.25 - alt) / up, e = -U.uAx.value.x * sun.x - U.uAx.value.y * sun.z, n = -U.uAx.value.y * sun.x + U.uAx.value.x * sun.z; return 1 - fade * .88 * smooth(over(E + e * k, No + n * k), .1, .8) * (1 - smooth(alt, b, lerp(b, t, .8))); },
     over,
+    // is the sky in the direction d (axes of the scene) behind a cloud for the camera of the last picture? 0 to 1, roughly: for the names of the stars
+    veil(d) { const vo = U.uVo.value, H = U.uH.value, { y: b, z: t } = C.uC0.value, A = (1 - d.y * d.y) / (2 * (U.uRad.value + H)) + 1e-12; let m = 0; if (vo > .01) for (const k of [.12, .3]) { const y = lerp(b, t, k); if (H > y) continue; const x = 2 * (y - H) / (d.y + Math.sqrt(d.y * d.y + 4 * A * (y - H))), en = U.uEN.value; m = Math.max(m, over(en.x + x * (-U.uAx.value.x * d.x - U.uAx.value.y * d.z), en.y + x * (-U.uAx.value.y * d.x + U.uAx.value.x * d.z))); } return vo * smooth(m, .1, .45); },
     // before a picture is drawn: works the clouds out for this camera. slot = name of a picture that comes every time (it may build on the one before), a and b = both ends of the vehicle in the scene
     draw(cam, slot, a, b) {
       const vo = U.uVo.value; far.visible = near.visible = shade.visible = false; low.uDome.value = this.wantDome && dome ? vo : 0; if (vo <= .001 || !level) return; const q = LEVEL[level], H = U.uH.value, en = U.uEN.value; C.uH.value = Math.max(1.2, H); place(en.x, en.y, H); here.set(en.x, H, en.y);

@@ -24,8 +24,10 @@ State worth knowing in `app.js`:
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `gate` | Grays out options that can't be used right now and says why |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
+| `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `worker`, `tongue` | Face tracking |

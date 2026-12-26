@@ -58,7 +58,7 @@ export function createInner({ renderer, radius, BEND, body, booster, rack, versi
       v2.set(-a.x - s.dw.z * s.per, -a.y, -a.z + s.dw.x * s.per); if (c.free) { const e = .003; v2.x += Math.sin(s.t * .11) * e; v2.y += Math.sin(s.t * .07 + 1) * e; v2.z += Math.cos(s.t * .09) * e; }
       // nothing stirs it: then the last currents die away, instead of small errors of the sum keeping them going
       const quiet = c.free ? 0 : (1 - smooth(Math.hypot(v1.x - c.up.x, v1.y - c.up.y, v1.z - c.up.z) + c.du.length(), .006, .05)) * smooth(c.calm, 1.5, 6);
-      c.D.step(dt, fb, v2, s.w, s.dw, s.cg, c.free ? .9 * smooth(c.calm, 1, 9) * (1 - smooth(g, .08, .4)) : 0, c.free ? 0 : smooth(c.calm, 1.5, 6), v1, L, c.free ? .02 : .06 + .8 * (1 - smooth(fb, .03, .2)) /* a shallow pool runs over ribs and baffles and soon lies still */ + 2.5 * quiet + 4 * smooth(lapse, 1.5, 8) /* where the film runs ahead there is time for every wave to die out */, quiet); }
+      c.D.step(dt, fb, v2, s.w, s.dw, s.cg, c.free ? .27 * smooth(c.calm, 1, 9) * (1 - smooth(g, .08, .4)) : 0, c.free ? 0 : smooth(c.calm, 1.5, 6), v1, L, c.free ? .02 : .06 + .8 * (1 - smooth(fb, .03, .2)) /* a shallow pool runs over ribs and baffles and soon lies still */ + 2.5 * quiet + 4 * smooth(lapse, 1.5, 8) /* where the film runs ahead there is time for every wave to die out */, quiet, c.free && !S.slim && fb < .9 ? smooth(c.calm, 1.5, 6) * (1 - smooth(g, .08, .4)) : 0, c.free); }
   }
   let done = 0, doneV = 0;
   return { T, SPEC, step, rooms, xr, view, fluid, set fine(v) { fine = clamp(v | 0, 0, 3); view.fine = [.5, .6, .7, .85][fine]; },

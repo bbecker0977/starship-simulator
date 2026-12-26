@@ -2,6 +2,7 @@
 
 - Many lines are very long. Make exact, small replacements rather than rewriting a line or reformatting a file.
 - **Drawing from another camera** (booster picture, camera window, previews, satellite cameras) moves shared state. Set it for that camera and put it back: `world.aim(P)`, `glare(t)`, `lightUp()`, fog, shadows, exposure, viewport.
+- A small picture that shows propellant (camera window) is drawn at the size of the main one and then shrunk (`wallWet`, `wallShrink` in `app.js`). Points have a smallest size on screen, so drawn small the liquid looked thicker and changed when its picture was clicked.
 - Frame time comes in two kinds. `dt` in `step` is real time, `hd` is the time of the scene and is 0 while paused. Effects use `hd`, or they keep moving in a paused film.
 - After a jump in time `dt` is large or 0. Smoothed values must catch up at once. The liquid is told so in `applySeek`.
 - Heights: 0 = foot of the ship; the booster is measured down from its top. The ground lies at `PAD.gy` (`earth.js`): −84.6 on Pad 2, −90 on Pad 1, because the V3 booster sits deeper in its mount. On Pad 2 it follows from the height of the deck, `DECK.h`. Never write either number in new code. `LOW` in `site.js` is the same step of 5.4 m, for the arms, clamps and pipes of the tower of Pad 2.
@@ -25,3 +26,4 @@
 - `over()` in `clouds.js` repeats the sum of the shader's `cover()` for the light on the ship. Change both.
 - Numbers put into shader text need a decimal point (`f1()`): `vec2 / 206400` doesn't compile.
 - Reflections can look up the clouds with `CLOUDS_LOW` and `clouds.dome`. That picture is only drawn while `clouds.wantDome` is true.
+- **The sky has two layers.** `earth.js` paints air, ground, Sun, Moon and black space; `stars.js` adds the stars over it, in a group of its own (`stars.group`) because the sky shader has no picture slots left. Where the pad is drawn separately (`paint` in `app.js`) that group belongs to the first pass only, or every star is added twice. `seen` stands there twice, for the graphics card and for the names: change both. While the clouds are volumes (`uVo`) the stars keep their full light and the clouds are drawn over them; `clouds.veil()` tells the names what is hidden.
