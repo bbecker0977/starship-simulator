@@ -18,3 +18,5 @@
 - The bend of the hull is patched into `project_vertex` and into `worldpos_vertex`: without the second one shadows are looked up where the unbent ship would stand.
 - The tower is cut away (`cutP` in `app.js`) where it would stand in front of the ship. Its arms have a cut of their own (`armClip`): seen from nearer than 20 m they stay whole.
 - **A camera bolted to the ship** must go through `bendPt()`: the V1 ship is drawn 1.83 m shorter than its coordinates, and with a face the nose bends. Without it the camera ends up inside a flap.
+- `land.js` repeats the light, haze and fog of the painted ground in `earth.js` (`LIGHT`). Change both together, or the edge of the model shows. Its pieces are chosen anew for every camera in `world.aim`.
+- After a building, yard or road moves, make `land.bin` anew (`tools/land`), or grass grows through it.
