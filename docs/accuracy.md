@@ -35,7 +35,7 @@
 
 ## Stars and planets
 - Sources, all allowed here with credit: stars to magnitude 6.5 from the HYG database, galaxies, nebulae and clusters from OpenNGC (both CC BY-SA 4.0, and so is `stars.json`), the Milky Way from NASA's Deep Star Maps 2020 (Gaia). Distances of galaxies and nebulae are rounded, commonly published values.
-- Planets: JPL's table of orbits (`wander` in `orbit.js`), checked against JPL Horizons for 26 December 2026: Mercury to Neptune within 0.07 degrees, Mars and the Moon not checked again there (see the head of `orbit.js`).
+- Planets: JPL's table of orbits (`wander` in `orbit.js`), checked against JPL Horizons for 26 December 2026: all seven within 0.07 degrees. The Moon: see the head of `orbit.js`.
 - In a hand-flown flight the sky follows from the flight and its date. In the film and the standing scenes the Sun is placed by hand for good light, so today's sky is turned until its Sun stands there (`skyOf` in `app.js`): everything is right relative to the Sun and to each other, but not for the clock.
 - Space is pure black. A real camera set for a sunlit ship would show hardly any stars; they are shown anyway, brighter than they would be, because the owner wants to see them.
 
