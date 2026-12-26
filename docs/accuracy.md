@@ -30,6 +30,7 @@
 - The steam (`world.js`, "launch smoke") must start where the fire ends, or it hides it. On Pad 2 a roof of slow steam also stands on top of the fire, close to the mount, lit from below. On Pad 1 it stays low. With all engines lit almost no water is left to see.
 
 ## Booster catch
+- The catch pins of V1 and V2 are bare steel like the hull (NASASpaceflight's photo of booster 12, October 2024). Any brown in them is the ground mirrored in the metal, so it belongs to the reflections, not to the colour.
 - `homecoming.js` flies a body with weight, drag, lift and thrust, with a guess for mass and drag. Its lean is one smooth curve over the whole flight, worked out so that it arrives at the tower: no separate legs, or it seems to jerk from one to the next. It should turn back once at most and stay near 2° a second. After a change check that, on both pads, and that the closing arms (`q.grab` in `world.js`) don't touch it before 388.6 s.
 
 ## Landing game
@@ -45,11 +46,13 @@
 - On launch day nothing stands on the table: no railings, lamps or boxes. The scaffolding there is from the time between flights.
 - The hood of the quick-disconnect stands about 4.6 m above the table. Two rows of thick lagged lines run from it under the edge into the leg next to it.
 - The water comes in through pipes that lie buried: the ground round the plate is flat, dark out to about 22 m.
-- Tower: thick, pale, weathered columns with darker bracing, and dark plates without a gap from the concrete foot up to about 49 m.
+- Tower: thick, pale grey, weathered columns with slightly darker grey bracing, and dark plates without a gap from the concrete foot up to about 49 m.
+- Colours, from NASASpaceflight's photos of September and October 2024 and March 2025 and SpaceX's of October 2025: the frame is the same light grey as the tower of Pad 2; only the arms are dark. The sunlit columns are stained sand and rust low down, which is not drawn. The table is clad in dull tan, the legs are a greyish brown, the hood is dark brown with rust.
 - Assumed: the three legs on the far side look like the one at 60 degrees, and the size of the plate is read off photos.
 
 ## Pad 2
 - The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck. Their arms slide on rails and stay inside the hood at the back, connected or pulled back (they travel 4.75 m, the hood has no room for more); three hoses lie on each arm and hang in a loop to pipes in the floor. That, and the thickness of the hoses, are estimates: no photo shows the inside.
+- Tower: light grey columns and bracing, dark blue-grey arms (NASASpaceflight, August 2025; a SpaceX photo before Flight 15 shows the same columns).
 - The deck is grey steel with short pale weld marks, no lamps and no boxes (overhead photos by RGV Aerial, 2026).
 - Size: `DECK` in `earth.js`. The deck stands 15.2 m high (give or take 0.8 m) and its top is 21.4 m along the trench by 22.2 m across it (give or take 0.7 m). No published figure was found, so it is measured:
   - Google's satellite picture (Airbus and Maxar, 2026), by its own scale: about 21.4 by 22 m, and the slope ends 19.5 to 20 m from the middle at the ground.

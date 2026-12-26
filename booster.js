@@ -105,7 +105,7 @@ function oldBooster({ add, chine, mt, dk, finG, finM, armG, angle }) {
     for (const a of [Math.PI / 2, -Math.PI / 2]) { c.push(put(slab(bot, top, 0), a)); l.push(put(slab(o => top(o) - .005, o => top(o) + .035, .03), a), put(slab(o => bot(o) - .025, o => bot(o) + .035, .02), a));
       const cyl2 = (r, r2, y0, y1) => new THREE.CylinderGeometry(r, r2, y0 - y1, 32).translate(0, (y0 + y1) / 2, ZN); l.push(cyl2(.255, .255, -6.5, -6.93).rotateY(a), cyl2(.19, .19, -6.9, -7), cyl2(.235, .235, -6.98, -7.27), cyl2(.235, .19, -7.27, -7.32)); for (const q of l.slice(-3)) q.rotateY(a);
       for (let i = 0; i < 5; i++) for (const k of [-1, 1]) { const o = .1 + i * .21; d.push(new THREE.CylinderGeometry(.022, .022, .03, 8).translate(k * (W0 + (RN - W0) * o - .05), top(o) + .04, Z0 + o * (ZN - Z0)).rotateY(a)); } }
-    add(g, flat(c), std(0x8d7560, .9, .4)); add(g, flat(l), std(0xb3a595, .95, .32)); add(g, flat(d), dk); }
+    add(g, flat(c), std(0xa6a5a3, .95, .4)); add(g, flat(l), std(0xb4b5b6, .95, .32)); add(g, flat(d), dk); }
   // four broad covers over the pressure bottles, flat on top and running out to an edge at the hull, closed by flat ends
   { const c = [], s = []; for (const a of [.785, 2.356, 3.927, 5.498]) { const k = chine(a, -43.1, -69.6, .6, 5.8, 1.6, 2.3, 1.83, .07); c.push(k.body); s.push(k.trim); } add(g, mergeGeometries(c), std(0xadafb2, .9, .44)); add(g, mergeGeometries(s), std(0x8b8e93, .9, .5)); }
   // the foot: ribs again, hoops, the skirt round the outer engines, the closed floor behind them and boxes of hydraulics and pipes in between
