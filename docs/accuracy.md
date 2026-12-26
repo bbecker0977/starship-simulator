@@ -63,6 +63,11 @@
 - Shape: the glow lets go where the airflow last touches steel, so `outline()` in `world.js` works out the ship's outline as seen along the airflow, flaps included, for whatever angle it flies at. Nose ahead (64° in the entry scenes) that is the tip at one end and the edge of the skirt on the shield side at the other, not the middle of the tail. Check both ends close up from the side after any change.
 - The wake ends nowhere sharply: each streak thins out at a length of its own (56 to 84 m, chosen by eye), inside the box that is looked through. Check with the picture brightened a lot: a cut shows there first.
 
+## Lost heat shield tiles
+- About one descent in three loses a tile, a few of them two. Any single tile can go, on the hull and on all flaps (`LOST` in `app.js`), except those hidden under the flap fairings and catch pins, and the smooth tip. The fairings and rounded hinges are painted, so they lose none.
+- The tile is really gone. Below it lies the white ablative layer, charred along its edge. How it chars is a guess.
+- The rust follows the air over everything: tiles, fairing, hinge, flap and bare steel (`scar` in `app.js`). It fades out by itself and ends hard only where a surface ends. Its colour and length are estimates.
+
 ## The old Pad 1
 - `oldpad.js` and the `old` branches in `site.js` show it as it stood in 2025, before it was torn down: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards. There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud.
 - Best sources: a San Antonio Express-News photo of November 2023 with a booster on the mount, NASASpaceflight pictures of November 2025 after the last flight, RGV's overhead view of 4 July 2025. Photos of April 2023 show an older state (small hood, no stairs at 120 degrees).
