@@ -4,7 +4,7 @@
 - **Drawing from another camera** (booster picture, camera window, previews, satellite cameras) moves shared state. Set it for that camera and put it back: `world.aim(P)`, `glare(t)`, `lightUp()`, fog, shadows, exposure, viewport.
 - Frame time comes in two kinds. `dt` in `step` is real time, `hd` is the time of the scene and is 0 while paused. Effects use `hd`, or they keep moving in a paused film.
 - After a jump in time `dt` is large or 0. Smoothed values must catch up at once. The liquid is told so in `applySeek`.
-- Heights: 0 = foot of the ship; the booster is measured down from its top. The ground lies at `GY` = −90 on the pad.
+- Heights: 0 = foot of the ship; the booster is measured down from its top. The ground lies at `PAD.gy` (`earth.js`): −86.6 on Pad 2, −90 on Pad 1, because the V3 booster sits deeper in its mount. Never write −90 in new code. `LOW` in `site.js` is the same step of 3.4 m, for the arms, clamps and pipes of the tower of Pad 2.
 - **Two pads.** V1 and V2 boosters fly from the old Pad 1, V3 from Pad 2 (`padFor` in `app.js`, `usePad` in `world.js`, `facePad` in `earth.js`). The scene always stands on the pad in use, with +z from its mount to its tower, so the compass turns with it: go from east and north to the scene with `toXZ`, back with `toEN`, and never write the numbers in. Things built once on the ground are laid out in the frame of Pad 2 (`toXZ0`, `fromSite`, `toSite`).
 - A new setting needs a value in every preset of `GFX`, a default in `DEF`, and a check in the block that cleans up damaged settings.
 - Three.js shares uniforms by object. A material made with `{...U}` doesn't see entries added to `U` later.

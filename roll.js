@@ -17,10 +17,11 @@ const PAD = [[-72, 183], [-62, 170], [-66, 140], [-70, 112], [-71, 98], [-68, 84
 // point, squared. The wheels' hydraulics give way a little first (SX, SZ radians); past that the wheels on one side leave the ground, and past atan(WX / HC) nothing brings it back
 const WX = 3.96, WZ = 7.7, SX = .02, SZ = .012, HC = { ship: 12.1, booster: 19 }, KK = { ship: 170, booster: 360 };
 // ---------- stacking: where the arms pick things up (turned G0 to the east of the mount, 19.73 m from the arms' own axis) and how high things stand above the ground
-const G0 = 1.361, REACH = 19.73, TOP = 90, HI = 128.9, GRAB = { ship: 38.93, booster: -7.35 }, OPEN = .4, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, spotAt = g => [-REACH * Math.sin(g), REACH - REACH * Math.cos(g)], siteSpot = g => toSite(...spotAt(g));      // the first as seen from the pad in use, the second where everything on wheels counts: on the ground as it was built
+const G0 = 1.361, REACH = 19.73, GRAB = { ship: 38.93, booster: -7.35 }, OPEN = .4, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, spotAt = g => [-REACH * Math.sin(g), REACH - REACH * Math.cos(g)], siteSpot = g => toSite(...spotAt(g));      // the first as seen from the pad in use, the second where everything on wheels counts: on the ground as it was built
 
+let TOP = 90, HI = 128.9;       // both follow the pad in use
 export function createRoll({ pad, booster, fixed, depth }) {
-  let prod = null, way = null, wayB = null, wayG = null, side = null, waysB, waysG, sides, pick = () => { wayB = waysB[AT.i]; wayG = waysG[AT.i]; side = sides[AT.i]; }, cells = null, job = null, done = false; const rigs = {}, stands = {}, U = {};
+  let prod = null, way = null, wayB = null, wayG = null, side = null, waysB, waysG, sides, pick = () => { wayB = waysB[AT.i]; wayG = waysG[AT.i]; side = sides[AT.i]; TOP = -AT.gy; HI = TOP + 38.9; }, cells = null, job = null, done = false; const rigs = {}, stands = {}, U = {};
   // many parts of the tower, the pad and the works end in the same plane as their neighbour, and then the two flicker through each other. Which one is in front there is settled by the colour: paint, plates and signs before pipes and rails, those before the bare concrete and the big steel. The step is only as large as the depth buffer can tell apart
   const LAST = new Set([0x9a958b, 0x756f66, 0x33373d, 0x18191c]), FIRST = new Set([0xdfe1e2, 0xb59a77, 0xb6babf, 0x24262a, 0xc6c8cb, 0xb4c3cb, 0xb3331f]), settle = g => g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (!m.color || m.transparent || m.polygonOffset) continue; const c = m.color.getHex(), k = LAST.has(c) ? 0 : FIRST.has(c) ? 4 : 2; if (k) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -k; } } }); settle(pad);
   const add = g => { settle(g); g.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); g.visible = false; pad.add(g); return g; }, once = function () { this.array = null; };      // the graphics card has its own copy: the page doesn't keep a second one
@@ -138,7 +139,7 @@ export function createRoll({ pad, booster, fixed, depth }) {
       for (const k in U) { const u = U[k], g = rigs[k]; g.height = u.h; } for (const u of list()) { sway(u, dt); if (u === U[R.sel] && !u.fell && (Math.abs(u.fx) > SX * 1.05 || Math.abs(u.fz) > SZ * 1.05)) say('Wheels off the ground! Ease off, or steer the other way.'); }
     },
     // hand the picture its numbers: where the ship is over the ground, how high and which way
-    put(o) { const l = vehicle('ship'); face(l); [o.E, o.N] = toEN(l.x, l.z); o.lat += o.N / 110900 * Math.PI / 180; o.lon += o.E / 100055 * Math.PI / 180; o.alt = l.y - 90; o.q.copy(tq); o.fwd.set(0, 0, 1).applyQuaternion(tq); o.fwd.y = 0; o.fwd.normalize(); o.roll = R; o.grab = 1; o.qd = R.pose.qd; o.hold = R.st || R.done ? R.pose.hold : 1; },
+    put(o) { const l = vehicle('ship'); face(l); [o.E, o.N] = toEN(l.x, l.z); o.lat += o.N / 110900 * Math.PI / 180; o.lon += o.E / 100055 * Math.PI / 180; o.alt = l.y + AT.gy; o.q.copy(tq); o.fwd.set(0, 0, 1).applyQuaternion(tq); o.fwd.y = 0; o.fwd.normalize(); o.roll = R; o.grab = 1; o.qd = R.pose.qd; o.hold = R.st || R.done ? R.pose.hold : 1; },
     lift: u => u.on ? u.h - DECK : LOW - DECK,
     // everything on wheels stands where it is; the booster model itself is shared with the flight
     show(P, dt) {

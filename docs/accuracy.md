@@ -42,6 +42,17 @@
 - Tower: thick, pale, weathered columns with darker bracing, and dark plates without a gap from the concrete foot up to about 49 m.
 - Assumed: the three legs on the far side look like the one at 60 degrees, and the size of the plate is read off photos.
 
+## Pad 2
+- The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck.
+- The deck is grey steel with short pale weld marks, no lamps and no boxes (overhead photos by RGV Aerial, 2026).
+- Uncertain: the deck stands 17.2 m high and is 24.2 m wide here; photos suggest 15 to 16 m and about 21 m.
+
+## Tank farm and buildings
+- State of August 2026. Outlines and places: OpenStreetMap (© OpenStreetMap contributors). Looks: RGV Aerial's oblique and overhead photos of February and March 2026.
+- Lying tanks, west to east: 8 oxygen, 4 nitrogen (cream), 2 newer oxygen, 2 of unknown content, 2 nitrogen (white), 2 old ribbed methane, 4 methane, 2 short fat methane.
+- Estimated from photos: upright tanks 14 to 22 m tall (give or take 2 m), vaporisers 14 m, megabunker 10.5 m, power buildings 6.5 m. The number of pumps is counted roughly, what each pipe does is a guess.
+- Air separation plant: the tower of 159 feet (48.5 m) comes from press reports about its building permit. The second block (22 m) and the places of the machines are estimates; it was still being built in the photos.
+
 ## Starlink V3
 - Known: about 7 × 3.5 m folded. SpaceX has published no drawing. The rest is worked out from the two onboard cameras: the folded arms of the solar wings with coil springs at their hinges (`PACK` in `world.js`). How the wings are folded is a guess, marked as such there.
 
