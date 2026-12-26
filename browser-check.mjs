@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url)), START = 900e3, FRAMES = 3;
 
 // The files here, answered as GitHub Pages would: from another address than localhost, in a subfolder, and upper and lower case count. server.mjs is no stand-in: it hands out a fixed list from the root, and on localhost the page looks for OBS
-const PAGE = 'https://starship.test/starship-simulator/', TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', flac: 'audio/flac', glb: 'model/gltf-binary' };
+const PAGE = 'https://starship.test/starship-simulator/', TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', flac: 'audio/flac', glb: 'model/gltf-binary' };
 const url = process.argv[2] || PAGE, own = new URL(url).origin, mine = u => !/^https?:/.test(u) || u.startsWith(own + '/');
 const local = async r => {
   const u = decodeURIComponent(r.request().url().split(/[?#]/)[0]), f = path.join(here, u.slice(PAGE.length) || 'index.html');
