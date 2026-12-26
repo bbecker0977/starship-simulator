@@ -134,6 +134,6 @@ export function createClouds(renderer, scene, U, WV) {
       // is there cloud between the camera and the vehicle at all?
       const { y: lo, z: hi } = C.uC0.value, ys = [H, H + C.uA.value.y, H + C.uB.value.y], cut = Math.max(...ys) > lo && Math.min(...ys) < hi || (Math.min(...ys) < CIR && Math.max(...ys) > CIR && C.uC1.value.x > .01); sFar.m.uniforms.uPart.value = cut ? 1 : 0;
       guard(() => { far.material.uniforms.tC.value = pass(slot + 'f', sFar, w, h, !!slot, here); if (cut) near.material.uniforms.tC.value = pass(slot + 'n', sNear, w, h, !!slot, here); if (this.wantDome && slot === 'm' && tick % 6 === 0) { dome ??= half(256, 256, true); draw3(sDome, dome); low.tDome.value = dome.textures[0]; } });
-      far.visible = true; near.visible = cut; shade.visible = shadows && H < 4e4;
+      /* close to the vehicle a little of it always shines through; from far off (the free camera) thick cloud hides everything */ near.material.uniforms.most.value = lerp(.93, 1, smooth(Math.min(C.uA.value.length(), C.uB.value.length()), 600, 2000)); far.visible = true; near.visible = cut; shade.visible = shadows && H < 4e4;
     } };
 }
