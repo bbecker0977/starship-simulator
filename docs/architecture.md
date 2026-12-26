@@ -22,6 +22,7 @@ State worth knowing in `app.js`:
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam` | Other vehicles and models |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
