@@ -23,6 +23,7 @@ State worth knowing in `app.js`:
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `gate` | Grays out options that can't be used right now and says why |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
