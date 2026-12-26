@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Starship Simulator, clean picture</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  #box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden;visibility:hidden}
+  canvas#v{position:absolute;inset:0;width:100%;height:100%}
+  #bv{position:absolute;box-sizing:border-box;font:1.15cqw system-ui;color:#fff;font-variant-numeric:tabular-nums} #bv[hidden]{display:none} #bv span{display:inline-block;padding:.35em .8em;background:#05070bc0;white-space:pre} #bv[data-m=pip],#bv[data-m=swap]{box-shadow:0 0 0 1.5px #ffffffc0} #bv[data-m=side]{border-left:2px solid #ffffff90} #bv[data-m=stack]{border-top:2px solid #ffffff90;text-align:right} #box{container-type:inline-size}
+  #load{position:absolute;left:2.083%;bottom:2.04%;height:79.44%;aspect-ratio:300/858;opacity:0;transition:opacity .6s} #load svg{display:block;width:100%;height:100%;font-family:"DIN Alternate","Bahnschrift","Barlow",system-ui,sans-serif}
+  #flash{position:absolute;inset:0;background:#fffaf0;opacity:0}
+  #ov{position:absolute;left:0;right:0;bottom:0;pointer-events:none} #ov[hidden]{display:none} #ov svg{display:block;width:100%;font-family:"DIN Alternate","Bahnschrift","Barlow",system-ui,sans-serif;font-variant-numeric:tabular-nums} #ov .ovp{transition:opacity .5s} #ov .btn{display:none} .ovc{position:absolute;aspect-ratio:1;border-radius:50%;opacity:0;transition:opacity .5s}
+  #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:20px system-ui;color:#fff;background:#0d1118d0;border-radius:10px;padding:14px 22px;text-align:center;max-width:80vw} #note[hidden]{display:none}
+</style>
+<script type="importmap">{"imports":{}}</script>
+</head>
+<body>
+<div id="box"><canvas id="v"></canvas><div id="bv" hidden><span></span></div><div id="load"></div><div id="ov" hidden></div><div id="flash"></div></div>
+<div id="note" hidden></div>
+<script type="module">
+import { createOverlay, createLoading } from './overlay.js'; import { STRIP } from './output.js';
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), H = +q.get('h') || 1080, BG = { night: 'radial-gradient(circle at 50% 42%,#33415a,#10151f 75%)', green: '#00ff00', magenta: '#ff00ff', clear: 'transparent' };
+$('v').addEventListener('webglcontextlost', () => setTimeout(() => location.reload(), 1000));
+const cv = $('v'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }), ov = createOverlay($('ov')), ld = createLoading($('load'));
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 u; void main(){ u=vec2(p.x*.5+.5,.5-p.y*.5); gl_Position=vec4(p,0.,1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float; varying vec2 u; uniform sampler2D t; uniform vec2 k; uniform float half_; void main(){ vec2 c=vec2(u.x,clamp(u.y,half_,1.-half_)); vec3 q=texture2D(t,vec2(c.x,c.y*k.x)).rgb; float a=1.; if(k.y>0.){ a=clamp((texture2D(t,vec2(c.x,c.y*k.x+k.y)).g-.02)/.96,0.,1.); q=min(q,vec3(a)); } gl_FragColor=vec4(q,a); }')); gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
+const uk = gl.getUniformLocation(pr, 'k'), uh = gl.getUniformLocation(pr, 'half_');
+let old = false, dec = null, cur = '', ws = null, need = true, lastPic = 0, hiT = 0; const metas = new Map(), pics = [ov.att, ov.globe].map(c => { c.width = c.height = 200; return c.getContext('2d'); });
+const say = o => ws?.readyState === 1 && ws.send(JSON.stringify(o)), note = t => { $('note').hidden = !t || q.has('quiet'); $('note').textContent = t; };
+function show(f) {
+  const m = metas.get(f.timestamp) || metas.values().next().value; for (const t of metas.keys()) if (t <= f.timestamp) metas.delete(t); if (!m) return f.close(); lastPic = performance.now(); note(''); $('box').style.visibility = 'visible';
+  if (cv.width !== m.w || cv.height !== m.h) { cv.width = m.w; cv.height = m.h; } const full = m.h * (m.a ? 2 : 1) + STRIP; gl.viewport(0, 0, m.w, m.h); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); gl.uniform2f(uk, m.h / full, m.a ? m.h / full : 0); gl.uniform1f(uh, .75 / m.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  $('box').style.background = m.a ? BG[m.s] || 'transparent' : 'none'; $('flash').style.opacity = m.fl || 0; $('ov').hidden = !m.o; ld.set(!!m.ld, m.ld && { ship: { M: m.ld[0], O: m.ld[1] }, boost: { M: m.ld[2], O: m.ld[3] } }); { const b = $('bv'), v = m.bv; b.hidden = !v; if (v) { ['left', 'top', 'width', 'height'].forEach((k, i) => b.style[k] = v.r[i] * 100 + '%'); b.dataset.m = v.m; if (b.firstChild.textContent !== v.t) b.firstChild.textContent = v.t; } }
+  if (m.o) { const o = m.o; ov.update(o.P, o.f, o.b, o.t, o.n, false, o.l); [ov.attOn, ov.globeOn].forEach((on, i) => on && pics[i].drawImage(f, i * STRIP + 4, full - STRIP + 4, 200, 200, 0, 0, 200, 200)); } f.close();
+}
+function picture(b) {
+  const v = new DataView(b), ts = v.getFloat64(0), n = v.getUint16(8), key = v.getUint8(10) === 1, m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 12, n))); if (need && !key) return; const c = m.c + m.w + m.h + m.a;
+  if (!dec || dec.state === 'closed' || c !== cur) { if (!key) { need = true; say({ key: 1 }); return; } if (dec && dec.state !== 'closed') dec.close(); const mine = dec = new VideoDecoder({ output: f => mine === dec ? show(f) : f.close(), error: () => { if (mine === dec) { dec = null; need = true; say({ key: 1 }); } } }); dec.configure({ codec: m.c, codedWidth: m.w, codedHeight: m.h * (m.a ? 2 : 1) + STRIP, optimizeForLatency: true, ...(m.cs ? { colorSpace: m.cs } : {}) }); cur = c; metas.clear(); }
+  if (dec.decodeQueueSize > 8) { dec.close(); dec = null; metas.clear(); need = true; say({ key: 1 }); return; }      // never fall behind: skip to the newest picture
+  need = false; metas.set(ts, m); try { dec.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: ts, data: new Uint8Array(b, 12 + n) })); } catch { dec = null; need = true; say({ key: 1 }); }
+}
+async function hello() { if (typeof VideoDecoder === 'undefined') return old = true, note('This OBS is too old to show the picture. Update OBS to version 28 or newer.'); const ok = []; for (const c of ['avc1.640034', 'avc1.4d0034', 'vp09.00.51.08', 'vp8']) try { if ((await VideoDecoder.isConfigSupported({ codec: c, codedWidth: 1920, codedHeight: 2368 })).supported) ok.push(c); } catch {} say({ hello: 1, h: H, codecs: ok }); }
+function link() { ws = new WebSocket(`ws://${location.host}/link?obs`); ws.binaryType = 'arraybuffer'; ws.onopen = () => { need = true; hello(); }; ws.onmessage = e => { if (typeof e.data === 'string') { const m = JSON.parse(e.data); if (m.gone) need = true; if (m.src) { need = true; hello(); } } else picture(e.data); }; ws.onclose = () => setTimeout(link, 2000); }
+// help is only written on the picture before the first one has arrived: later it would be on air
+link(); setInterval(() => { if (old) return; const w = performance.now() - lastPic; if (w > 2500 || !lastPic) { if (ws?.readyState === 1 && performance.now() - hiT > 2500) { hiT = performance.now(); need = true; hello(); } if (w > 5000 || !lastPic) { $('box').style.visibility = 'hidden'; note(lastPic ? '' : ws?.readyState === 1 ? 'Waiting for Starship Simulator. Leave its main window open.' : 'Starship Simulator is not running. Open it and this picture comes back.'); } } }, 1000);
+</script>
+</body>
+</html>

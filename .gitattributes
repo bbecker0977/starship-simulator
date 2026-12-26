@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.flac binary
+*.glb binary
+*.wasm binary
+*.task binary
+*.jpg binary
+*.ico binary
+*.bmp binary
