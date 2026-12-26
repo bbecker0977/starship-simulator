@@ -18,7 +18,7 @@ const SC = 3.6, MAPS = `
 vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 uniform sampler2D tH,tV,tA,tK,tL; uniform vec4 uBox; uniform float uT,uSea; uniform vec3 uEye;
 vec2 mapUV(vec2 e){ return vec2((e.x-uBox.x)/(uBox.z-uBox.x),(uBox.w-e.y)/(uBox.w-uBox.y)); }
-float coastOff(vec2 e){ return e.x-texture2D(tK,vec2(.5,clamp((uBox.w-e.y)/(uBox.w-uBox.y),0.,1.))).r; }      // metres out to sea from the waterline
+float coastOff(vec2 e){ float n=float(textureSize(tK,0).y), v=clamp((uBox.w-e.y)/(uBox.w-uBox.y)*n-.5,0.,n-1.001), i=floor(v); return e.x-mix(texelFetch(tK,ivec2(0,int(i)),0).r,texelFetch(tK,ivec2(0,int(i)+1),0).r,v-i); }      // metres out to sea from the waterline
 float groundH(vec2 e){ return textureLod(tH,mapUV(e),0.).r; }
 vec2 toLoc(vec2 e){ e+=vec2(${OE.toFixed(1)},${ON.toFixed(1)}); return vec2(-${C0.toFixed(4)}*e.x-${S0.toFixed(4)}*e.y,-${S0.toFixed(4)}*e.x+${C0.toFixed(4)}*e.y); }
 vec3 locN(vec3 n){ return vec3(-${C0.toFixed(4)}*n.x-${S0.toFixed(4)}*n.y,n.z,-${S0.toFixed(4)}*n.x+${C0.toFixed(4)}*n.y); }
