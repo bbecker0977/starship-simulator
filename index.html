@@ -11,7 +11,7 @@
   canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;object-fit:contain;touch-action:none}
   button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-shadow:inherit}
   button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:3px}
-  button:disabled{opacity:.4;cursor:default}
+  button:disabled{opacity:.4;cursor:default} /* can't be used right now (gate.js): gray, and a press says why in #why */ [data-gate]{transition:opacity .3s} #ui [aria-disabled=true]{opacity:.38;cursor:help;transform:none} [aria-disabled=true] :is(select,input){pointer-events:none} #why{position:fixed;z-index:30;box-sizing:border-box;width:max-content;max-width:min(290px,calc(100vw - 24px));background:#fff;color:#0b0e13;padding:10px 14px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .45s var(--spring)} #why.on{opacity:1;transform:none}
   button.main{background:#fff;color:#0b0e13;padding:10px 20px;text-shadow:none}
   [hidden],body.plain .av{display:none!important}
   kbd{font:inherit;color:#ffffffa0;margin-left:4px}
@@ -22,7 +22,7 @@
   .list.in>button{animation:slip .7s var(--spring) backwards;animation-delay:calc(var(--i,0)*32ms)} .list.out>button{animation:sink .2s ease-in calc(var(--i,0)*8ms) forwards} .pane.out .pick.pick{animation:hop .3s ease-out forwards}
   #m_set.in,:is(#m_scenes,#m_views,.list).in{animation:grow .65s var(--spring) backwards} .pane.out{animation:sink .22s ease-in forwards} #m_set.in :is(#tabs>button,.tab>:not(#sl,#slMove,#gfx),:is(#sl,#slMove,#gfx)>*){animation:slip .6s var(--soft) backwards;animation-delay:calc(40ms + var(--i,0)*16ms)}
   #top>*,#slipm,#menu .do{animation:grow .6s var(--spring) backwards}
-  #menu button,.pics button,.list button,.tools button{transition:transform .45s var(--spring),color .15s} #menu button:hover{transform:translateY(-3px)} .pics button:hover{transform:translateY(-6px) scale(1.035)} .list button:hover{transform:translateX(-4px)} .tools button:hover{transform:translateY(-2px)} :is(#menu,.list,.tools,.pics) button:active{transform:scale(.94);transition-duration:.08s}
+  #menu button,.pics button,.list button,.tools button{transition:transform .45s var(--spring),color .15s,opacity .3s} #menu button:hover{transform:translateY(-3px)} .pics button:hover{transform:translateY(-6px) scale(1.035)} .list button:hover{transform:translateX(-4px)} .tools button:hover{transform:translateY(-2px)} :is(#menu,.list,.tools,.pics) button:active{transform:scale(.94);transition-duration:.08s}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
   /* the controls: a line of text along the bottom, and whatever is open right above it */
   /* the bar with the tabs is always at the top, in every scene and flight: the bottom belongs to the gauges and the timeline. Everything else up there starts below it (--dy) */
@@ -102,7 +102,7 @@
 <div id="load"></div><div id="ov" hidden></div>
 <div id="ui">
   <div class="pane list" id="m_fly" hidden>
-    <button id="fEnd" hidden>End this flight <kbd>Shift+F</kbd></button>
+    <button id="fEnd">End this flight <kbd>Shift+F</kbd></button>
     <h3>Whole flights</h3><button id="fAll">Full mission <kbd>F</kbd></button><button id="fHand">Fly it yourself <kbd>Enter</kbd></button>
     <h3>Catches</h3><button id="fShip">Ship catch <kbd>J</kbd></button><button id="fBoost">Booster catch <kbd>Shift+J</kbd></button>
     <h3>Further out</h3><button id="bMoon">Round the Moon</button><button id="bMars">Round Mars</button>
@@ -116,18 +116,18 @@
     </div>
   </div>
   <div class="pane" id="m_views" hidden>
-    <div class="tools"><button id="bHome">Reset view <kbd>O</kbd></button><button id="bKeep">Save this view <kbd>K</kbd></button><button id="bDrop" hidden>Forget my saved view</button><button id="bXray2" aria-pressed="false">See-through hull <kbd>9</kbd></button><button id="bTrk" hidden>Orbit tracker <kbd>I</kbd></button><button id="bWall">All cameras in a window <kbd>C</kbd></button></div>
+    <div class="tools"><button id="bHome">Reset view <kbd>O</kbd></button><button id="bKeep">Save this view <kbd>K</kbd></button><button id="bDrop">Forget my saved view</button><button id="bXray2" aria-pressed="false">See-through hull <kbd>9</kbd></button><button id="bTrk">Orbit tracker <kbd>I</kbd></button><button id="bWall">All cameras in a window <kbd>C</kbd></button></div>
     <div id="viewG"><div id="views" class="pics" role="group" aria-label="Views"></div><div id="orbB"><canvas id="orb3" width="352" height="352"></canvas><canvas id="orb" width="352" height="352" title="Drag the ball to orbit. Curved arrows roll the view. Triangles turn it 90°. Double-click for the built-in view."></canvas></div></div>
   </div>
   <div class="pane list" id="m_acts" hidden>
-    <button id="bWater" hidden>Test the water deluge</button>
-    <button id="bSlipNow" hidden>Slip off the pins <kbd>Shift+S</kbd></button>
-    <button id="bRefuel" hidden>Refuel in orbit</button>
     <button id="bFire">Engines on <kbd>Z</kbd></button>
     <button id="bCut">Engines off <kbd>X</kbd></button>
     <button id="bSat" title="Hold to keep them coming">Launch Starlinks <kbd>P</kbd></button>
     <button id="bAchoo" class="av">Sneeze <kbd>Shift+X</kbd></button>
     <button id="bCall">Call the grackles <kbd>Y</kbd></button>
+    <button id="bWater">Test the water deluge</button>
+    <button id="bSlipNow">Slip off the pins <kbd>Shift+S</kbd></button>
+    <button id="bRefuel">Refuel in orbit</button>
     <button id="bBoom">Explode <kbd>Shift+B</kbd></button>
   </div>
   <div class="pane list" id="m_wx" role="group" aria-label="Weather" hidden></div>
@@ -153,6 +153,7 @@
 </div>
 <canvas id="cue" hidden></canvas>
 <div id="msg" role="status"></div>
+<div id="why" role="status"></div>
 <div id="land" hidden><b id="landT" role="status"></b><span id="landN"></span><canvas id="landC" width="540" height="340" hidden></canvas><div id="landP" hidden><em>Fuel</em><i><i id="landB"></i></i><em>Throttle</em><i class="hov"><i id="landK"></i></i><small id="landS"></small></div><div id="landM" role="group" aria-label="How much help" hidden></div><button id="landV" hidden></button><button id="landQ" hidden>Autopilot (Q)</button></div>
 <div id="dim"></div>
 <div id="hangS" role="region" aria-label="Compare the versions" hidden></div>

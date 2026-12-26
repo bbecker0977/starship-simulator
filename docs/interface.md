@@ -3,6 +3,7 @@
 - Nothing pops in or out. Everything fades or eases.
 - The controls are mostly visual, with little text, but always make clear what to do next.
 - The tabs stay in one place, at the top. An open tab takes precedence over everything else, and panels must not overlap. A press on the picture closes any open tab, Views and Settings too.
+- An option that can't be used right now stays where it is, grayed out, and a press on it says why in a short sentence. One place does that: `gate.add(id, () => reason)` (`gate.js`), with all reasons in one list near the end of `app.js`. An empty reason means it can be used. Never use `hidden` or `disabled` for this in a tab: `disabled` swallows the press. The reason says what to do instead, where there is something. A key asks `sayNo(id)` first, so it gives the same answer. What belongs to the avatar stays hidden with the face off.
 - H leaves only the picture: everything in `body` is hidden except what the `#ui.off` rule in `index.html` names, so a new panel needs nothing. Guides drawn into the scene itself, like the landing rings, ask `bare()` in `app.js`. The extra camera picture stays, it has its own key (0). OBS is not affected.
 - Frame rates are written "60 FPS".
 - Keys that throw something away need Shift (`SHIFTED` in `app.js`). A single key must never end a flight in progress. Every key belongs in `hotkeys.js`.
