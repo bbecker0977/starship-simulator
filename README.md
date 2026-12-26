@@ -4,7 +4,7 @@ A 3D Starship to fly, launch and land, with an optional webcam avatar. It runs i
 
 - **Open it:** https://bbecker0977.github.io/starship-simulator/ (Chrome or Edge on a computer with a decent graphics card)
 - **Run it yourself:** `node server.mjs`, then open http://localhost:8417 (or start `Start Starship.bat`)
-- **Test it:** `node test.mjs`
+- **Test it:** `node test.mjs`, and `node browser-check.mjs` for the page in a browser (see `docs/testing.md`)
 
 `CLAUDE.md` is the starting point for changing the code; the details are in `docs/`.
 
