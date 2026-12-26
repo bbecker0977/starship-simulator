@@ -65,7 +65,14 @@ void place(vec3 loc, vec3 n){ vec4 w=modelMatrix*vec4(loc,1.); vW=w.xyz; vec4 v=
 #endif
 }`;
 
-export function createLand({ U: sky, base, quality = () => 2 }) {
+// the top of any water: waves, the sky in it and the Sun on it. e = place on the map, d = view, t = distance, px = size of a dot, g = colour of the water, lit = Sun or shadow, sw = 1 on the sea, off = metres out to sea, wat = 1 for water, less for a wet film on ground of the colour dry
+const TOP = `
+vec3 waterTop(vec2 e, vec3 d, float t, float px, vec3 g, float lit, float sw, float off, float wat, vec3 dry){ float wv=exp(-t/1400.); vec2 r1=vec2(ns(e*.55+vec2(uT*.5,0.)),ns(e*.55+vec2(31.,uT*.45)))-.5, r2=vec2(ns(e*2.3-uT*.9),ns(e*2.3+vec2(uT*.8,17.)))-.5, r3=vec2(ns(e*.11+vec2(uT*.35,0.)),ns(e*.11+vec2(9.,uT*.3)))-.5; vec2 rr=(r1*.16+r2*.10*smoothstep(.5,.05,px))*mix(.32,1.,sw)*mix(.25,1.,wv)+r3*.12*sw; rr*=mix(.15,1.,wat);
+    vec3 nw=normalize((modelMatrix*vec4(locN(vec3(rr,1.)),0.)).xyz); float fr=.02+.98*pow(1.-max(dot(nw,-d),0.),5.); vec3 rf=reflect(d,nw); rf.y=abs(rf.y); vec3 body=lightOn(g*(sw>.5?mix(vec3(.62,.80,.82),vec3(.9),smoothstep(130.,20.,off)):vec3(.88))*(1.+.30*(r3.x+r1.y*.6)*sw),vec3(0.,1.,0.),lit); if(wat<.5) body=dry;
+    vec3 wc=mix(body,skyAt(rf),fr*mix(.55,.85,sw)*(1.-.5*uW.y)); float sp=pow(max(dot(rf,uSun),0.),mix(500.,140.,smoothstep(20.,900.,t))); wc+=vec3(1.,.9,.72)*sp*lit*mix(.25,1.,wat)*(1.-uW.x)*smoothstep(0.,.08,uSun.y)*1.6; return wc; }
+`;
+
+export function createLand({ U: sky, base, pond = [], quality = () => 2 }) {
   const v = x => ({ value: x }), U = { tH: v(null), tV: v(null), tA: v(null), tK: v(null), tL: v(null), tP: v(null), tC: v(null), tT: v(null), uPal: v(Array.from({ length: 16 }, () => new THREE.Vector3())), uBox: v(new THREE.Vector4()), uT: sky.uT, uSea: v(-1.35), uEye: v(new THREE.Vector3()), uFade: v(1), uSun: sky.uSun, uW: sky.uW, uF: sky.uF, uH: sky.uH, uM: v(null) }, group = new THREE.Group(); group.visible = false; U.uM.value = group.matrixWorld;
   const L = { group, ready: false, on: 1, U, failed: false }, inv = new THREE.Matrix4(), eye = new THREE.Vector3(), pl = Array.from({ length: 4 }, () => new THREE.Plane()), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), box3 = new THREE.Box3(), a3 = new THREE.Vector3(), layers = []; let cover = null, D = null;
   // which pieces are drawn, handed over as a row of dots: one picture per kind
@@ -75,6 +82,8 @@ export function createLand({ U: sky, base, quality = () => 2 }) {
 
   // ---------- the ground: square pieces, smaller and smaller towards the camera, each with a skirt that closes the gap to a coarser neighbour
   const SEG = 32, tl = list(1024), tile = (() => { const n = SEG + 3, p = [], ix = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const e = !x || !y || x === n - 1 || y === n - 1; p.push(Math.min(SEG, Math.max(0, x - 1)) / SEG, Math.min(SEG, Math.max(0, y - 1)) / SEG, e ? 1 : 0); } for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const a = y * n + x; ix.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); } const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.instanceCount = 0; return g; })();
+  // how far inside the pond a place is, in metres (below 0: outside); its corners go round one way, without dents
+  const turn = Math.sign(pond.reduce((s, [x, z], i) => { const [a, b] = pond[(i + 1) % pond.length]; return s + x * b - a * z; }, 0)), POOL = `float pool(vec2 p){ float d=${pond.length ? '1e3' : '-1.'}; ${pond.map(([x, z], i) => { const [a, b] = pond[(i + 1) % pond.length], l = Math.hypot(a - x, b - z) * turn; return `d=min(d,dot(p-vec2(${x.toFixed(3)},${z.toFixed(3)}),vec2(${((z - b) / l).toFixed(5)},${((a - x) / l).toFixed(5)})));`; }).join(' ')} return d; }`;
   const groundM = material(`
 varying vec2 vE; varying float vCrest;
 void main(){ vec4 b=texelFetch(tB,ivec2(gl_InstanceID,0),0); vec2 e=b.xy+position.xy*b.z; vE=e; float y=groundH(e), off=coastOff(e); vCrest=0.;
@@ -83,10 +92,11 @@ void main(){ vec4 b=texelFetch(tB,ivec2(gl_InstanceID,0),0); vec2 e=b.xy+positio
     float lev=uSea+.10*sin(uT*.45+e.y*.006)+.02, sw=lev+cr*amp*.75; if(off>0.) y=sw; else y=max(y,mix(lev-.35,sw,smoothstep(-22.,2.,off))); }
   y-=position.z*b.z*.035*(off>60.?0.:1.); vec2 l=toLoc(e); place(vec3(l.x,y,l.y),vec3(0.,1.,0.)); }`, `
 uniform sampler2D tC; uniform float uFade; varying vec2 vE; varying float vCrest;
+${TOP}${POOL}
 int clsAt(ivec2 c){ return int(texelFetch(tC,clamp(c,ivec2(0),textureSize(tC,0)-1),0).r*255.+.5); }
 float vor(vec2 p){ vec2 i=floor(p),f=p-i; float a=9.,b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=vec2(x,y), r=g+vec2(h1(i+g),h1(i+g+31.7))-f; float d=dot(r,r); if(d<a){ b=a; a=d; } else b=min(b,d); } return sqrt(b)-sqrt(a); }
 void main(){
-  vec2 e=vE, lp=toLoc(e); { vec2 q=e+vec2(${OE.toFixed(1)},${ON.toFixed(1)}), u=normalize(vec2(71.,-46.)); if(abs(dot(q,u))<41.6&&abs(dot(q,vec2(-u.y,u.x)))<8.9) discard; }       // the flame trench of Pad 2
+  vec2 e=vE, lp=toLoc(e); { vec2 q=e+vec2(${OE.toFixed(1)},${ON.toFixed(1)}), u=normalize(vec2(71.,-46.)); if(abs(dot(q,u))<41.6&&abs(dot(q,vec2(-u.y,u.x)))<8.9) discard; } if(pool(lp)>0.) discard;       // the flame trench of Pad 2 and the pond beside it
   vec3 dv=vW-cameraPosition; float t=length(dv); vec3 d=dv/t; float px=max(length(dFdx(e)),length(dFdy(e))); vec2 uv=mapUV(e); float off=coastOff(e);
   
   // what the ground is made of: the four nearest cells of the map, with an edge that wanders a little
@@ -107,15 +117,19 @@ void main(){
   float eps=max(4.,px*1.5); vec2 sl=vec2(groundH(e+vec2(eps,0.))-groundH(e-vec2(eps,0.)),groundH(e+vec2(0.,eps))-groundH(e-vec2(0.,eps)))/(2.*eps)*(1.-wat); vec3 nm=normalize(vec3(-sl*1.6-bump,1.)); nm=(modelMatrix*vec4(locN(nm),0.)).xyz;
   float lit=shade(); vec3 col=lightOn(g*.95,nm,lit)+fire(g,(viewMatrix*vec4(nm,0.)).xyz);
   // ---------- water: waves, the sky in it, the Sun on it, and foam where the sea breaks
-  float w=max(wat,wet*.8); if(w>.01){ float sw=sea, wv=exp(-t/1400.); vec2 r1=vec2(ns(e*.55+vec2(uT*.5,0.)),ns(e*.55+vec2(31.,uT*.45)))-.5, r2=vec2(ns(e*2.3-uT*.9),ns(e*2.3+vec2(uT*.8,17.)))-.5, r3=vec2(ns(e*.11+vec2(uT*.35,0.)),ns(e*.11+vec2(9.,uT*.3)))-.5; vec2 rr=(r1*.16+r2*.10*smoothstep(.5,.05,px))*mix(.32,1.,sw)*mix(.25,1.,wv)+r3*.12*sw; rr*=mix(.15,1.,wat);
-    vec3 nw=normalize((modelMatrix*vec4(locN(vec3(rr,1.)),0.)).xyz); float fr=.02+.98*pow(1.-max(dot(nw,-d),0.),5.); vec3 rf=reflect(d,nw); rf.y=abs(rf.y); vec3 body=lightOn(g*(sw>.5?mix(vec3(.62,.80,.82),vec3(.9),smoothstep(130.,20.,off)):vec3(.88))*(1.+.30*(r3.x+r1.y*.6)*sw),vec3(0.,1.,0.),lit); if(wat<.5) body=col*.62;
-    vec3 wc=mix(body,skyAt(rf),fr*mix(.55,.85,sw)*(1.-.5*uW.y)); float sp=pow(max(dot(rf,uSun),0.),mix(500.,140.,smoothstep(20.,900.,t))); wc+=vec3(1.,.9,.72)*sp*lit*mix(.25,1.,wat)*(1.-uW.x)*smoothstep(0.,.08,uSun.y)*1.6;
+  float w=max(wat,wet*.8); if(w>.01){ float sw=sea; vec3 wc=waterTop(e,d,t,px,g,lit,sw,off,wat,col*.62);
     if(sw>0.){ float lace=fbm(e*.30+vec2(uT*.10,-uT*.03))*.62+.38*ns(e*1.7+uT*.1), fo=0.; for(int j=0;j<2;j++){ float s=float(j), sp2=j==0?34.:19., n=ns(vec2(e.y/90.,uT*.05)), ph=(off+n*26.+s*(ns(e/31.+7.)*22.))/sp2+uT*(j==0?.13:.17), id=floor(ph)+s*31., f=fract(ph), there=smoothstep(.42,.62,ns(vec2(e.y/(70.-30.*s)+id*7.3,id*1.7+uT*.02))+(j==0?.18:.10)*smoothstep(150.,30.,off)); float line=smoothstep(.36,.47,f)*smoothstep(1.02,.47,f), z=j==0?smoothstep(210.,120.,off+50.*(ns(vec2(e.y/120.,id))-.5)):smoothstep(95.,30.,off); fo=max(fo,z*there*line*smoothstep(.62-.42*line,.80-.30*line,lace+.12)); } fo+=.30*smoothstep(120.,10.,off)*smoothstep(.45,.75,lace); fo*=smoothstep(-6.,4.,off); fo=max(fo,smoothstep(7.,0.,abs(off-2.-3.*sin(uT*.45+e.y*.02)))*smoothstep(.35,.6,lace)*.8); fo=clamp(fo,0.,1.)*mix(1.,.8,smoothstep(1.,5.,px)); wc=mix(wc,lightOn(vec3(.86,.89,.90),vec3(0.,1.,0.),lit),fo); }
     col=mix(col,wc,w); }
   col=through(col,d,t);
   // the edge of the model, and the climb of the rocket: it runs out into the painted ground
   vec2 q=min(e-uBox.xy,uBox.zw-e); float a=smoothstep(0.,700.,min(q.y,e.x-uBox.x))*uFade*smoothstep(6400.,mix(5000.,1600.,sea),length(dv.xz)); gl_FragColor=vec4(out_(col),a); }`, tl); groundM.polygonOffset = true; groundM.polygonOffsetFactor = 1; groundM.polygonOffsetUnits = 10; groundM.side = THREE.DoubleSide;
   put(tile, groundM, -16);
+  // the water of the pond, which stays when the rest of the model is off. Murky; its colour is an estimate
+  if (pond.length) { const s = new THREE.ShapeGeometry(new THREE.Shape(pond.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2).translate(0, -.8, 0), m = material(`
+varying vec2 vL; void main(){ vL=position.xz; place(position,vec3(0.,1.,0.)); }`, `
+varying vec2 vL; ${TOP}${POOL}
+void main(){ vec3 dv=vW-cameraPosition; float t=length(dv); vec3 d=dv/t; vec2 e=vec2(-${C0.toFixed(4)}*vL.x-${S0.toFixed(4)}*vL.y,-${S0.toFixed(4)}*vL.x+${C0.toFixed(4)}*vL.y); float px=max(length(dFdx(e)),length(dFdy(e))), deep=smoothstep(1.3,4.5,pool(vL)+(ns(e*.8)-.5)*.8), lit=shade();
+  vec3 g=mix(vec3(.22,.20,.15),vec3(.115,.135,.10),deep)*(.88+.24*fbm(e/6.+vec2(uT*.01,0.))); vec3 c=waterTop(e,d,t,px,g,lit,.4,-1e3,1.,g)+fire(g,(viewMatrix*vec4(0.,1.,0.,0.)).xyz); gl_FragColor=vec4(out_(through(c,d,t)),1.); }`, tl, { uM: v(base.matrixWorld) }), o = new THREE.Mesh(s, m); m.side = THREE.DoubleSide; o.receiveShadow = true; o.renderOrder = -5; o.userData.ghost = o.userData.noCast = true; base.add(o); L.pond = o; }
 
   // ---------- plants. Each kind fills square blocks of 16 by 16 cells round the camera; the graphics card looks up in the map what grows in every cell. need = how thick the cover must be for a block to be worth drawing
   const CH = 64, plants = (geo, cell, r0, r1, max, vs, fs, tall, o = {}) => { const l = list(max), g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.instanceCount = 0; const m = material(`

@@ -267,7 +267,7 @@ export function createWorld({ renderer, scene, cam, body, steel, uHeat, sun }) {
 
   const pad = new THREE.Group(); const base = new THREE.Group(); /* what stands on the ground, turned to face from the pad in use */ base.add(site.site); pad.add(base); pad.visible = false; scene.add(pad); const depth = fixed(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })); pad.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); const roll = createRoll({ pad: base, booster, fixed, depth });
   // the land round about as a model; until it has arrived, and from high up, the painted ground stands in for it
-  const land = createLand({ U, base, quality: () => landQ }); let landQ = 2;
+  const land = createLand({ U, base, pond: site.pond, quality: () => landQ }); let landQ = 2;
   // rocks round the Mars landing spot, and a sheet that only catches shadows
   const stoneM = new THREE.Matrix4(); let stoneK = '';
   // the stones of Mars stand on the ground where it is
