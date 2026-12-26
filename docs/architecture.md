@@ -26,6 +26,7 @@ State worth knowing in `app.js`:
 | `gate` | Grays out options that can't be used right now and says why |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
+| `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `worker`, `tongue` | Face tracking |

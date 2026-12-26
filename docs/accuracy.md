@@ -36,6 +36,12 @@
 - The catch pins of V1 and V2 are bare steel like the hull (NASASpaceflight's photo of booster 12, October 2024). Any brown in them is the ground mirrored in the metal, so it belongs to the reflections, not to the colour.
 - `homecoming.js` flies a body with weight, drag, lift and thrust, with a guess for mass and drag. Its lean is one smooth curve over the whole flight, worked out so that it arrives at the tower: no separate legs, or it seems to jerk from one to the next. It should turn back once at most and stay near 2° a second. After a change check that, on both pads, and that the closing arms (`q.grab` in `world.js`) don't touch it before 388.6 s.
 
+## Stars and planets
+- Sources, all allowed here with credit: stars to magnitude 6.5 from the HYG database, galaxies, nebulae and clusters from OpenNGC (both CC BY-SA 4.0, and so is `stars.json`), the Milky Way from NASA's Deep Star Maps 2020 (Gaia). Distances of galaxies and nebulae are rounded, commonly published values.
+- Planets: JPL's table of orbits (`wander` in `orbit.js`), checked against JPL Horizons for 26 December 2026: all seven within 0.07 degrees. The Moon: see the head of `orbit.js`.
+- In a hand-flown flight the sky follows from the flight and its date. In the film and the standing scenes the Sun is placed by hand for good light, so today's sky is turned until its Sun stands there (`skyOf` in `app.js`): everything is right relative to the Sun and to each other, but not for the clock.
+- Space is pure black. A real camera set for a sunlit ship would show hardly any stars; they are shown anyway, brighter than they would be, because the owner wants to see them.
+
 ## Rollout: tipping and collisions
 - Transporter, stand and vehicle rock as one block about the wheels (`sway`, `tilt` in `roll.js`). An empty ship needs about 0.33 g sideways to go over, an empty booster 0.21 g, from the width of the transporters and estimated masses. So neither can tip from steering at 25 km/h, and both do in a hard turn at 90.
 - The two pairs are solid to each other (`ram.js`): momentum is shared, frames spring back 15 %, struck tyres scrape, and the load rocks because its wheels are jerked. Masses are 360 t (ship) and 440 t (booster) with transporter and stand, both estimates.
@@ -90,7 +96,7 @@
 - The picture on the garage is a free drawing of the real one, not a copy.
 
 ## Orbit scene and refueling
-- The Moon is circled at 100 km, Mars at 250 km: chosen by us. Speeds follow from the heights. The Earth stands in the Moon's sky where it belongs.
+- The Moon is circled at 100 km, Mars at 250 km: chosen by us. Speeds follow from the heights. The Earth stands in the Moon's sky where it belongs, and round the Moon the stars go by it (`skyOf` in `app.js`), so there the Sun can stand among the wrong stars.
 - `refuel.js` is the refueling film. The ship goes to the tanker, as in NASA's plan for the Moon lander: a tanker that other flights have filled waits in low Earth orbit, and the lander docks with it and fills up. No published plan was found that puts a tanker round the Moon or Mars.
 - The way up is half a lap from an orbit 40 km lower, by Clohessy and Wiltshire's equations. One burn on one centre engine starts it, the thrusters take out what speed is left. Heights, speeds, times and which engines burn are assumed.
 - Two stretches are hurried: the way up (about 45 minutes in 16 seconds) and the filling (hours in 24 seconds). The Sun stands still meanwhile. The tanker starts with 1,700 t, enough to fill the ship once.
