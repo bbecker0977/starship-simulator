@@ -18,3 +18,7 @@
 - The bend of the hull is patched into `project_vertex` and into `worldpos_vertex`: without the second one shadows are looked up where the unbent ship would stand.
 - The tower is cut away (`cutP` in `app.js`) where it would stand in front of the ship. Its arms have a cut of their own (`armClip`): seen from nearer than 20 m they stay whole.
 - **A camera bolted to the ship** must go through `bendPt()`: the V1 ship is drawn 1.83 m shorter than its coordinates, and with a face the nose bends. Without it the camera ends up inside a flap.
+- **The mirror in the water** (`createMirror` in `water.js`) draws the scene a second time from below, in a corner of the canvas, and copies it into a texture. Three.js makes no smaller copies of a picture made with `copyFramebufferToTexture`; without the `generateMipmap` after it the reflection vanishes near the shore. It is another camera too, so the rule about shared state holds.
+- `waterLook` works only where the ground is really water. Damp ground is slightly blue as well, so `wet` in `earth.js` compares blue with red instead of taking `water`.
+- The steel mirrors a small picture of its surroundings (`surround()` in `app.js`). In space it is blurred up and down (`br`) and the Earth in it made brighter, or the hull turns almost black.
+- When comparing colours of the ground, wait until the wide maps have loaded (`world.U.h1_` is 1): before that the land is browner.

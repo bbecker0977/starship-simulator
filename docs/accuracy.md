@@ -92,3 +92,7 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - **Booster V1, V2**: just under the top, catch pin at the lower left, grid fin standing up at the right.
 - **Down past the Raptors**: bells hang from the top edge, the ground is below.
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
+
+## Light and water
+- Shade is lit by the sky and the ground only, so it is clearly darker than sunlight. Corners get less of that light (`createAO` in `surface.js`), and concrete and painted steel show joints, streaks and dirt (`worn`). The strength of the ageing is judged by eye, not measured.
+- Waves are a sum of many small ones that come in groups. Those too small to see make the water rougher instead, which stretches reflections downwards. The slopes grow with the wind.
