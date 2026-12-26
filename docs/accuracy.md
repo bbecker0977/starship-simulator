@@ -33,6 +33,8 @@
 - The steam (`world.js`, "launch smoke") must start where the fire ends, or it hides it. On Pad 2 a roof of slow steam also stands on top of the fire, close to the mount, lit from below. On Pad 1 it stays low. With all engines lit almost no water is left to see.
 
 ## Booster catch
+- The catch pins of V1 and V2 sit level with the grid fins, their foot 3.7 m below the top of the hot-staging ring (give or take 0.2 m). Measured on NASASpaceflight's photo of booster 12 (October 2024), with the ring (1.8 m) and the hull's hoops (1.83 m) as rulers; the fitting is about 0.7 m tall there. A SpaceX photo of a booster hanging in the arms (2024) agrees: about 2 to 2.5 m of it stand above the arms without the ring. The ribs round the top end 5.9 m down, beside the pins about 7 m (same photo).
+- So a V1 or V2 booster hangs 3.62 m lower in the arms than a V3 one, whose pins are 7.32 m down: `PAD.hang` in `earth.js`. V3's were not measured again.
 - The catch pins of V1 and V2 are bare steel like the hull (NASASpaceflight's photo of booster 12, October 2024). Any brown in them is the ground mirrored in the metal, so it belongs to the reflections, not to the colour.
 - `homecoming.js` flies a body with weight, drag, lift and thrust, with a guess for mass and drag. Its lean is one smooth curve over the whole flight, worked out so that it arrives at the tower: no separate legs, or it seems to jerk from one to the next. It should turn back once at most and stay near 2° a second. After a change check that, on both pads, and that the closing arms (`q.grab` in `world.js`) don't touch it before 388.6 s.
 
@@ -115,6 +117,6 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - **Rear flap** (ship): from the steel side at the inner face of the flap, hinge at the bottom.
 - **Engine bay** (ship): on the wall between two vacuum engines, looking across.
 - **Booster V3**: half way up beside the big outside pipe, looking down the hull, which fills the left fifth of the picture. No grid fin is in view. The view beside a grid fin is our own.
-- **Booster V1, V2**: just under the top, catch pin at the lower left, grid fin standing up at the right.
+- **Booster V1, V2**: near the top, catch pin left of the middle at the bottom, grid fin standing up at the right, engines at the far left. Solved from a frame of Flight 5 (T+2:34) after the pins were moved; the lens is 90 degrees here. The solution would like to sit even higher, on the ring, but the ring is thrown off.
 - **Down past the Raptors**: bells hang from the top edge, the ground is below.
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
