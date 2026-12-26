@@ -12,8 +12,10 @@ export const toXZ0 = (E, N) => [-C0 * E - S0 * N, -S0 * E + C0 * N], toXZ = (E, 
 const HOME2 = { lat: SITE.lat, lon: SITE.lon }; export const REACH = 30.83, PAD1 = (() => { const [x, z] = toXZ0(29.5, 2.5), ry = Math.atan2(-z, x) - Math.PI / 2, [tx, tz] = toXZ0(256.5 + 74.5, -52.5 - 18.5), mx = tx - REACH * Math.sin(ry), mz = tz - REACH * Math.cos(ry), [E, N] = [-C0 * mx - S0 * mz, -S0 * mx + C0 * mz]; return { ry, x: mx, z: mz, E, N, tower: [tx, tz] }; })();
 // the pad in use: i = 0 for Pad 2, 1 for Pad 1; turn, x, z = how what stands on the ground is turned and moved
 // gy = how far the ground lies below the foot of the ship: the V3 stack stands lower, almost on the deck of Pad 2
-export const PAD = { i: 0, turn: 0, x: 0, z: 0, E: 0, N: 0, gy: -86.6 };
-export function facePad(i) { const t = i ? -PAD1.ry : 0, c = Math.cos(t), s = Math.sin(t), [x, z] = i ? [PAD1.x, PAD1.z] : [0, 0]; CZ = C0 * c + S0 * s; SZ = S0 * c - C0 * s; Object.assign(PAD, { i, gy: i ? -90 : -86.6, turn: t, x: -(x * c + z * s), z: -(z * c - x * s), E: i ? PAD1.E : 0, N: i ? PAD1.N : 0 }); SITE.lat = HOME2.lat + PAD.N / 110900; SITE.lon = HOME2.lon + PAD.E / 100055; }
+// DECK = the launch mount of Pad 2, in metres (docs/accuracy.md says where they come from): h = how high the deck stands, x and z = half its size along and across the trench, fx and fz = how far from the middle its walls and its slope meet the ground
+export const DECK = { h: 15.2, x: 10.7, z: 11.1, fx: 25, fz: 19.5 }, GY2 = -69.4 - DECK.h;       // the deck lies 69.4 m below the foot of the ship: the booster stands on it
+export const PAD = { i: 0, turn: 0, x: 0, z: 0, E: 0, N: 0, gy: GY2 };
+export function facePad(i) { const t = i ? -PAD1.ry : 0, c = Math.cos(t), s = Math.sin(t), [x, z] = i ? [PAD1.x, PAD1.z] : [0, 0]; CZ = C0 * c + S0 * s; SZ = S0 * c - C0 * s; Object.assign(PAD, { i, gy: i ? -90 : GY2, turn: t, x: -(x * c + z * s), z: -(z * c - x * s), E: i ? PAD1.E : 0, N: i ? PAD1.N : 0 }); SITE.lat = HOME2.lat + PAD.N / 110900; SITE.lon = HOME2.lon + PAD.E / 100055; }
 // a place on the ground as it was built, seen from the pad in use, and back
 export const fromSite = (x, z) => { const c = Math.cos(PAD.turn), s = Math.sin(PAD.turn); return [x * c + z * s + PAD.x, z * c - x * s + PAD.z]; }, toSite = (x, z) => { const c = Math.cos(PAD.turn), s = Math.sin(PAD.turn), a = x - PAD.x, b = z - PAD.z; return [a * c - b * s, b * c + a * s]; };
 export const NOISE = `
