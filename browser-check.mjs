@@ -2,7 +2,7 @@
 // Needs Playwright (docs/testing.md). With an address it looks at that page instead of the files here.
 import path from 'node:path'; import { readFile } from 'node:fs/promises'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const here = path.dirname(fileURLToPath(import.meta.url)), START = 480e3, FRAMES = 3;
+const here = path.dirname(fileURLToPath(import.meta.url)), START = 900e3, FRAMES = 3;
 
 // The files here, answered as GitHub Pages would: from another address than localhost, in a subfolder, and upper and lower case count. server.mjs is no stand-in: it hands out a fixed list from the root, and on localhost the page looks for OBS
 const PAGE = 'https://starship.test/starship-simulator/', TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', flac: 'audio/flac', glb: 'model/gltf-binary' };
@@ -16,7 +16,7 @@ const errors = new Set(), t0 = Date.now(), secs = () => Math.round((Date.now() -
 // WebGL2 is worked out by the processor (SwiftShader), so no graphics card is needed
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
-  const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
+  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   // the map servers are left out: whether they answer says nothing about this project
   await page.context().route(/^https?:/, r => !mine(r.request().url()) ? r.abort() : url === PAGE ? local(r) : r.continue());
   page.on('pageerror', e => errors.add('Uncaught: ' + (e.stack || e.message)));
