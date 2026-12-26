@@ -1,0 +1,29 @@
+# Checks every pull request and every push to main. It only reports: GitHub Pages publishes main by itself, whatever the result here
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    name: node test.mjs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: node test.mjs
+  browser:
+    name: The page starts in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      # only for this check: the page itself needs no packages and no build
+      - run: npm install --no-save --no-audit --no-fund playwright@1.63.0
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node browser-check.mjs
