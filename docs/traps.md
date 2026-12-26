@@ -2,6 +2,7 @@
 
 - Many lines are very long. Make exact, small replacements rather than rewriting a line or reformatting a file.
 - **Drawing from another camera** (booster picture, camera window, previews, satellite cameras) moves shared state. Set it for that camera and put it back: `world.aim(P)`, `glare(t)`, `lightUp()`, fog, shadows, exposure, viewport.
+- A small picture that shows propellant (camera window) is drawn at the size of the main one and then shrunk (`wallWet`, `wallShrink` in `app.js`). Points have a smallest size on screen, so drawn small the liquid looked thicker and changed when its picture was clicked.
 - Frame time comes in two kinds. `dt` in `step` is real time, `hd` is the time of the scene and is 0 while paused. Effects use `hd`, or they keep moving in a paused film.
 - The free camera (`FC`, `freeStep`, `freePlace` in `app.js`) is a place on the ground while the ship is near it, and rides along with the ship otherwise. `useCam` called by hand ends it; a view the program picks by itself (`useCam(null, true)`, or `'keep'` as the second argument) does not. Code that asks `view` or `CT` for the angle of the picture gets the view from before: ask `cam`.
 - After a jump in time `dt` is large or 0. Smoothed values must catch up at once. The liquid is told so in `applySeek`.
