@@ -60,6 +60,8 @@
 - Mars: whitish blue with some blue-green. NASA ran both gases in the same arc-jet (Splinter and others, HYMETS, Langley, NTRS 20110003632): air glowed "pinkish-orange", their Mars gas "whitish-blue". That gas held 24% nitrogen, the real air of Mars about 3%, so it may overstate the violet-blue of CN.
 - It fits the bands measured in shock tubes at the speed of a Mars entry: CN violet (about 390 and 420 nm) and C2 Swan (about 470 to 560 nm, blue to green; in one test only above 6.3 km/s).
 - Estimated: the exact shades, how much green, and that the glow is as bright and as large as on Earth. No colour picture of a real Mars entry was found. The hot heat shield itself glows orange on both.
+- Shape: the glow lets go where the airflow last touches steel, so `outline()` in `world.js` works out the ship's outline as seen along the airflow, flaps included, for whatever angle it flies at. Nose ahead (64° in the entry scenes) that is the tip at one end and the edge of the skirt on the shield side at the other, not the middle of the tail. Check both ends close up from the side after any change.
+- The wake ends nowhere sharply: each streak thins out at a length of its own (56 to 84 m, chosen by eye), inside the box that is looked through. Check with the picture brightened a lot: a cut shows there first.
 
 ## The old Pad 1
 - `oldpad.js` and the `old` branches in `site.js` show it as it stood in 2025, before it was torn down: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards. There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud.
