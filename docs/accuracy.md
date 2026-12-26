@@ -39,11 +39,22 @@
 - In a hand-flown flight the sky follows from the flight and its date. In the film and the standing scenes the Sun is placed by hand for good light, so today's sky is turned until its Sun stands there (`skyOf` in `app.js`): everything is right relative to the Sun and to each other, but not for the clock.
 - Space is pure black. A real camera set for a sunlit ship would show hardly any stars; they are shown anyway, brighter than they would be, because the owner wants to see them.
 
+## Rollout: tipping and collisions
+- Transporter, stand and vehicle rock as one block about the wheels (`sway`, `tilt` in `roll.js`). An empty ship needs about 0.33 g sideways to go over, an empty booster 0.21 g, from the width of the transporters and estimated masses. So neither can tip from steering at 25 km/h, and both do in a hard turn at 90.
+- The two pairs are solid to each other (`ram.js`): momentum is shared, frames spring back 15 %, struck tyres scrape, and the load rocks because its wheels are jerked. Masses are 360 t (ship) and 440 t (booster) with transporter and stand, both estimates.
+- Both blow up when a knock crushes more than 12 MJ of steel (about 40 km/h between two loaded pairs), when the leaning hulls meet with more than 1 MJ, or when one falls against the other. Those two limits are guesses. The empty tanks of a real rollout would hardly burn; the fireball is for show.
+
 ## Landing game
 - It may help more than a real ship could, but only for a player on Easy, Normal and Hard: it pushes sideways up to 6 m/s² and leans about half of what that takes, is pushed across its hull while belly down, and brakes the speed of the flip off before it hands over. The autopilot, the film and "No help" fly without that ("No help" has twice the real thrusters).
 - The booster answers more slowly than the ship (`quick` in `steer`), and every push builds up over a moment. Sudden pushes made it rock.
 - The throttle guide (`calm`, `hover` in `landing.js`) always leads down, more slowly while the vehicle is still beside the arms, and never below `LOW`: the engines go out only once it is caught. The automatic throttle follows the same curve.
 - A key must show within about 0.3 s and move the ship visibly within a second. Check that after any change to `steer`, `dropSteer`, `flipSteer` or `soft()` in `solid.js`, and let the thinking be done by a player who answers a quarter of a second late.
+
+## Glow of re-entry
+- Earth and Mars glow in different colours, because the gas is different (`ph` and `ma` in `world.js`, the light it throws on the hull in `app.js`, the sky behind it in `earth.js`). Earth: salmon and purple at orbital speed, gold as it slows down.
+- Mars: whitish blue with some blue-green. NASA ran both gases in the same arc-jet (Splinter and others, HYMETS, Langley, NTRS 20110003632): air glowed "pinkish-orange", their Mars gas "whitish-blue". That gas held 24% nitrogen, the real air of Mars about 3%, so it may overstate the violet-blue of CN.
+- It fits the bands measured in shock tubes at the speed of a Mars entry: CN violet (about 390 and 420 nm) and C2 Swan (about 470 to 560 nm, blue to green; in one test only above 6.3 km/s).
+- Estimated: the exact shades, how much green, and that the glow is as bright and as large as on Earth. No colour picture of a real Mars entry was found. The hot heat shield itself glows orange on both.
 
 ## The old Pad 1
 - `oldpad.js` and the `old` branches in `site.js` show it as it stood in 2025, before it was torn down: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards. There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud.

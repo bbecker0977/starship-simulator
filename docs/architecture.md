@@ -20,8 +20,10 @@ State worth knowing in `app.js`:
 | `flight`, `orbit`, `rendezvous`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam` | Other vehicles and models |
+| `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `gate` | Grays out options that can't be used right now and says why |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
