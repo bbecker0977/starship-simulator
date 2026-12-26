@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WAVE, PRESS } from './shock.js';
+import { DECK } from './earth.js';
 // Smoke, vapour, fireballs, flames in the trench, rain, lightning and flying junk.
 const { clamp, lerp, smoothstep: smooth } = THREE.MathUtils, R = () => Math.random(), rr = (a, b) => a + (b - a) * R(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -24,7 +25,7 @@ export function createPuffs(scene, max, order = 2) {
       void main(){ float id=floor(m.x+.5); vec2 t=(u*.49+.5+vec2(mod(id,2.),step(1.5,id)))*.5;                        // rounded: interpolation can turn 2 into 1.9999999, and the puff then jumped to another picture from one frame to the next
         vec4 q=texture2D(map,t); float a=q.a*c.a*nf*smoothstep(floor-.5,floor+3.,w.y);
         if(hL>0.){ vec3 e=w-hA; float s=clamp(dot(e,hD),0.,hL); a*=smoothstep(0.,1.,(length(e-hD*s)-4.6)/sz+.12); }                                             // melts away where it meets the hull or the launch deck, instead of being cut off by it
-        if(dk.y>-1e8){ vec3 e=w-dk; vec2 l=abs(vec2(dot(e.xz,vec2(.797,.604)),dot(e.xz,vec2(-.604,.797)))); vec3 b=oldPad>.5?vec3(length(e.xz)-9.8,abs(e.y-18.7)-1.8,0.):vec3(l.x-10.8,abs(e.y-10.)-10.4,l.y-14.); /* Pad 1: only the table on its legs, open underneath */ a*=smoothstep(0.,1.,length(max(b,0.))/sz+.12); }
+        if(dk.y>-1e8){ vec3 e=w-dk; vec2 l=abs(vec2(dot(e.xz,vec2(.797,.604)),dot(e.xz,vec2(-.604,.797)))); vec3 b=oldPad>.5?vec3(length(e.xz)-9.8,abs(e.y-18.7)-1.8,0.):vec3(l.x-${(DECK.x - 1.3).toFixed(1)},abs(e.y-${(DECK.h / 2 + 1.4).toFixed(2)})-${(DECK.h / 2 + 1.8).toFixed(2)},l.y-${(DECK.z + 1.6).toFixed(1)}); /* Pad 1: only the table on its legs, open underneath */ a*=smoothstep(0.,1.,length(max(b,0.))/sz+.12); }
         if(w.y<band.x||w.y>=band.y) discard;
         if(dR.z>.5){ vec4 D=texture2D(dz,gl_FragCoord.xy*dR.xy); if(D.g>.5) a*=smoothstep(0.,1.,(D.r-vz)/(sr*.72+.3)); }        // a puff is a ball, not a card: where the tower or the rocket stands in it, it thins out instead of ending in a straight line
         if(a<.0025) discard; float pw=0.; if(wK>.01){ /* sound: the steam goes where the pressure rises and comes back behind it */ vec3 e=w-wS; float r=length(e); pw=wK*wtrain(e/max(r,.1),r,34.,320.); a*=clamp(1.-1.5*pw,0.,1.6); a=min(a,1.); } if(a<.004) discard; vec2 n=(q.rg-.5)*2.1; n=vec2(n.x*ro.y-n.y*ro.x,n.x*ro.x+n.y*ro.y); vec3 N=normalize(vec3(n,sqrt(max(.05,1.-dot(n,n)))));
@@ -62,12 +63,12 @@ export function createTrenchFire(dir, old, seen) {
         float hi=15.+.14*r+(n.x-.45)*12., side=mix(9.,(gap+.04)*r*.62,smoothstep(8.,12.,r)), e=min(min(hi-p.y,p.y+3.),side)/6., far=1.6*(1.-r/(33.*len)); float f=min(min(e,1.),far)+(z-.5)*(.9+r*.035);
         return vec2(smoothstep(.02,.42,f),1.42-max(0.,r-8.)/31.-p.y/46.+(z-.5)*1.5+.2*min(e,1.)); }` : `vec2 fire(vec3 p){ float X=abs(p.x), s=sign(p.x), Z=abs(p.z); if(X<7.||X>96.*len) return vec2(0.); float in_=step(X,42.)*step(Z,9.), lo=mix(.15*max(0.,X-50.),-13.+13.*clamp((X-25.)/17.,0.,1.),in_); if(p.y<lo) return vec2(0.);
         float S=.72*(X+X*X/120.); vec3 a=vec3(S-216.*t,p.y-64.*t,p.z+s*17.+16.*t); vec2 n=texture(nz,a/48.).rg; vec3 b=vec3(S-198.*t,p.y-60.*t,p.z*.9+s*5.-21.*t); vec2 m=texture(nz,b/18.+n.x*.22).rg; float z=n.x*.56+m.y*.30+.14*texture(nz,vec3(S-180.*t,p.y-57.*t,p.z+30.*t)/7.5+m.x*.3).g;
-        float hi=15.5+.10*(X-12.)+(n.x-.45)*(8.+.32*X), wd=9.+.22*max(0.,p.y)+.24*max(0.,X-26.), e=min(min(hi-p.y,p.y-lo+4.),wd-Z)/7., far=1.75*(1.-X/(84.*len)); float f=min(min(e,1.),far)+(z-.5)*(.75+X*.019);
+        float hi=${(DECK.h - 1.7).toFixed(1)}+.10*(X-12.)+(n.x-.45)*(8.+.32*X), wd=9.+.22*max(0.,p.y)+.24*max(0.,X-26.), e=min(min(hi-p.y,p.y-lo+4.),wd-Z)/7., far=1.75*(1.-X/(84.*len)); float f=min(min(e,1.),far)+(z-.5)*(.75+X*.019);
         return vec2(smoothstep(.02,.45,f),1.56-max(0.,X-14.)/70.-max(0.,p.y)/34.+(z-.5)*1.55+.16*min(e,1.)); }`}
       vec3 tone(float h){ vec3 c=mix(vec3(.36,.13,.06),vec3(.93,.34,.06),smoothstep(-.1,.32,h)); c=mix(c,vec3(1.,.62,.14),smoothstep(.28,.66,h)); c=mix(c,vec3(1.,.88,.42),smoothstep(.62,1.02,h)); return mix(c,vec3(1.,.985,.86),smoothstep(.98,1.42,h)); }
       void main(){ vec3 d=normalize(q-o), A=(vec3(${-B[0]}.,${B[1].toFixed(1)},${-B[3]}.)-o)/d, C=(vec3(${B[0]}.,${B[2]}.,${B[3]}.)-o)/d, l=min(A,C), h=max(A,C); float t0=max(0.,max(l.x,max(l.y,l.z))), t1=min(h.x,min(h.y,h.z));
         if(dR.z>.5){ vec4 D=texture2D(dz,gl_FragCoord.xy*dR.xy); if(D.g>.5) t1=min(t1,D.r*length(vv)/max(.01,-vv.z)); }
-        ${old ? '' : `else { /* small pictures come without distances: the mount as five planes */ float i=0., u=1e9; vec4 F[5]; F[0]=vec4(1.,.75,0.,25.); F[1]=vec4(-1.,.75,0.,25.); F[2]=vec4(0.,1.,0.,17.2); F[3]=vec4(0.,0.,1.,12.4); F[4]=vec4(0.,0.,-1.,12.4); for(int j=0;j<5;j++){ float v=dot(F[j].xyz,d), s=(F[j].w-dot(F[j].xyz,o))/v; if(v<0.) i=max(i,s); else u=min(u,s); } if(i<u&&i>0.) t1=min(t1,i); }`}
+        ${old ? '' : `else { /* small pictures come without distances: the mount as five planes */ float i=0., u=1e9; vec4 F[5]; F[0]=vec4(1.,${((DECK.fx - DECK.x) / DECK.h).toFixed(3)},0.,${DECK.fx.toFixed(1)}); F[1]=vec4(-1.,F[0].yzw); F[2]=vec4(0.,1.,0.,${DECK.h.toFixed(1)}); F[3]=vec4(0.,0.,1.,${DECK.z.toFixed(1)}); F[4]=vec4(0.,0.,-1.,${DECK.z.toFixed(1)}); for(int j=0;j<5;j++){ float v=dot(F[j].xyz,d), s=(F[j].w-dot(F[j].xyz,o))/v; if(v<0.) i=max(i,s); else u=min(u,s); } if(i<u&&i>0.) t1=min(t1,i); }`}
         if(d.y<0.&&o.y>0.){ float s=-o.y/d.y; vec3 e=o+d*s; ${old ? 't1=min(t1,s);' : 'if(abs(e.x)>42.||abs(e.z)>9.) t1=min(t1,s);'} }      // the ground hides what burns down in the trench
         if(t1<=t0) discard; float st=max(.55,(t1-t0)/${old ? 34 : 46}.), x=t0+st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), T=1.; vec3 c=vec3(0.);
         for(int i=0;i<${old ? 34 : 46};i++){ if(x>t1||T<.02) break; vec2 f=fire(o+d*x); if(f.x>.003){ float a=1.-exp(-f.x*st*mix(.10,.34,smoothstep(0.,.9,f.y))); c+=T*a*tone(f.y); T*=1.-a; } x+=st; }
@@ -87,8 +88,8 @@ export function createDeluge(dir, old) {
   const drops = new THREE.Mesh(q, new THREE.ShaderMaterial({ ...mix, uniforms: U, vertexShader: `attribute vec4 A,B; uniform float clk,t0,t1,thin; uniform vec2 wd; varying float hy; varying vec2 u; varying float al,sd;
     vec4 rn; float pw,brst; vec3 at(float s){ vec3 p;
       if(A.x>2.5){ float a=A.y+(rn.y-.5)*.3, f=A.z*pw*(.9+.1*cos(6.*a)), k=.35, q=(1.-exp(-k*s))/k; p=vec3(cos(a)*(3.+6.5*rn.z+(29.*f+1.)*q),.7+((9.+14.*rn.x)*(.55+.45*f)*pw+28.)*q-28.*s,sin(a)*(3.+6.5*rn.z+(29.*f+1.)*q)); if(length(p.xz)<10.) p.y=min(p.y,16.); }
-      else if(A.x<.5){ float a=A.y+(rn.y-.5)*.22, c=abs(cos(a)), lob=(mix(.60,.98,smoothstep(.42,.80,c))-.26*exp(-pow((c-.56)/.09,2.)))*(1.+.05*sin(a*11.+2.6)+.04*sin(a*23.)), f=A.z*lob*pw, k=.35, q=(1.-exp(-k*s))/k; vec2 n=vec2(cos(a),sin(a)); float ed=min(10.6/max(abs(n.x),.01),13.4/max(abs(n.y),.01)), r0=mix(ed,min(8.6+3.*rn.z,ed),smoothstep(.18,.45,pw));
-        p=vec3(n.x*(r0+(23.*f+.8)*q),17.4+(27.*f*(.72+.34*rn.x)+28.)*q-28.*s,n.y*(r0+(23.*f+.8)*q)); }
+      else if(A.x<.5){ float a=A.y+(rn.y-.5)*.22, c=abs(cos(a)), lob=(mix(.60,.98,smoothstep(.42,.80,c))-.26*exp(-pow((c-.56)/.09,2.)))*(1.+.05*sin(a*11.+2.6)+.04*sin(a*23.)), f=A.z*lob*pw, k=.35, q=(1.-exp(-k*s))/k; vec2 n=vec2(cos(a),sin(a)); float ed=min(${(DECK.x - 1.5).toFixed(1)}/max(abs(n.x),.01),${(DECK.z + 1).toFixed(1)}/max(abs(n.y),.01)), r0=mix(ed,min(8.6+3.*rn.z,ed),smoothstep(.18,.45,pw));
+        p=vec3(n.x*(r0+(23.*f+.8)*q),${(DECK.h + .2).toFixed(1)}+(27.*f*(.72+.34*rn.x)+28.)*q-28.*s,n.y*(r0+(23.*f+.8)*q)); }
       else if(A.x<1.5){ float v=mix(6.,15.5,rn.x); p=vec3(A.y*(.4+mix(2.,13.,rn.y)*s),-2.1+v*s-4.9*s*s,A.z+(rn.z-.5)*2.*s); }
       else { float v=mix(23.,30.,rn.x), d=v*(1.-exp(-.42*s))/.42; vec2 a=vec2(.5,-2.1), b=vec2(4.5,-8.2), c=vec2(13.5,-12.9), e=vec2(24.5,-12.9), h=vec2(42.,.2), o; float h1=.3+1.3*rn.y+brst*(2.+10.*rn.y)*smoothstep(8.,26.,d)*(1.-smoothstep(34.,50.,d));                  // down the diverter, along the floor, up the ramp and out over the ground, always low; only the very first of it boils up
         if(d<7.3) o=mix(a,b,d/7.3); else if(d<17.5) o=mix(b,c,(d-7.3)/10.2); else if(d<28.5) o=mix(c,e,(d-17.5)/11.); else if(d<50.4) o=mix(e,h,(d-28.5)/21.9); else o=h+vec2(d-50.4,0.);

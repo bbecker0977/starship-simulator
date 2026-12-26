@@ -49,9 +49,14 @@
 - Assumed: the three legs on the far side look like the one at 60 degrees, and the size of the plate is read off photos.
 
 ## Pad 2
-- The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck. Their arms slide on rails and stay inside the hood at the back when connected; three hoses lie on each arm and hang in a loop to pipes in the floor. That, and the thickness of the hoses, are estimates: no photo shows the inside.
+- The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck. Their arms slide on rails and stay inside the hood at the back, connected or pulled back (they travel 4.75 m, the hood has no room for more); three hoses lie on each arm and hang in a loop to pipes in the floor. That, and the thickness of the hoses, are estimates: no photo shows the inside.
 - The deck is grey steel with short pale weld marks, no lamps and no boxes (overhead photos by RGV Aerial, 2026).
-- Uncertain: the deck stands 17.2 m high and is 24.2 m wide here; photos suggest 15 to 16 m and about 21 m.
+- Size: `DECK` in `earth.js`. The deck stands 15.2 m high (give or take 0.8 m) and its top is 21.4 m along the trench by 22.2 m across it (give or take 0.7 m). No published figure was found, so it is measured:
+  - Google's satellite picture (Airbus and Maxar, 2026), by its own scale: about 21.4 by 22 m, and the slope ends 19.5 to 20 m from the middle at the ground.
+  - NASASpaceflight's ground photo of booster 19 on the pad (18 March 2026), camera worked out from the two towers and the 9 m wide booster: 21.0 m along the trench and 13.6 m high, plus up to about a metre hidden behind the kerb. The slope ends 19 m from the middle.
+  - NASASpaceflight's photo straight into the trench (20 November 2025): the height is 0.68 of the width across, so about 15.1 m.
+- The top (deck, clamps, quick-disconnects) was drawn for a deck 17.2 m high and is moved as a whole (`UP2` in `site.js`). The ground and the tower follow from `GY2`.
+- Uncertain: the trench is 18 m wide here; the same pictures suggest 15 to 17 m. The round recess is 15.8 m wide here and looks nearer 12 m from above.
 
 ## Tank farm and buildings
 - State of August 2026. Outlines and places: OpenStreetMap (© OpenStreetMap contributors). Looks: RGV Aerial's oblique and overhead photos of February and March 2026.
