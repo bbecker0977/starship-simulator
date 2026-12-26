@@ -12,11 +12,17 @@
 - The pipe needs its fine grid (`THIN`): with four cells across, the column collapses under thrust.
 - Loads: booster 3,400 t in V1 and V2, 3,650 t in V3; ship 1,200, 1,500 and 1,600 t. The split between oxygen and methane is an assumed 3.6 to 1. Load divided by tank volume should give about 1,130 to 1,235 kg/m³ for oxygen and 415 to 440 for methane. In V3 the methane pipe of the booster is 3 m wide and the ship's middle dome about 1.1 m lower than in V2 (both NASASpaceflight); the booster's middle dome is where films of booster 19 show the bare band between the frosty tanks, about 25.6 m below its top. The V3 booster has no dome at the bottom of its oxygen tank: photos from inside booster 18 show a round floor from wall to wall, the plate that carries the engines, so our tank ends just above the engine mounts, 69.5 m below the top (estimated from where the engines hang). The oxygen for the landing stands in a separate tank inside the big one, about 2.3 by 11 m on a photo of booster 19's; it takes no room away, since it is full of oxygen too. Loads then fill 99% (oxygen) and 97% (methane) of the V3 booster's tanks and 99% and 93% of the ship's, at 1,230 and 440 kg/m³.
 - Frost and the loading graphic both take their heights from the real tank volumes (`tallAt`). Methane on the booster fills the pipe first.
+- Loose drops are drawn only while a tank is weightless or stirred (`loose` in `innerview.js`). In a settled tank everything below the level counts as liquid (`sunk` in `gpufluid.js`), or thin places show up as layers of beads.
+- Filling pipes (`fill` in `inside.js`, places from `setPorts`): on boosters 7 and later a pipe leads from the quick-disconnect into a lower hole of the methane sump, so methane fills the booster from below through the transfer tube (Ringwatchers, from photos). For V3 nothing is published: the same way is assumed, and so is which of the two connections is methane: number 0 (148.9°), because our big outside pipe up to the methane tank starts there. The landing tank stands opposite, also a guess.
 - The ship keeps 2 % of its propellant after reaching orbit. That is an estimate.
 
 ## Engines
 - The start clip is timed so that its bang (`BANG` in `sound.js`) falls together with the flame.
 - Staging runs 33, 5, 33, 13, 3 as in `raptor.js`. A shutdown ends in an orange flame-out in the bell, as in SpaceX's film of Flight 5.
+
+## After staging
+- `backWay` in `world.js` works out the booster's flight from separation on: weight, thrust along its axis (`FLIP`), drag and gravity, with the engine times of `raptor.js`. Mass (640 t at separation), thrust (about 58 % of full) and how fast it turns over (9 s) are estimates. `BACKK` and `BACKP` are solved so that it arrives where the last part begins (7.6 km out, 29 km up, at 331 s): after a change to any of them, to `FLIP` or to the ship's way round staging (`partWay`), solve them again. Check: about 86 km and 2,100 km/h at 182 s, as on SpaceX's display.
+- The ship goes by the same clock there, so the distance between the two is real. From 67 to 77 film seconds the film slows down to real time and then speeds up (`backPace` in `app.js`), and its camera looks past the ship at the booster. Beyond 1.5 km a small glow, and after shutdown a glint, keep the booster visible (`spot33`); their brightness is chosen by eye.
 
 ## Fire and steam at the pad
 - `createTrenchFire` in `fx.js` works the fire out along every line of sight. After photos of the 33-engine firings: on Pad 2 it fills the whole mouth of the trench on both sides, up along the slope of the mount to about deck height, nearly white at the bottom and orange at 50 to 80 m, where the steam starts. On Pad 1 it blazes under the table and licks out between the legs to about 30 m, inside a ring of low white steam.
@@ -43,7 +49,7 @@
 - Assumed: the three legs on the far side look like the one at 60 degrees, and the size of the plate is read off photos.
 
 ## Pad 2
-- The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck.
+- The bottom of the booster stands about half a metre above the deck, its clamps in a round recess: NASASpaceflight's ground photos of booster 19 (March 2026). The hoods of the quick-disconnects rise about 5 m above the deck. Their arms slide on rails and stay inside the hood at the back, connected or pulled back (they travel 4.75 m, the hood has no room for more); three hoses lie on each arm and hang in a loop to pipes in the floor. That, and the thickness of the hoses, are estimates: no photo shows the inside.
 - The deck is grey steel with short pale weld marks, no lamps and no boxes (overhead photos by RGV Aerial, 2026).
 - Size: `DECK` in `earth.js`. The deck stands 15.2 m high (give or take 0.8 m) and its top is 21.4 m along the trench by 22.2 m across it (give or take 0.7 m). No published figure was found, so it is measured:
   - Google's satellite picture (Airbus and Maxar, 2026), by its own scale: about 21.4 by 22 m, and the slope ends 19.5 to 20 m from the middle at the ground.

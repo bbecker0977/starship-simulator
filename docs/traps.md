@@ -12,7 +12,7 @@
 - Two surfaces in the same plane flicker. On the vehicles move one of them a centimetre; around the pad `settle()` in `roll.js` decides by colour which one is in front.
 - The hull is bent by `BEND` in the vertex shader. Lamps and rooms inside the tanks and the bay need the define `NOBEND`, or loose bright dots appear.
 - Map servers widen a requested box that isn't square, unless `adjustAspectRatio=false`. They also hand out damaged pictures now and then: `torn()` in `earth.js` finds those. The graphics card's own `asin` and `atan` jump by up to 0.008°, enough for a seam on a globe; the corrected ones in `earth.js` and `map.js` must stay.
-- While the film rushes, the ship and the booster on its way home run on different clocks (`boosterClock`). Anything that divides by the rate of the film needs the right one (`lapse`, `lapseB`).
+- While the film rushes, the ship and the booster on its way home run on different clocks (`boosterClock`, from film second 77 on). Anything that divides by the rate of the film needs the right one (`lapse`, `lapseB`).
 - In thin air each lit engine has its own jet and unlit bells are dark. A shared plume alone makes all 33 look lit.
 - The smoke, the fire at the pad and the shared plume stop at solid things with the help of a distance picture (`softSmoke` in `world.js`, `dz` and `dR`). It exists only for the full-size picture and leaves out parts under a metre; everywhere else `dR.z` is 0 and they must do without. A flame drawn from the back faces of its box needs it, or it vanishes wherever its far side is hidden.
 - The bend of the hull is patched into `project_vertex` and into `worldpos_vertex`: without the second one shadows are looked up where the unbent ship would stand.
