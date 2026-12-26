@@ -27,6 +27,7 @@ State worth knowing in `app.js`:
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
+| `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `worker`, `tongue` | Face tracking |

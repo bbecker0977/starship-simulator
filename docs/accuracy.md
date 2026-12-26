@@ -41,6 +41,10 @@
 - Planets: JPL's table of orbits (`wander` in `orbit.js`), checked against JPL Horizons for 26 December 2026: all seven within 0.07 degrees. The Moon: see the head of `orbit.js`.
 - In a hand-flown flight the sky follows from the flight and its date. In the film and the standing scenes the Sun is placed by hand for good light, so today's sky is turned until its Sun stands there (`skyOf` in `app.js`): everything is right relative to the Sun and to each other, but not for the clock.
 - Space is pure black. A real camera set for a sunlit ship would show hardly any stars; they are shown anyway, brighter than they would be, because the owner wants to see them.
+- Visiting a star (`visit.js`, data from `tools/sky/visit.mjs`): 544 sizes are measured (JMMC catalogue, Duvert 2016); the rest are worked out from brightness, distance, color and dust. Against the measured ones two thirds are within about 15%, nine tenths within 0.69 to 1.41 times. Sizes that come out above 1,200 Suns are left out and shown as "Not known". Color follows the temperature; spin (Bright Star Catalogue) is a minimum, and the bulge follows from it with a mass guessed from the star's light.
+- Made up there, and said so on the page: the pattern on a star's surface, how close its companions stand, which way it leans. Not said: planets' orbits are drawn as circles, all in one plane, with planets at any place on them. Planets come from the NASA Exoplanet Archive (December 2026).
+- The sky from another star has every star at its catalogued distance, so only stars visible from Earth are in it. The 206 without a distance stand at 5,000 light-years. The Milky Way behind them doesn't change.
+- Photos: Digitized Sky Survey, colored by CDS, fetched from their server when asked for; nothing of it is stored here.
 
 ## Rollout: tipping and collisions
 - Transporter, stand and vehicle rock as one block about the wheels (`sway`, `tilt` in `roll.js`). An empty ship needs about 0.33 g sideways to go over, an empty booster 0.21 g, from the width of the transporters and estimated masses. So neither can tip from steering at 25 km/h, and both do in a hard turn at 90.
