@@ -1,0 +1,46 @@
+# Puts a link to try the pull request's version in a browser under the pull request, and renews it on every push to it.
+# raw.githack.com shows the files of this public repository as a web page. It sends sounds, models and other data on to raw.githubusercontent.com,
+# which the page's security rule doesn't allow. So a copy in which it does is kept under refs/previews/, outside the branches. The live page isn't touched
+name: Preview link
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  link:
+    name: Preview link
+    # a pull request from a copy of the repository gets no right to write here
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # the pull request together with main, which is what would go live
+      - uses: actions/checkout@v7
+      - run: |
+          sed -i "s|connect-src 'self'|& https://raw.githubusercontent.com|" index.html
+          grep -q "connect-src 'self' https://raw.githubusercontent.com" index.html
+          # GitHub lets no workflow push workflow files, and the preview needs none
+          rm -r .github
+          git add -A
+          copy=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$(git write-tree)" -m "Preview of pull request $PR")
+          git push --force origin "$copy:refs/previews/$PR"
+
+          mark='<!-- preview-link -->'
+          # the address names the commit of the copy, so the files of two versions never mix
+          body="$mark
+          **[Open the preview](https://raw.githack.com/$REPO/$copy/index.html)** (version ${SHA:0:7})
+
+          This is the simulator with the changes of this pull request. The live page stays as it is until the pull request is merged. The site first asks whether you want to open the page: confirm it. Don't allow the webcam there: other people's pages share this address."
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$mark\")))][0].id // empty")
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" --silent
+          else gh api "repos/$REPO/issues/$PR/comments" -f body="$body" --silent; fi

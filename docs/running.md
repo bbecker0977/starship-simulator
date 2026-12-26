@@ -4,3 +4,5 @@
 2. **Local server:** `node server.mjs`, http://localhost:8417. Set `STARSHIP_PORT` for another port. Only here does the OBS output work (`LOCAL` in `output.js`).
 
 A new `.js` module must be added to the file list in `server.mjs`. `node test.mjs` checks that every imported file is there.
+
+**Preview of a pull request:** `.github/workflows/preview.yml` puts a comment with a link under every pull request and renews it on each push. The link goes through raw.githack.com, a free outside service that shows files of public repositories as web pages (no account, no promise that it is always up). It sends sounds, models and other data on to raw.githubusercontent.com, so the link opens a copy (`refs/previews/<number>`, not a branch) whose security rule allows that address; the live page's rule stays strict. The site asks for a click before it opens a page. Other people's pages share its address, so don't allow the webcam there.
