@@ -3,7 +3,7 @@
 A 3D simulator of SpaceX's Starship. Plain JavaScript modules, Three.js and WebGL2, no build step for the page.
 
 ## Always
-- **Every push to `main` goes live** on GitHub Pages, the only host for this project.
+- **Every push to `main` goes live** once its checks pass, on GitHub Pages, the only host for this project.
 - Run `node test.mjs` before every commit.
 - Never commit personal details: names, email addresses, paths on the owner's PC.
 - Many lines are very long: make small, exact replacements, never reformat a file.
