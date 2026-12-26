@@ -1515,7 +1515,7 @@ $('rollP').onclick = e => { const b = e.target.closest('button'); if (!b) return
 // the Orbit scene: which one it goes round, and how far the refueling has got
 $('orbP').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.blur(); if (b.id === 'orbX') { refuelGo(); return; } if (S.orb === b.dataset.o) return; S.orb = b.dataset.o; setScene('orbit'); save(); };
 let orbSaid = ''; function orbPanel() {
-  const on = S.scene === 'orbit' && fly < 0 && !sim && !fall; flag('orbP', on); if (!on) return; const k = S.orb + (refuel ? refuel.ph : ''); if (refuel) $('orbN').style.width = refuel.t / RAT.end * 100 + '%'; if (k === orbSaid) return; orbSaid = k;
+  const on = S.scene === 'orbit' && fly < 0 && !sim && !fall; flag('orbP', on); if (!on) return; world.ground.early('moon'); world.ground.early('mars'); const k = S.orb + (refuel ? refuel.ph : ''); if (refuel) $('orbN').style.width = refuel.t / RAT.end * 100 + '%'; if (k === orbSaid) return; orbSaid = k;
   for (const b of $('orbP').querySelectorAll('button[data-o]')) b.setAttribute('aria-pressed', b.dataset.o === S.orb); flag('orbR', !!refuel); $('orbT').textContent = refuel ? RSAY[refuel.ph] : ''; $('bRefuel').textContent = refuel ? 'Stop refueling' : 'Refuel in orbit';
 }
 function rollPanel() {
@@ -1883,7 +1883,7 @@ for (const [id, f] of Object.entries({
   bCall: () => gone() || (birdSpot() ? '' : arr ? 'Wait until the new stack stands on the pad.' : fly >= 0 || sim || fall ? 'Grackles only land on a ship that stands still, not on one in flight.' : 'There are no grackles here. Call them at the launch pad, at the tower catch or in front of a plain background.'),
   bWater: () => fly < 0 && !sim && S.scene === 'pad' ? '' : fly >= 0 || sim ? 'The water can only be tested while no flight is running.' : 'The water deluge is part of the launch pad. Choose Launch pad under Scenes.',
   bSlipNow: () => fly >= 0 || sim || S.scene !== 'caught' ? 'The ship has to hang in the arms of the tower. Choose Tower catch under Scenes.' : arr ? 'Wait until the new ship hangs in the arms.' : gone(),
-  bRefuel: () => refuel ? '' : gone() || (sim ? 'In your own flight the tanker comes to you: press “Call a tanker” in orbit.' : S.scene !== 'orbit' || fly >= 0 || fall ? 'Refueling happens in orbit. Choose Orbit under Scenes.' : S.ship !== 3 ? 'Only Version 3 ships have docking ports. Choose Version 3 in the Hangar.' : orbFuel?.now > .99 ? 'The tanks are full already.' : ''),
+  bRefuel: () => refuel ? '' : gone() || (sim ? 'In your own flight the tanker comes to you: press “Call a tanker” in orbit.' : S.scene !== 'orbit' || fly >= 0 || fall ? 'Refueling happens in orbit. Choose Orbit under Scenes.' : S.orb !== 'earth' ? 'The tanker waits in orbit round the Earth, as SpaceX plans it. Choose Earth at the top left.' : S.ship !== 3 ? 'Only Version 3 ships have docking ports. Choose Version 3 in the Hangar.' : orbFuel?.now > .99 ? 'The tanks are full already.' : ''),
   bBoom: gone,
   bFree: freeWhy, bKeep: () => FC.on ? 'The free camera has no fixed place to save. Leave it first, with 7.' : wallSel() ? 'Only the views of the scene itself can be saved, not this camera.' : '', bDrop: () => S.cams[where()] ? '' : 'You have not saved a view for this scene yet.',
   bTrk: () => trackIn() ? '' : 'The orbit tracker works in the Orbit scene and during a flight.',
