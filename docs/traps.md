@@ -21,6 +21,8 @@
 - The bend of the hull is patched into `project_vertex` and into `worldpos_vertex`: without the second one shadows are looked up where the unbent ship would stand.
 - The tower is cut away (`cutP` in `app.js`) where it would stand in front of the ship. Its arms have a cut of their own (`armClip`): seen from nearer than 20 m they stay whole.
 - **A camera bolted to the ship** must go through `bendPt()`: the V1 ship is drawn 1.83 m shorter than its coordinates, and with a face the nose bends. Without it the camera ends up inside a flap.
+- The shrubs of `land.js` are drawn in three rings round the camera. Each ring must start exactly where the one inside it ends, at every quality setting, or shrubs vanish in between. Only the outermost ring may let them shrink away.
+- `dress` in `grain.js` reads from the colour what a sheet is made of (tan = soil, green = grass, grey = concrete). A new yard colour can therefore turn into the wrong ground.
 - `land.js` repeats the light, haze and fog of the painted ground in `earth.js` (`LIGHT`). Change both together, or the edge of the model shows. Its pieces are chosen anew for every camera in `world.aim`.
 - After a building, yard or road moves, make `land.bin` anew (`tools/land`), or grass grows through it.
 - **The sky has two layers.** `earth.js` paints air, ground, Sun, Moon and black space; `stars.js` adds the stars over it, in a group of its own (`stars.group`) because the sky shader has no picture slots left. Where the pad is drawn separately (`paint` in `app.js`) that group belongs to the first pass only, or every star is added twice. `seen` stands there twice, for the graphics card and for the names: change both.
