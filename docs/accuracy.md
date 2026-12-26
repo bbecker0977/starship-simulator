@@ -61,6 +61,11 @@
 - It fits the bands measured in shock tubes at the speed of a Mars entry: CN violet (about 390 and 420 nm) and C2 Swan (about 470 to 560 nm, blue to green; in one test only above 6.3 km/s).
 - Estimated: the exact shades, how much green, and that the glow is as bright and as large as on Earth. No colour picture of a real Mars entry was found. The hot heat shield itself glows orange on both.
 
+## Lost heat shield tiles
+- About one descent in three loses a tile, a few of them two. Any single tile can go, on the hull and on all flaps (`LOST` in `app.js`), except those hidden under the flap fairings and catch pins, and the smooth tip. The fairings and rounded hinges are painted, so they lose none.
+- The tile is really gone. Below it lies the white ablative layer, charred along its edge. How it chars is a guess.
+- The rust follows the air over everything: tiles, fairing, hinge, flap and bare steel (`scar` in `app.js`). It fades out by itself and ends hard only where a surface ends. Its colour and length are estimates.
+
 ## The old Pad 1
 - `oldpad.js` and the `old` branches in `site.js` show it as it stood in 2025, before it was torn down: a ring on six legs, twenty clamps, the star-shaped steel plate that sprays water upwards. There is no trench: the exhaust hits the plate and spreads in all directions, and so do the smoke, the dust and the push on the cloud.
 - Best sources: a San Antonio Express-News photo of November 2023 with a booster on the mount, NASASpaceflight pictures of November 2025 after the last flight, RGV's overhead view of 4 July 2025. Photos of April 2023 show an older state (small hood, no stairs at 120 degrees).
