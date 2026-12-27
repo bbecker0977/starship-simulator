@@ -4,7 +4,7 @@ const q = new URLSearchParams(globalThis.location?.search);
 export const PHONE = q.has('phone') || !q.has('desktop') && !!globalThis.matchMedia /* test.mjs has no window */ && (matchMedia('(hover: none) and (pointer: coarse)').matches || !!navigator.userAgentData?.mobile);
 if (PHONE) { document.documentElement.classList.add('phone'); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('touch.css', import.meta.url); document.head.append(l);
   const meta = (name, content) => { let m = document.querySelector(`meta[name=${name}]`); if (!m) { m = document.createElement('meta'); m.name = name; document.head.append(m); } m.content = content; };      // the picture reaches under the notch, and a page put on the home screen opens without the browser's bars
-  meta('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover'); meta('mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-status-bar-style', 'black-translucent'); }
+  meta('viewport', 'width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover'); meta('mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-status-bar-style', 'black-translucent'); }
 // A large painted picture gets half as many dots each way. A phone's graphics card reads neither of the squeezed formats a PC uses (pack.js, DXT in earth.js), so there every dot costs its full four bytes
 export const dots = n => PHONE ? n >> 1 : n;
 // Where the small extra picture may start, in dots of the screen. touch.js measures it, app.js draws there

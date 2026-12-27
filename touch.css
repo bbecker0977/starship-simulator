@@ -27,7 +27,7 @@ html.phone .pane{position:fixed;left:0;right:0;top:auto;bottom:calc(var(--nav) +
 html.phone .pane :is(button,label,small,p,h3,i,canvas,div){touch-action:pan-y}
 html.phone .list{justify-items:stretch;gap:0;font-size:18px} html.phone .list button{min-height:46px;padding:0 4px;border-bottom:1px solid #ffffff18} html.phone .list button[aria-pressed=true]{border-color:#fff}
 html.phone .tools{flex-wrap:wrap;gap:8px} html.phone .tools button{min-height:42px;padding:0 14px;background:#ffffff18;border-radius:21px} html.phone .tools button[aria-pressed=true]{background:#fff;color:#05070b;box-shadow:none}
-html.phone #scene{grid-template-columns:1fr;gap:16px} html.phone #scene .pics{grid-template-columns:repeat(4,minmax(0,1fr))} html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone .pics{align-items:start} html.phone .pics button:hover{transform:none}
+html.phone #scene{gap:16px 8px} html.phone #scene>div{flex:0 0 calc((100% - 24px)*var(--n)/4 + var(--n)*8px - 8px)} html.phone #scene .pics{gap:8px} html.phone #down span{gap:4px;margin:-11px 0} html.phone #down h3 button{padding:11px 9px;border-radius:21px;min-height:42px} html.phone #down>h3{gap:4px}  html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone .pics{align-items:start} html.phone .pics button:hover{transform:none}
 html.phone #m_set{grid-template-columns:minmax(0,1fr);align-content:start;grid-auto-rows:max-content;grid-template-rows:none;gap:8px;overflow:hidden auto} html.phone #tabs{display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;gap:4px;max-height:none} html.phone #tabs button{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:21px;touch-action:pan-x} html.phone #tabs button[aria-pressed=true]{background:#ffffff28}
 html.phone .tab{max-height:none;overflow:visible;padding:0} html.phone .tab>button,html.phone .tab label{min-height:48px} html.phone input[type=range]{height:40px;touch-action:none}
 /* what makes no sense here: windows of their own, OBS, the list of keys, and the face from the webcam, which costs more memory than a phone has left */
@@ -108,7 +108,7 @@ html.phone.done body.scored #land{left:0;width:100vw!important;top:auto;bottom:0
   html.phone #visit .box{top:8px;right:auto;bottom:8px;width:290px;max-height:none;transform:none} html.phone #visit .photo{flex-direction:row}
   #tTurn{left:calc(var(--sl) + 146px);bottom:calc(var(--sb) + 28px);width:46px;flex-direction:column;gap:14px} #tThr{right:calc(var(--sr) + 108px);bottom:calc(var(--sb) + 18px)}
   #tMid{left:calc(var(--sl) + 202px);right:calc(var(--sr) + 162px)} html.phone #navB{left:calc(var(--sl) + 202px);right:calc(var(--sr) + 162px)} html.phone #awP em{display:none} html.phone #holds{left:auto;right:calc((var(--sr) + 164px) / .82);transform:none;zoom:.82;bottom:calc(var(--sb) + 178px)}
-  html.phone #scene .pics,html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone #mapB{left:auto;width:300px;max-height:calc(100dvh - 120px)}
+  html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone #mapB{left:auto;width:300px;max-height:calc(100dvh - 120px)}
 }
 /* a narrow phone: smaller buttons at the top, so that the numbers fit, and the ball above the two small buttons in the middle */
 @media (max-width:389px) and (orientation:portrait){
