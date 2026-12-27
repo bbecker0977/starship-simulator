@@ -4,11 +4,11 @@ import { toXZ, toEN, toSite, PAD, PAD1 } from '../earth.js';
 import { swing } from '../map.js';
 import { ROOMS } from '../innerview.js';
 import { PHONE } from '../phone.js';
-import { fall, sim, ctl, fly, P, arr, after, thrust, menu, pickAt, state, $, clamp, lerp, rad, smooth, S, save, msg, v1, renderer, cam, body, cutY,
+import { fall, sim, ctl, fly, P, arr, after, thrust, boost, menu, pickAt, state, $, clamp, lerp, rad, smooth, S, save, msg, v1, renderer, cam, body, cutY,
   bendPt, PIVOT, flaps, onNose, NOSECAM, boomAt, TX, TZ, world, flag, Qi, wreck, viewNew, sayNo, viewWhy, tkW, catchCam, tanker, BV, bvBox, bvView,
   WL, selLook, visit, starTip, VW, VH, setMenu, refresh } from '../app.js';
 export { C0, ENGCAM, CAMS, TKC, where, CT, view, base, Lq, XA, YA, ZA, tgt3, back3, film1, padCam, pick0, useCam, home, saveCam, dropCam, fullView,
-  RL, rollCam, unroll, rollOf, rollLevel, FC, freeWhy, freeKeys, freeLook, freeOff, freeKey, freeTurn, camStep, cutP, armClip, armCut, lens, mountCam, placeCam };
+  RL, rollCam, unroll, rollOf, rollLevel, FC, freeWhy, freeKeys, freeLook, freeOff, freeKey, freeTurn, camStep, cutP, armClip, armCut, lens, mountCam, placeCam, under33 };
 
 // ---------- camera. a = round, e = up, r = roll, h = metres of height framed, x/y/z = the point on the ship it looks at, f = lens angle
 const C0 = { a: 0, e: 0, r: 0, h: 27, x: 0, y: 40.6, z: 0, f: 28, abs: 0, in: 0, mt: 0 }, MIS = { a: 0, e: 0, r: 0, h: 1, x: 0, y: 0, z: 0, f: 28, abs: 0, in: 0, mt: 0 }, d2 = Math.PI / 180, SHIP = { h: 66, y: 25.5 };
@@ -142,6 +142,8 @@ function mountCam(k, a, e, z, asp) {
   else on(mM.identity(), v(0, 1.7, 4.2), v(0, .03, -1), v(0, 1, .03), 100, a, e, z, asp);
   cam.near = .1; cam.far = Math.max(1500, world.pad.visible ? 6500 + (P?.alt || 0) * 1.5 : 0, P?.mars === 1 && P.alt < 1.4e4 ? 2400 + P.alt * 1.6 : 0, world.B.on && world.booster.visible ? (world.B.far || 0) * 1.05 + 400 : 0); cutP[0].normal.copy(back3).negate(); cutP[0].constant = 1e5; cutP[1].constant = PAD.gy + .6 - (P?.alt || 0); armCut(5); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
+// how much the camera that is drawing now stands in the thick of it, right under the 33 burning engines
+const under33 = () => P?.boost && P.site && boomAt < 0 ? boost * (1 - smooth(Math.hypot(cam.position.x, cam.position.z, (cam.position.y + 76) * .8), 8, 17)) : 0;
 const mainView = view; function placeCam(view, t, dt) {                         // dt < 0: a preview picture, nothing eases and nothing shakes
   if (FC.on && view === mainView) { freePlace(dt); return; } // abs = a camera that stands on the pad: during a flight it stays there until the stack has gone, then the film camera takes over
   const stay = view.abs > .5 && P?.boost && (P.alt < 260 || !!arr), M = fly >= 0 && !stay ? P : null; if (M && view.abs > .5) view = { ...MIS };
@@ -149,7 +151,7 @@ const mainView = view; function placeCam(view, t, dt) {                         
   const a = view.a + (M ? rad(P.a) : 0), e = view.e + (M ? rad(P.e) : 0), narrow = Math.max(1, .8 / cam.aspect), ak = arr?.k || 0, fl = fall, fw = !fl ? 0 : fl.game?.cat ? 1 : fl.wide || 0, h0 = M ? P.h * view.h : view.h, h = lerp(lerp(h0, Math.max(h0, arr?.st ? 215 : 100), ak), Math.max(h0, 125), fw) * narrow * (boomAt >= 0 && wreck.on && !(view.abs > .5) ? 1 + (clamp(2.1 * wreck.size / Math.max(8, h0), 1, 16) - 1) * smooth(boomAt, .15, 2.6) : 1), y = lerp(view.y + (M ? P.y : 0), h0 < (arr?.st ? 215 : 100) ? arr?.st ? -16 : 20 : view.y + (M ? P.y : 0), ak);
   Fq.identity(); if (P) Fq.slerp(P.cq || P.q, M ? P.w : P.w ?? 1); Lq.setFromAxisAngle(YA, a).multiply(qa.setFromAxisAngle(XA, -e)).multiply(qa.setFromAxisAngle(ZA, view.r)); cam.quaternion.copy(Fq).multiply(Lq); cam.fov = view.f;
   tgt3.set(0, cutY(y) - PIVOT, 0).applyQuaternion(P ? P.q : Qi).add(v1.set(view.x, 0, view.z).applyQuaternion(Fq)); if (P?.roll) tgt3.add(P.roll.look || P.roll.off); tgt3.y += PIVOT + (boomAt >= 0 && wreck.on && !(view.abs > .5) ? Math.min(wreck.lift * .55, wreck.size * (fall ? .35 : 1.1)) : 0) - (fl ? fl.y * lerp(.93, 1, fw) : 0); if (fw) { tgt3.x += fl.x * fw; tgt3.z += fl.z * fw; } if (arr) { tgt3.y -= arr.y || 0; } if (stay && M === null) tgt3.y -= arr ? 0 : P.alt; if ((M || after) && S.cast && !stay) tgt3.addScaledVector(v1.set(0, 1, 0).applyQuaternion(cam.quaternion), -h * .075); if (tanker.g.visible && tkW.k > .001) tgt3.addScaledVector(tanker.at, .5 * tkW.k * (1 - smooth(tanker.far, h * .6, h * 1.1))); /* between the two ships */ let dist = h / 2 / Math.tan(rad(view.f / 2)) + 4; back3.set(0, 0, 1).applyQuaternion(cam.quaternion); cam.position.copy(tgt3).addScaledVector(back3, dist); if (fl?.game?.cat) dist = catchCam(view, fl, narrow, dt < 0);
-  const sh = dt < 0 ? 0 : (P?.sh || 0) + thrust * .15; if (sh) { cam.position.x += (Math.sin(t * 61) + Math.sin(t * 37)) * sh * h * .0011; cam.position.y += (Math.sin(t * 53) + Math.sin(t * 43)) * sh * h * .0011; }
+  const near33 = dt < 0 ? 0 : under33() /* bolted down right under 33 running engines, a camera rattles */, sh = dt < 0 ? 0 : (P?.sh || 0) + thrust * .15 + near33 * 1.1; if (sh) { cam.position.x += (Math.sin(t * 61) + Math.sin(t * 37)) * sh * h * .0011; cam.position.y += (Math.sin(t * 53) + Math.sin(t * 43)) * sh * h * .0011; }
   let floor = P && P.alt < 3000 ? (P.mars ? 1.6 : PAD.gy + 2) - P.alt : -1e9; if (P?.mars && world.ground.relief.on) { const x = cam.position.x, z = cam.position.z; floor = 1.6 - P.alt + world.ground.relief.at(...toEN(x, z)); } if (P?.site && !P.mars && floor > -1e8) { const x = cam.position.x - world.pad.position.x, z = cam.position.z - world.pad.position.z, al = Math.abs(x * TX + z * TZ), ac = Math.abs(-x * TZ + z * TX); if (!PAD.i && al < 30 && ac < 7) floor -= 10.5; /* the trench is open: the camera may go down into it */ }
   if (cam.position.y < floor) { cam.position.y = floor; cam.up.set(0, 1, 0); cam.lookAt(tgt3); cam.quaternion.multiply(qa.setFromAxisAngle(ZA, view.r)); back3.set(0, 0, 1).applyQuaternion(cam.quaternion); }
   // the real tower stands on the steel side, in front of the face: when it would block the view it is cut away, like a section view

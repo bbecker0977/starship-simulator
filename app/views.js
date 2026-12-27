@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ROOMS } from '../innerview.js';
 import { P, boost, menu, tab, pickAt, viewK, state, $, clamp, smooth, S, gate, msg, renderer, scene, cam, body, CUTZ, RINGH, bendPt, R, H, NOSE,
-  radius, boomAt, hot, spine, nn, vv, t1, t2, walls, world, jet33, mate, frames, paint, C0, CAMS, where, view, base, padCam, useCam, placeCam, inner,
+  radius, boomAt, hot, spine, nn, vv, t1, t2, walls, world, jet33, mate, frames, paint, C0, CAMS, where, view, base, padCam, useCam, placeCam, under33, inner,
   hasBoost, WL, gFlat, hideInMask, VW, VH, refresh } from '../app.js';
 export { gfxOpen, viewNew, tv, goView, sayNo, viewWhy, snap, glare, plasma, preview, censor };
 
@@ -14,8 +14,8 @@ const sayNo = id => { const w = gate.why(id); if (w) msg(w); return !!w; }, view
 // a small drawing next to the main one
 const snap = (c, sc, ca) => { const dpr = renderer.getPixelRatio(), w = c.width, h = c.height, x = c.getContext('2d'); renderer.setViewport(0, 0, w / dpr, h / dpr); renderer.setScissor(0, 0, w / dpr, h / dpr); renderer.setScissorTest(true); renderer.render(sc, ca); x.clearRect(0, 0, w, h); x.drawImage(renderer.domElement, 0, renderer.domElement.height - h, w, h, 0, 0, w, h); renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); };
 // the pictures in the Views menu: the real scene as each camera would see it. Drawn one at a time, out of sight, so that no frame takes long; when the last one is done they all change together. The first round goes quickly
-// a camera right under the 33 engines is blinded by them. Worked out for each camera that draws
-function glare(t) { const ck = P?.boost && P.site && boomAt < 0 ? boost * (1 - smooth(Math.hypot(cam.position.x, cam.position.z, (cam.position.y + 76) * .8), 8, 17)) : 0; world.scorch(ck, t); jet33.U.s.value = ck; const ex = 1.05 * (1 - .62 * ck); if (Math.abs(renderer.toneMappingExposure - ex) > .002) renderer.toneMappingExposure = ex; }
+// a camera right under the 33 engines is blinded by them, and from there one sees how the gas tears past (s in jets.js). Worked out for each camera that draws
+function glare(t) { const ck = under33(); jet33.U.s.value = ck; const ex = 1.05 * (1 - .56 * ck); if (Math.abs(renderer.toneMappingExposure - ex) > .002) renderer.toneMappingExposure = ex; }
 const plasma = (t = plasma.t /* while the flight stands still */, size) => world.prepass(plasma.t = t, P, hideInMask, hot, spine, walls, size);
 // a plain drawing of the vehicle with the place marked
 const FLAPO = { 1: [[4.75, 39.55], [8.11, 39.36], [8.22, 42.25], [3.25, 46.96]], 2: [[4.24, 43.29], [7.41, 42.39], [7.42, 44.28], [2.5, 48.68]], aft: [[4.4, .12], [8.45, .12], [8.45, 8.6], [5.15, 13.7], [4.4, 15.5]] };      // the flaps straight out, as the model has them: metres from the middle and from the foot
