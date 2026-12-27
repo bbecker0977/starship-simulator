@@ -1,4 +1,4 @@
-// The ship's cold gas thrusters. They have no fuel of their own: they blow off the gas that sits above the propellant in the tanks, so every push costs tank pressure, and a push gets weaker as the pressure falls. Propellant that boils off brings it back,
+// The ship's cold gas thrusters. They have no fuel of their own: they blow off the gas that sits above the propellant in the tanks, so every push costs tank pressure, and a push gets weaker as the pressure falls. Liquid at its boiling point brings it back within minutes: with less pressure on it, it boils by itself and pays with its own warmth. The heat from outside pays that back over hours,
 // and when nothing uses it the pressure climbs until the vents at the foot of the ship let some out.
 // Known: the thrusters run on leftover tank gas; on Version 3 there are two round ports on each side of the payload section and two more on each side by the wall between the tanks, and a pipe down each rear flap's hinge ends in a fitting three metres up (all seen in a 4K film of Ship 41 rolling out); two hooded vents, open at the bottom, sit at the foot of the cable covers.
 // Assumed, because it is not published: 40 kN each, 6 bar, which way exactly each outlet blows, and what the steel and the tiles let through (see soak).
@@ -24,7 +24,13 @@ export const soak = (sun, up, h, b = 0, far = 1.496e11) => {
 const wet = main => main <= 0 ? 0 : (.4 + .6 * Math.sqrt(cl(main, 0, 1))) * (1 - Math.exp(-main * 400));
 export const boil = (w, main, head = 0) => w / HV * (wet(main) + (head > 0 ? .03 : 0));
 // the heat that meets dry wall warms the gas instead, and warm gas presses harder: as much as this many kg/s of new gas would (tanks of 1950 m³)
-export const swell = (w, main) => main <= 0 ? 0 : w * (1 - wet(main)) * 5.9e-6 * (1 - Math.exp(-main * 400));
+export const swell = (w, main) => w * (1 - wet(main)) * 5.9e-6;
+// ---------- gas and liquid. p = pressure of the gas, pl = the pressure at which the liquid would boil: the warmer the liquid, the higher. tg = how warm the gas is, 1 = 160 K. warm = how much of the liquid is that warm, kg
+// Known: tested with hydrogen, a tank that is let down follows the boiling pressure of its liquid once that is stirred, after a short delay (30 m³, Japan), and weightless liquid boils all through after 2 to 3 seconds (NASA TM, 1972).
+// Worked out: GIVE = kg of gas one kg of liquid gives while its boiling pressure falls to 1/e, from the heat both propellants hold (2200 J per kg and degree, about 18 degrees).
+// Estimated: FLASH = kg/s for each bar too little, BACK = the same for gas that turns back, AWAY = the share of the heat that boils off at the wall at once, LAYER = kg of warm liquid on top after the climb (all below it is still far too cold to boil), HOT = the warmest the gas gets, about 300 K,
+// PUMP = kg/s of cool gas the engines' own gas is worth at full throttle, on top of what fills the room of the burnt propellant: about 3% of what they burn
+const GIVE = .114, FLASH = 10, BACK = .1, AWAY = .3, HOT = 1.9, PUMP = 150; export const LAYER = 45e3;
 // how hard it is to turn, and the height it turns about: dry = the empty ship, fuel = what is left in the tanks, full = the most they hold (kg). Liquid hardly turns along when the ship rolls
 export const heft = (dry, fuel, full) => { const f = fuel / full, m = dry + fuel, cg = (dry * 19 + fuel * (5 + 13 * f)) / m; return { m, cg, tilt: dry * (230 + (19 - cg) ** 2) + fuel * (12 + 60 * f * f + (5 + 13 * f - cg) ** 2), roll: dry * 20 + fuel * 2 }; };
 // the booster on its own, and the whole stack: heights from the foot of the booster. Its fuel is a column that gets shorter
@@ -37,7 +43,7 @@ export const STOP = 15 * D, HAND = 8 * D, HANDB = 5 * D, SLEW = .5;
 // x, z = the angle now, as the turn it brings about; turn(): the push wanted (rad/s²), k = the push per radian there is, most = the angle it may use
 export const createGimbal = () => { const g = { x: 0, z: 0, ax: 0, az: 0, turn(nx, nz, k, most, h) { let x = 0, z = 0; if (k > 1e-4) { x = nx / k; z = nz / k; const l = Math.hypot(x, z); if (l > most) { x *= most / l; z *= most / l; } } const f = 1 - Math.exp(-h * 14); let a = (x - g.x) * f, b = (z - g.z) * f; const l = Math.hypot(a, b), m = SLEW * h; if (l > m) { a *= m / l; b *= m / l; } g.x += a; g.z += b; g.ax = g.x * k; g.az = g.z * k; }, clear() { g.x = g.z = g.ax = g.az = 0; } }; return g; };
 export function createRcs() {
-  const N = JETS.length, u = new Float32Array(N), B = Array.from({ length: N }, () => [0, 0, 0]), top = [0, 0, 0], one = [0, 0, 0], me = { p: FULL, u, heat: null, kgs: 0, puff: 0, vent: 0, venting: false, push: [0, 0, 0], busy: 0, top, clear() { u.fill(0); me.push.fill(0); me.busy = 0; },
+  const N = JETS.length, u = new Float32Array(N), B = Array.from({ length: N }, () => [0, 0, 0]), top = [0, 0, 0], one = [0, 0, 0], me = { p: FULL, pl: FULL, tg: 1, warm: 1 / 0, kg: 0, u, heat: null, kgs: 0, puff: 0, vent: 0, venting: false, push: [0, 0, 0], busy: 0, top, clear() { u.fill(0); me.push.fill(0); me.busy = 0; },
     // the turn each thruster could give now (rad/s²), and the most they can do together round each axis
     ready(H) { const F = NEWTON * cl(me.p / FULL, 0, 1.05); top.fill(0); for (let i = 0; i < N; i++) { const { p, d } = JETS[i], y = p[1] - H.cg, b = B[i]; b[0] = -(y * d[2] - p[2] * d[1]) * F / H.tilt; b[1] = -(p[2] * d[0] - p[0] * d[2]) * F / H.roll; b[2] = -(p[0] * d[1] - y * d[0]) * F / H.tilt; for (let a = 0; a < 3; a++) top[a] += Math.abs(b[a]) / 2; } return top; },
     // which thrusters have to blow, and how hard, for the turn asked for: the least gas that comes closest. Gives back the turn they really bring
@@ -49,9 +55,21 @@ export function createRcs() {
       const n = Math.max(1, Math.ceil(dt / .05)), h = dt / n, sum = new Float32Array(N), push = [0, 0, 0]; let busy = 0; me.ready(H);
       for (let k = 0; k < n; k++) { const a = [0, 0, 0], left = [0, 0, 0]; for (let i = 0; i < 3; i++) { const e = (want[i] - w[i]) / Math.max(slow, h); a[i] = cl(e, -more[i], more[i]); left[i] = e - a[i]; } if (eng) { const e0 = a[0] + left[0], e2 = a[2] + left[2], G = eng.g, top = eng.k * eng.most; G.turn(e0, e2, eng.k, eng.most, h); for (const [i, e, g] of [[0, e0, G.ax], [2, e2, G.az]]) { a[i] = g + cl(e - g, -more[i], more[i]); left[i] = Math.sign(e) * Math.max(0, Math.abs(e) - top - more[i]); } } if (fl) { const Q = fl.turn(left, w, h); for (let i = 0; i < 3; i++) { a[i] += Q[i]; const r = left[i] - fl.can[i]; left[i] = Math.sign(r) * Math.max(0, Math.abs(r) - .15 * fl.top[i]); } } const j = gas ? me.fire(left, H) : one.fill(0); for (let i = 0; i < 3; i++) { w[i] += (a[i] + j[i]) * h; push[i] += gas ? me.push[i] / n : 0; } if (gas) { for (let i = 0; i < N; i++) sum[i] += u[i] / n; busy += me.busy / n; } }
       u.set(sum); me.push = push; me.busy = busy; return w; },
-    // the pressure: room = the share of the tanks that holds gas instead of liquid, space = the vents may open, hot = the engines run and fill the tanks with gas of their own, kgs = what boils off, kg/s, more = the same for gas that only gets warmer, used = how long the thrusters blew, if that is not dt
-    gas(dt, room, space, hot, kgs = 0, more = 0, used = dt) { me.kgs = kgs;
-      const kg = 3300 * cl(room, .06, 1); me.p = Math.max(.05, me.p - me.busy * USE * (me.p / FULL) * used / kg); if (hot || !space) { me.p += (FULL - me.p) * (1 - Math.exp(-dt * .15)); me.venting = false; } else { me.p += (kgs + more) * dt / kg; if (me.p > OPEN) me.venting = true; }
-      me.puff -= used; if (me.venting) { const k = LEAK * 2 * dt / kg; me.puff = Math.max(me.puff, 1.5); if (me.p - k < SHUT) { me.p = SHUT; me.venting = false; } else me.p -= k; } if (me.p > OPEN + .2) me.p = OPEN; me.vent += ((me.venting || me.puff > 0 ? 1 : 0) - me.vent) * (1 - Math.exp(-used * 2.5)); } };
+    // the pressure. room = the share of the tanks that holds gas instead of liquid, space = the vents may open, hot = how hard the engines run (0 to 1; 2 = pressure is held from outside: on the ground, or while the booster carries the ship),
+    // kgs, more = what the heat could boil off and how much warmer gas swells (boil and swell, kg/s), used = how long the thrusters blew, if that is not dt, kg = liquid in the main tanks
+    gas(dt, room, space, hot, kgs = 0, more = 0, used = dt, kg = (1 - room) / .93 * 1.6e6) {
+      const C = 3300 * cl(room, .06, 1), n = Math.min(60, Math.max(1, Math.ceil(dt / 10))), h = dt / n; let made = 0; hot = +hot;
+      if (hot > 1) { me.p += (FULL - me.p) * (1 - Math.exp(-dt * .15)); me.pl = me.p; me.tg = 1; me.warm = LAYER; me.venting = false; } if (kg > me.kg) me.warm += kg - me.kg; /* a tanker's propellant has been in the Sun for a while too */ me.kg = kg; me.warm = Math.min(me.warm, kg); /* the engines drink the cold liquid at the bottom first */
+      const wetK = kg > 0 ? .4 + .6 * Math.sqrt(cl(kg / 1.6e6, 0, 1)) : 0, add = x => { const M = C * me.p / me.tg + x; me.p += x / C; me.tg = Math.max(1, C * me.p / M); };
+      for (let i = 0; i < n && hot <= 1; i++) { const G = GIVE * me.warm;
+        me.p = Math.max(.05, me.p * Math.exp(-me.busy * USE / FULL * me.tg * used / n / C)); if (hot > 0) { me.p = Math.max(me.p, Math.min(FULL, me.p + PUMP * hot * h / C)); if (me.pl < me.p) me.pl += (me.p - me.pl) * (1 - Math.exp(-h / 60)); }
+        // heat: part of it boils liquid off at the wall right away, the rest is shared between liquid and gas by how much each of them can hold
+        const q = kgs * h, a = q * (AWAY + (1 - AWAY) * C * me.p / (C * me.p + G)), b = q - a; add(a); made += a; if (G > 0) { const cold = kg > me.warm ? .5 : 0; me.warm = Math.min(kg, me.warm + cold * b * HV / 9e4); me.pl *= Math.exp(Math.min(1, (1 - cold) * b / G)); }
+        const r = Math.max(1, Math.min(1 + more * h / C / me.p, HOT / me.tg)); me.p *= r; me.tg *= r;
+        // and the liquid itself: below its vapour pressure it boils all through until the two agree again, and cools as it does; above it a little gas turns back into liquid
+        if (G > 0) { const k = 1 / C + me.pl / G, x = (me.pl - me.p) / k * (1 - Math.exp(-h * k * (me.pl > me.p ? FLASH * wetK : BACK))); if (x > 0) { add(x); made += x; } else me.p += x / C; me.pl *= Math.exp(-x / G); }
+        me.pl = Math.min(me.pl, OPEN); if (space && me.p > OPEN) me.venting = true; if (!space || hot > 0) me.venting = false;
+        if (me.venting) { me.puff = Math.max(me.puff, 1.5); me.p = Math.max(SHUT, me.p - LEAK * 2 * me.tg * h / C); if (me.p <= SHUT) me.venting = false; } if (me.p > OPEN + .2 || !space && me.p > OPEN) me.p = OPEN; }
+      /* shown: what the heat costs in the long run, or what boils right now if that is more */ me.kgs += (Math.max(kgs, dt > 0 ? made / dt : 0) - me.kgs) * (1 - Math.exp(-used * 2)); me.puff -= used; me.vent += ((me.venting || me.puff > 0 ? 1 : 0) - me.vent) * (1 - Math.exp(-used * 2.5)); } };
   return me;
 }
