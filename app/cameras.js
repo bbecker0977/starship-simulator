@@ -13,7 +13,7 @@ export { C0, ENGCAM, CAMS, TKC, where, CT, view, base, Lq, XA, YA, ZA, tgt3, bac
 // ---------- camera. a = round, e = up, r = roll, h = metres of height framed, x/y/z = the point on the ship it looks at, f = lens angle
 const C0 = { a: 0, e: 0, r: 0, h: 27, x: 0, y: 40.6, z: 0, f: 28, abs: 0, in: 0, mt: 0 }, MIS = { a: 0, e: 0, r: 0, h: 1, x: 0, y: 0, z: 0, f: 28, abs: 0, in: 0, mt: 0 }, d2 = Math.PI / 180, SHIP = { h: 66, y: 25.5 };
 // where SpaceX's own camera sits: at the edge of the launch mount, an arm's length outside the outer ring of engines and just below the bells, looking in and up
-const ENGCAM = (() => { const a = Math.atan2(-.797, -.604) + 1.05, r = 5, y = -76.2, e = 1, D = 8, f = 68, q = r - D * Math.cos(e); return { a, e: -e, h: 2 * Math.tan(f * Math.PI / 360) * (D - 4), x: Math.sin(a) * q, y: y + D * Math.sin(e), z: Math.cos(a) * q, f, abs: 1 }; })();
+const ENGCAM = (() => { const a = Math.atan2(-.797, -.604) + 1.12, r = 5, y = -76.2, e = 1, D = 8, f = 68, q = r - D * Math.cos(e); return { a, e: -e, h: 2 * Math.tan(f * Math.PI / 360) * (D - 4), x: Math.sin(a) * q, y: y + D * Math.sin(e), z: Math.cos(a) * q, f, abs: 1 }; })();
 // the cameras SpaceX has on the ship itself: mt = which one, placed by mountCam()
 const ONB = [['Onboard: front flap, left', { mt: 1 }], ['Onboard: front flap, right', { mt: 2 }], ['Onboard: rear flap', { mt: 3 }], ['Onboard: engine bay', { mt: 4 }]];
 const CAMS = {
