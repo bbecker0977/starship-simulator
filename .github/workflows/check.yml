@@ -1,4 +1,4 @@
-# Checks every pull request and every push to main, and puts main on the live page once both checks have passed.
+# Checks every pull request and every push to main, and puts main on the live page once all checks have passed.
 # Needs Settings > Pages > Source = GitHub Actions. With "Deploy from a branch" GitHub publishes main by itself, whatever the result here
 name: Check
 on:
@@ -20,15 +20,19 @@ jobs:
       - uses: actions/checkout@v7
       - run: node test.mjs
   browser:
-    name: The page starts in a browser
+    name: Browser, ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        part: [scenes, mission, catches, flights, phone]     # PARTS in browser-check.mjs. Each has a machine of its own, so all of them take no longer than the longest
     steps:
       - uses: actions/checkout@v7
-      # only for this check: the page itself needs no packages and no build
+      # only for this check: the page itself needs no packages and no build. The machines come with Chrome, so no browser is fetched
       - run: npm install --no-save --no-audit --no-fund playwright@1.63.0
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: node browser-check.mjs
+      - run: node browser-check.mjs ${{ matrix.part }}
+        env:
+          BROWSER: chrome
   publish:
     name: Publish the page
     needs: [quick, browser]
