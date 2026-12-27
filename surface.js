@@ -24,12 +24,18 @@ void wornOn(inout vec3 c, inout float rough){ vec3 p=vWp, n=normalize(vWn+1e-5);
     float seam=smoothstep(w*1.6,w*.5,e)*min(.010/w,1.), bead=smoothstep(w,0.,abs(e-.035)-.010)*min(.02/w,1.)*smoothstep(.0,.1,.22-abs(fract(al2/.62)-.5)), f3=smoothstep(.9,.25,fp*42.), grain=mix(.5,wn(p*42.),f3), scr=smoothstep(.86,.93,wn(vec3(q.x*.9,q.y*46.,row)))*smoothstep(.9,.25,fp*30.), edge=mix(.5,wn(p*5.),f1);
     float pool=wn(p*.62+3.)+.12*(edge-.5), tide=smoothstep(.03+fp,.0,abs(pool-.60))*.5+smoothstep(.60,.63,pool)*.35, rust=smoothstep(.26,.0,e)*smoothstep(.48,.72,edge*.6+wn(p*.9+11.)*.4);
     c*=(.84+.30*wh(vec3(id,5.)))*(.93+.14*grain)*(1.-.16*tide); c=mix(c,vec3(.23,.105,.045),rust*.55); c=mix(c,c*1.5+.03,max(bead*.6,scr*.35)); c*=1.-.7*seam;
-    rough=clamp(rough+(grain-.5)*.18+tide*.10+rust*.2-scr*.15-bead*.1,.3,1.); wornH=grain*.0015*f3-seam*.010+bead*.008; }
+    rough=clamp(rough+(grain-.5)*.18+tide*.10+rust*.2-scr*.15-bead*.1,.3,1.); wornH=grain*.0015*f3-(seam*.010-bead*.008)*smoothstep(.02,.006,fp); }
+#elif WORN==4
+  /* the steel deck of Pad 2: rows of short welds round the hole, 1.22 m apart, and the seams from its corners. The colours and the rust come from a small picture */
+  { vec2 q=vec2(max(abs(p.x),abs(p.z)),min(abs(p.x),abs(p.z))); float w=max(.012,fp*.7), row=abs(fract(q.x/1.22-.25)-.5)*1.22, al2=abs(fract((abs(p.x)>abs(p.z)?p.z:p.x)/.49)-.5)*.49, f3=smoothstep(.9,.25,fp*42.), grain=mix(.5,wn(p*42.),f3), fine=mix(.5,wn(p*5.),f1);
+    float weld=smoothstep(.035+w,.035,row)*smoothstep(.11+w,.11,al2)*min(.05/w,1.)*step(1.,q.x), sd=min(min(abs(p.x),abs(p.z)),abs(q.x-q.y)*.707), seam=smoothstep(w*1.6,w*.5,sd)*min(.012/w,1.), lip=smoothstep(w,0.,abs(sd-.04)-.012)*min(.02/w,1.), scr=smoothstep(.86,.93,wn(vec3(p.x*46.,p.z*.9,2.)))*smoothstep(.9,.25,fp*30.);
+    c*=(.90+.20*grain)*(.86+.28*fine); c=mix(c,vec3(.23,.115,.055),smoothstep(.12+w,.02,row)*smoothstep(.50,.75,fine*.5+wn(p*.8+5.)*.5)*.5); c=mix(c,c*1.55+.03,max(max(weld*.75,lip*.45),scr*.3)); c*=1.-.65*seam;
+    rough=clamp(rough+(grain-.5)*.18-weld*.15-scr*.15,.3,1.); wornH=grain*.0015*f3+(weld*.008-seam*.010)*smoothstep(.02,.006,fp); }
 #elif WORN==2
   float seam=0.; if(side>.5){ vec2 q=vec2(u/2.44,p.y/1.22); vec2 d=abs(fract(q)-.5), w=max(vec2(.012,.02),fp*vec2(.41,.82)); vec2 s=smoothstep(.5-w*1.5,vec2(.5),d)*clamp(vec2(.015,.025)/w,0.,1.); seam=max(s.x,s.y); c*=1.+.10*(wh(vec3(floor(q),3.))-.5)*smoothstep(1.2,.3,fp); }
   c*=mix(.74,1.16,big*.45+mid*.35+tiny*.20)*(1.-.45*seam); c=mix(c,c*vec3(.50,.47,.43),stain*.65); rough=clamp(rough+(mid-.5)*.12,.4,1.); wornH=(tiny*.012+mid*.02-seam*.02);
 #else
-  c*=mix(.70,1.24,big*.4+mid*.4+tiny*.2); c=mix(c,c*.55+vec3(.075,.034,.014)*(.35+dot(c,vec3(.33))),stain*.55); c=mix(c,vec3(.30,.255,.195),up*.38*smoothstep(.25,.75,mid*.6+big*.4)); rough=clamp(rough+(mid-.5)*.34+(tiny-.5)*.12+up*.15+stain*.15,.12,1.); wornH=tiny*.004+mid*.006;
+  c*=mix(.70,1.24,big*.4+mid*.4+tiny*.2); c=mix(c,c*.55+vec3(.075,.034,.014)*(.35+dot(c,vec3(.33))),stain*.55); c=mix(c,vec3(.30,.255,.195),up*.38*smoothstep(.25,.75,mid*.6+big*.4)); rough=clamp(rough+(mid-.5)*.34+(tiny-.5)*.12+up*.15+stain*.15,.12,1.); wornH=tiny*.0015+mid*.0015;   /* sheet steel is nearly flat: more than this looks like dented plaster */
 #endif
 }
 #endif`;

@@ -25,10 +25,13 @@ State worth knowing in `app.js`:
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
 | `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
 | `gate` | Grays out options that can't be used right now and says why |
+| `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
 | `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it near the end of `app.js` |
 | `sound`, `crackle` | Sound |
 | `fun` | The grackles and the score of the landing game |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
+| `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew |
+| `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `worker`, `tongue` | Face tracking |

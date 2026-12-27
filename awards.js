@@ -11,6 +11,8 @@ export const LIST = [
     { id: 'free', n: 'Off the leash', d: 'Fly 1 km with the free camera.', key: '7', of: 1000, unit: ' m' },
     { id: 'cams', n: 'Mission control', d: 'Open every camera at once in a window of its own.', key: 'C', is: q => q.wall },
     { id: 'stars', n: 'Stargazer', d: 'Point at 25 different stars, planets or galaxies.', of: 25 },
+    { id: 'visit', n: 'Interstellar', d: 'Click a star in the sky and visit it.', is: (q, m) => m.wentStar },
+    { id: 'photo', n: 'Deep field', d: 'Click a galaxy, nebula or star cluster in the sky and look at its photo.', is: (q, m) => m.wentPhoto },
     { id: 'sats', n: 'Bars everywhere', d: 'Launch 50 Starlinks. Hold the key for a whole stream of them.', key: 'P', of: 50 },
     { id: 'birds', n: 'Grackle season', d: 'Call the grackles until three of them sit there at once.', key: 'Y', is: q => q.birds >= 3 },
     { id: 'mix', n: 'Mix and match', d: 'Put a ship on a booster of another version in the hangar.', is: q => q.S.scene === 'hangar' && q.S.ship !== q.S.boost } ] },
@@ -66,7 +68,7 @@ const read = () => { try { return clean(JSON.parse(localStorage[KEY] || '{}')); 
 
 // ---------- noticing. Counted is only what changes while it looks: what is already so when the page opens, or right after a reset, is not an achievement
 export function createTracker(q, data, full = 20) {
-  const m = { full }, was = new Map(), seen = new WeakSet(), at = { x: 0, y: 0, z: 0 }, road = new Map(); let first = true, lastFly = -1, played = 0, trip = null, free = false;
+  const m = { full }, was = new Map(), seen = new WeakSet(), at = { x: 0, y: 0, z: 0 }, road = new Map(); let first = true, lastFly = -1, played = 0, trip = null, free = false, went = { ...q.went };
   const T = { data, m, dirty: false, prime() { was.clear(); first = true; m.road = m.filmEnd = false; road.clear(); played = 0; trip = null; m.homeGame = m.handGame = m.tourGame = null; m.byHand = m.tour = false; },
     count(id, by) { const a = BY[id]; if (data.got[id] || !(by > 0)) return; data.n[id] = Math.min(a.of, (data.n[id] || 0) + by); T.dirty = true; },
     look() {
@@ -84,6 +86,7 @@ export function createTracker(q, data, full = 20) {
       if (!data.got.stars) { const n = q.star; if (n && !data.stars.includes(n)) { data.stars.push(n); data.n.stars = Math.min(BY.stars.of, data.stars.length); T.dirty = true; } }
       // the road: at least a kilometre of it in one go, standing on the transporter, up to the tower
       m.road = false; const R = q.roll; if (q.S.scene === 'roll' && q.fly < 0 && !q.sim && R.ready && !R.fallen) for (const k of ['ship', 'booster']) { const u = R.U[k]; if (k === 'booster' && R.cargo === 'ship') continue; const w = road.get(k) || { x: u.rig.x, z: u.rig.z, d: 0 }, l = Math.hypot(u.rig.x - w.x, u.rig.z - w.z); w.d = l < 40 && u.on ? w.d + l : 0; w.x = u.rig.x; w.z = u.rig.z; road.set(k, w); if (w.d > 1000 && !R.st && R.way.len - R.way.near2(w.x, w.z) < 6) m.road = true; } else road.clear();
+      { const w = q.went; m.wentStar = w.star > went.star; m.wentPhoto = w.photo > went.photo; went = { ...w }; }
       const won = []; for (const a of ALL) { if (data.got[a.id] || a.id === 'all') continue; const now = a.of ? (data.n[a.id] || 0) >= a.of : !!a.is(q, m); if (now && was.get(a.id) === false) won.push(a.id); was.set(a.id, now); }
       first = false; for (const id of won) data.got[id] = Date.now(); if (won.length && !data.got.all && ALL.every(a => a.id === 'all' || data.got[a.id])) { data.got.all = Date.now(); won.push('all'); } if (won.length) T.dirty = true; return won;
     } };
@@ -93,6 +96,7 @@ export function createTracker(q, data, full = 20) {
 // ---------- pictures, on a grid of 24. Each sits on a heat shield tile: cold and dark until it is earned, then it glows as on the way back through the air
 const ICON = {
   film: 'M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4', xray: 'M9 21V9c0-3 1-5 3-6 2 1 3 3 3 6v12zM9 12h6M9 17c2-1.5 4 1.5 6 0', inside: 'M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7zM12 9a3 3 0 100 6 3 3 0 000-6z', free: 'M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5', cams: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
+  visit: 'M15 5.5a5 5 0 100 10 5 5 0 000-10zM3 21l6.5-6.5M3 16l3.5-3.5M8 21l3.5-3.5', photo: 'M4 7h3l1.5-2.5h7L17 7h3v12H4zM12 9.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM12 12.9v.2',
   stars: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2zM19 4v3M17.5 5.5h3', sats: 'M10 9h4v6h-4zM3 10h5v4H3zM16 10h5v4h-5zM8 12h2M14 12h2M12 15v4M9.5 20a3.5 3.5 0 015 0', birds: 'M4 9l4-1c1-3 5-3 6 0 0 3 3 5 7 9-6 0-13 0-13-6zM10.5 7.6v.1M11 17v3M13.5 17v3', mix: 'M9 11V7c0-2 1-3.5 3-4.5C14 3.5 15 5 15 7v4zM8 15h8v6H8zM18 8l2.5 2.5L18 13M6 18l-2.5-2.5L6 13',
   ship: 'M10 20V9c0-3 .7-4.5 2-6 1.3 1.5 2 3 2 6v11zM3 12h7M14 12h7M3 9v6M21 9v6', boost: 'M9.5 4h5v14h-5zM9.5 7h5M11 18l-1 3M13 18l1 3M3 9h6.5M14.5 9H21M3 6v6M21 6v6', three: 'M4 20v-6h4v6M10 20V9h4v11M16 20V4h4v16', dot: 'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l2.5 2M10 2h4M12 2v3', best: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 11.8v.4', fumes: 'M4 17a8.5 8.5 0 1116 0M12 17l-6-4M4 17h2M18 17h2M12 8.5v2', shipx: 'M10 20V10c0-3 .7-4.5 2-6 1.3 1.5 2 3 2 6v10zM3 7l2 2 3-4M16.5 7l2 2 3-4M5 13v7M19 13v7', boostx: 'M10 21V8h4v13zM12 3v5M5 5a9 9 0 000 13M19 5a9 9 0 010 13M7.5 12H10M14 12h2.5', ice: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5',
   alone: 'M12 3a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM12 8v7M5 11h14M12 15l-4 6M12 15l4 6',
