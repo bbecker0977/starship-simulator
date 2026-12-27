@@ -1,7 +1,8 @@
 // The booster's last fifty seconds, from about 20 km down into the arms. Not drawn by hand: a body with weight, drag, lift and engines is flown by an autopilot, worked out once when it is first asked for.
 // It falls engines first and leans on the air to steer, aimed beside the tower. Thirteen engines stop the fall and bring it across, three take it down to the arms and in between them. It can only push where it is pointing, and it needs time to turn, so every move shows as a lean first.
 // Metres east, north and up from the pad, as the film counts them; seconds on the mission clock
-export const FROM = 340, BURN = 366, THREE_ON = 371.7, OFF = 389.12, REST = 4.25;
+import { PAD } from './earth.js';
+export const FROM = 340, BURN = 366, THREE_ON = 371.7, OFF = 389.12; let REST = 4.25;
 const G = 9.81, DT = 1 / 60, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = (x, a, b) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // how high it wants to be, and how fast it climbs, at the end of each leg: [clock, up, speed up, push up]
 const LEGS = [[BURN, 1330, 0, 0], [372.4, 268, -38, 2.2], [383.2, 27, -5, .4], [389, REST, -.3, 0]];
@@ -29,7 +30,7 @@ function fly(p0, v0, drag, C, dt, marks, out, till = END) {
 function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let m = i; for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]]; for (let j = i + 1; j < n; j++) { const f = A[j][i] / A[i][i]; if (f) { for (let k = i; k < n; k++) A[j][k] -= f * A[i][k]; b[j] -= f * b[i]; } } } for (let i = n - 1; i >= 0; i--) { for (let k = i + 1; k < n; k++) b[i] -= A[i][k] * b[k]; b[i] /= A[i][i]; } return b; }
 let R = null; const KEY = 1 / 20;
 // p0, v0 = where it is and how fast at FROM. How well the air holds it is found by trial, so that it lights its engines at the right height. The lean is the one with the least turning and the least slant against the wind that still passes the marks: beside the tower when the engines light (if they fail it falls clear), in front of the open arms, and at rest between them. side = 1: it comes in along the line from the arms to the tower (Pad 1), not across it
-export function prepare(p0, v0, side = 0) { if (R) return; const MARK = [BURN, 379, 383.2, 389], W = side ? [[-70, -225], [0, -36], [0, -11], [0, 0]] : [[215, -105], [3, -36], [.3, -11], [0, 0]];
+export function prepare(p0, v0, side = 0) { if (R) return; REST = 4.25 - PAD.hang; LEGS[2][1] = 27 - PAD.hang; LEGS[3][1] = REST; const MARK = [BURN, 379, 383.2, 389], W = side ? [[-70, -225], [0, -36], [0, -11], [0, 0]] : [[215, -105], [3, -36], [.3, -11], [0, 0]];
   const wt = [[.02, .0], [.08, .1], [.5, .6], [12, 14]], C = [0, 1].map(k => Array(NK).fill(cl(v0[k] / v0[2], -.3, .3))); let drag = 1e-4;
   const miss = (r, k) => { const e = []; r.got.forEach((g, i) => { e.push((g[k] - W[i][k]) * wt[i][0], g[2 + k] * wt[i][1]); }); r.flow.forEach((f, i) => { if (FROM + i * GAP < BURN) e.push(f[k] * 1.2); }); return e; };
   const stiff = c => { const e = []; for (let i = 1; i < NK - 1; i++) e.push((c[i - 1] - 2 * c[i] + c[i + 1]) * 4); for (let i = 0; i < NK; i++) e.push(c[i] * .4 * (i > 10 ? 1 : .1)); for (const i of [NK - 4, NK - 3, NK - 2, NK - 1]) e.push(c[i] * 60); return e; };
