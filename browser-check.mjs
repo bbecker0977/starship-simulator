@@ -28,8 +28,8 @@ const PARTS = {
     go(900, .2, () => { const P = ship.P; if (ship.held && n++ % 20 === 0) click('gGo'); top = Math.max(top, P.alt); apart ||= !!ship.world.B.on; bad ||= !Number.isFinite(P.alt + P.v); return ship.S.scene === 'caught' && ship.fly < 0; });
     ok('it reaches space', top > 1.5e5, top); ok('the booster separates', apart); ok('every height and speed is a number', !bad); ok('the ship ends up caught by the tower', ship.S.scene === 'caught' && ship.fly < 0, ship.S.scene + ', film second ' + ship.fly + ', before lift-off ' + ship.pre);
   }]],
-  catches: [['the physics engine', async () => { await ship.solid.load(); ok('it loads', !!ship.solid.ready); }], ...[['the ship', 'fShip'], ['the booster', 'fBoost']].map(([who, id]) => [`the autopilot lands ${who} in the arms`, `async () => {
-    click('${id}'); go(.5); ok('the landing begins', !!ship.fall?.game); if (!ship.fall.game.auto) click('landQ'); go(150, 1 / 20, () => ship.fall?.game?.done || ship.boomAt >= 0);
+  catches: [['the physics engine', async () => { await ship.solid.load(); ok('it loads', !!ship.solid.ready); }], ...[['the ship', 'fShip'], ['the booster', 'fBoost']].map(([who, id]) => [`the autopilot lands ${who} in the arms${id === 'fBoost' ? ', in a storm' : ''}`, `async () => {
+    ship.setWx('${id === 'fBoost' ? 'storm' : 'clear'}'); /* its wind pushes the booster about */ click('${id}'); go(.5); ok('the landing begins', !!ship.fall?.game); if (!ship.fall.game.auto) click('landQ'); go(150, 1 / 20, () => ship.fall?.game?.done || ship.boomAt >= 0);
     ok('it is caught', ship.fall?.game?.done && ship.boomAt < 0, 'height ' + ship.fall?.p?.y + ' m, exploded: ' + (ship.boomAt >= 0)); go(3); }`])],
   flights: [['by hand from the pad to orbit, on autopilot', async () => {
     click('fHand'); go(.3); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);

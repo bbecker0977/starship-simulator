@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { PAD } from './earth.js';
 import { createFlaps } from './flaps.js';
+import { HULL, push as gale } from './wind.js';
 import { createGimbal, heft, heftB, STOP, HAND } from './rcs.js';
 // Real collisions for everything that falls near the ground. Uses the Rapier physics engine; the colliders are the site's own triangles, so a satellite can hang up on a truss or slide down a hood.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let RP = null, loading = null;
+const CALM = { x: 0, z: 0 };
 // the air on the belly, per kilo and (m/s)²: the same 545 m² as in the free flight, and 200 t of ship and propellant. That makes 77 m/s, 278 km/h, near the ground
 const BELLY = .5 * 1.225 * 545 / 200e3;
 const load = () => loading ??= import('./lib/rapier/rapier.es.js').then(async m => { const k = m.default?.init ? m.default : m; await k.init(); RP = k; }).catch(e => console.warn('Collision engine not available', e.message));
@@ -98,19 +100,19 @@ export function createSolid({ world, radius, spine, walls, version }) {
     },
     // flown by hand: the ship turns itself towards the lean that is asked for, quickly with the engines lit and lazily on the flaps alone, and turns its face to the camera. eng = { k: throttle, x, z: lean, yaw }
     fly(K, b, eng, h) {
-      K.fly += h; q.copy(b.rotation()); d.set(0, 1, 0).applyQuaternion(q); s.set(0, 0, 1).applyQuaternion(q); const m = b.mass(), w = b.angvel(), v = b.linvel(), a = eng.k * (eng.big ? 75 : 25), g = .35 + .65 * eng.k; if (eng.drop) return this.drop(K, b, eng, h, m, w, v); if (eng.flip) return this.flip(K, b, eng, h, m, w, v, a); if (eng.raw) return this.raw(K, b, eng, h, m, w, v, a); if (eng.free) return this.free(K, b, eng, h, m, w, v, a); if (eng.soft) return this.soft(K, b, eng, h, m, w, v, a);
-      const l = 1 / Math.hypot(eng.x, 1, eng.z), ux = eng.x * l, uy = l, uz = eng.z * l, yaw = (s.z * Math.sin(eng.yaw) - s.x * Math.cos(eng.yaw)) * .9, r = 5 * g, aux = this.wind(K, v, .06, .14);
+      K.fly += h; q.copy(b.rotation()); d.set(0, 1, 0).applyQuaternion(q); s.set(0, 0, 1).applyQuaternion(q); const m = b.mass(), w = b.angvel(), v = b.linvel(), a = eng.k * (eng.big ? 75 : 25), g = .35 + .65 * eng.k; const o = K.air || CALM, u = { x: v.x - o.x, y: v.y, z: v.z - o.z } /* how it moves through the air, which moves itself when there is wind */, W = gale(o, K.fl ? HULL.ship : HULL.booster); if (eng.drop) return this.drop(K, b, eng, h, m, w, u); if (eng.flip) return this.flip(K, b, eng, h, m, w, u, a); if (eng.raw) return this.raw(K, b, eng, h, m, w, u, a); if (eng.free) return this.free(K, b, eng, h, m, w, u, a); if (eng.soft) return this.soft(K, b, eng, h, m, w, v, a, W);
+      const l = 1 / Math.hypot(eng.x, 1, eng.z), ux = eng.x * l, uy = l, uz = eng.z * l, yaw = (s.z * Math.sin(eng.yaw) - s.x * Math.cos(eng.yaw)) * .9, r = 5 * g, aux = this.wind(K, u, .06, .14);
       const cx = d.y * uz - d.z * uy, cy = d.z * ux - d.x * uz, cz = d.x * uy - d.y * ux, l1 = Math.hypot(cx, cy, cz), G = l1 > 1e-6 ? Math.min(1.9 * g * l1, Math.sqrt(1.2 * this.able(K, a, STOP, aux) * l1)) / l1 : 0;
       const ex = cx * G + yaw * d.x, ey = cy * G + yaw * d.y, ez = cz * G + yaw * d.z; this.torque(K, b, h, w, a, (ex - w.x) * r, (ey - w.y) * r, (ez - w.z) * r, STOP, aux);
-      if (eng.drag && eng.big) { const D = eng.drag * Math.hypot(v.x, v.y, v.z) * h; b.applyImpulse({ x: m * (a * d.x * h - v.x * D + eng.air.x * h), y: m * (a * d.y * h - v.y * D), z: m * (a * d.z * h - v.z * D + eng.air.z * h) }, true); return; }      // the booster while it is still fast
-      const c = .012 * h; b.applyImpulse({ x: m * (a * d.x * h - v.x * c * 4), y: m * (a * d.y * h - v.y * c), z: m * (a * d.z * h - v.z * c * 4) }, true);
+      if (eng.drag && eng.big) { const D = eng.drag * Math.hypot(u.x, u.y, u.z) * h; b.applyImpulse({ x: m * (a * d.x * h - u.x * D + eng.air.x * h), y: m * (a * d.y * h - v.y * D), z: m * (a * d.z * h - u.z * D + eng.air.z * h) }, true); return; }      // the booster while it is still fast
+      const c = .012 * h; b.applyImpulse({ x: m * (a * d.x * h - v.x * c * 4 + W.x * h), y: m * (a * d.y * h - v.y * c), z: m * (a * d.z * h - v.z * c * 4 + W.z * h) }, true);
     },
     // flown with a light hand, for the game: eng.soft = the sideways speed asked for (m/s), a = how hard it may push for it (m/s²), d = how little it leans for that, q = how quickly it answers (1/s). A push that builds up over a moment is what keeps a hull as long as a tower block from rocking at every key. It gathers and sheds that speed evenly and never swings past it. How far it leans follows from the push, not the other way round, so there is nothing to catch or to balance. Falling, thrust, weight and everything it can hit stay as they are
-    soft(K, b, eng, h, m, w, v, a) {
+    soft(K, b, eng, h, m, w, v, a, W) {
       const C = K.push2 ??= { x: 0, z: 0 }, lim = eng.soft.a * (.3 + .7 * Math.min(1, eng.k * 1.7)), D = eng.soft.d, Q = eng.soft.q, e1 = 1 - Math.exp(-h * Q); let x = (eng.soft.x - v.x) * Q * .36, z = (eng.soft.z - v.z) * Q * .36; const l0 = Math.hypot(x, z), c = l0 > lim ? lim / l0 : 1; C.x += (x * c - C.x) * e1; C.z += (z * c - C.z) * e1;
       const l = 1 / Math.hypot(C.x, D, C.z), ux = C.x * l, uy = D * l, uz = C.z * l, kA = Q * .9 /* it leans about half of what it really would, and only a third close to the arms: a long hull that leans far swings its ends about, and those are what has to meet the arms */, yaw = (s.z * Math.sin(eng.yaw) - s.x * Math.cos(eng.yaw)) * .9, tx = (d.y * uz - d.z * uy) * kA + yaw * d.x, ty = (d.z * ux - d.x * uz) * kA + yaw * d.y, tz = (d.x * uy - d.y * ux) * kA + yaw * d.z, r = 1 - Math.exp(-h * 10), nx = (tx - w.x) * r, ny = (ty - w.y) * r, nz = (tz - w.z) * r;
       ax.set(1, 0, 0).applyQuaternion(q); az.set(0, 0, 1).applyQuaternion(q); K.gim.turn((nx * ax.x + ny * ax.y + nz * ax.z) / h, (nx * az.x + ny * az.y + nz * az.z) / h, a * K.H.m * K.H.cg / K.H.tilt, STOP, h); if (K.fl) K.fl.rest(h);
-      b.setAngvel({ x: w.x + nx, y: w.y + ny, z: w.z + nz }, true); b.applyImpulse({ x: m * C.x * h, y: m * (a * d.y - v.y * .012) * h, z: m * C.z * h }, true);
+      b.setAngvel({ x: w.x + nx, y: w.y + ny, z: w.z + nz }, true); b.applyImpulse({ x: m * (C.x + W.x) * h, y: m * (a * d.y - v.y * .012) * h, z: m * (C.z + W.z) * h }, true);
     },
     // no help at all: the keys turn the nose, for as long as they are held, and the flight computer keeps it where it was left, leaning or not, as it does for a real pilot. Nothing brings it upright and nothing stops the drift: that is the player's job. The air holds it back as hard as its side or its nose is turned into the wind. The turn around its own length is looked after: it keeps its catch pins across the arms
     raw(K, b, eng, h, m, w, v, a) {
@@ -131,7 +133,7 @@ export function createSolid({ world, radius, spine, walls, version }) {
     // off the ground again after a landing
     lift(body) { const b = wk.b; b.setTranslation({ x: body.position.x - O.x, y: body.position.y - O.y + .5, z: body.position.z - O.z }, true); b.setRotation(body.quaternion, true); b.setLinvel({ x: 0, y: 2.5, z: 0 }, true); b.setAngvel({ x: 0, y: 0, z: 0 }, true); wk.touch = null; wk.acc = wk.still = 0; },
     run(dt, body, eng) {
-      const K = wk, b = K.b; if (!K.armOn && dt > 0) armFollow(K); K.acc = Math.min(K.acc + dt, .1); const s0 = K.t, f0 = b.linvel(); while (K.acc >= 1 / 240) {
+      const K = wk, b = K.b; K.air = this.air ? this.air(b.translation().y) : null; if (!K.armOn && dt > 0) armFollow(K); K.acc = Math.min(K.acc + dt, .1); const s0 = K.t, f0 = b.linvel(); while (K.acc >= 1 / 240) {
         K.acc -= 1 / 240; K.t += 1 / 240; if (eng) this.fly(K, b, eng, 1 / 240); const v0 = b.linvel(); K.w.step(); if (K.fly > 1.2) { const v = b.linvel(); if (Math.hypot(v.x - v0.x, v.y - v0.y, v.z - v0.z) > 13) { K.touch = null; return true; } }        // flew into something hard
         if (!K.cat && K.t > 1.3) { const u = Math.min(1, (K.t - 1.3) / 2.2); for (const k of K.sticks) K.grip(k, u); }        // still hanging in the arms after a couple of seconds: they give way and swing open
         const v = b.linvel(), a = b.angvel(); K.still = !(eng?.k > .05) && Math.hypot(v.x, v.y, v.z) + 20 * Math.hypot(a.x, a.y, a.z) < 2.5 ? K.still + 1 / 240 : 0;
