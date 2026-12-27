@@ -35,10 +35,14 @@ export function table(name) {
 const at = (w, d, o) => { const n = w.n, i = Math.floor(d) % n, j = (i + 1) % n, k = d - Math.floor(d), t = w.t, a = i * 4, b = j * 4; let y = t[b + 2] - t[a + 2]; y = Math.atan2(Math.sin(y), Math.cos(y)); o.x = t[a] + (t[b] - t[a]) * k; o.z = t[a + 1] + (t[b + 1] - t[a + 1]) * k; o.yaw = t[a + 2] + y * k; return t[a + 3]; };
 
 // drivers: they keep to their speed and their distance. cars = [{ w, d, u, x, z, yaw }], rigs = transporters nobody drives into
+const AHEAD = [0, 2.5, 5, 7.5, 10, 12.5, 15, 18, 21, 24, 27, 30], NA = AHEAD.length, spy = {};
 export function drive(cars, dt, rigs = []) {
+  for (const c of cars) { c.a ??= new Float32Array(NA * 2); AHEAD.forEach((m, i) => { at(c.w, c.d + m, spy); c.a[i * 2] = spy.x; c.a[i * 2 + 1] = spy.z; }); }      // where everybody is about to be, for the crossings
   for (let i = 0; i < cars.length; i++) { const c = cars[i], s = Math.sin(c.yaw), k = Math.cos(c.yaw); let want = at(c.w, c.d, c);
     for (let j = 0; j < cars.length; j++) { if (j === i) continue; const o = cars[j], dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 3600) continue; const f = dx * s + dz * k, side = Math.abs(dx * k - dz * s); if (f <= 0) continue; const same = Math.cos(o.yaw - c.yaw);
-      if (same > .5) { if (side < 1.7 && (f > .5 || j < i)) want = Math.min(want, Math.max(0, o.u + (f - 8.5 - c.u * 1.1) * .5)); } else if (same > -.8 && f < 11 && side < 3.4 && j < i) want = 0; }
+      if (same > .5) { if (side < 1.7 && (f > .5 || j < i)) want = Math.min(want, Math.max(0, o.u + (f - 8.5 - c.u * 1.1) * .5)); } else if (dx * dx + dz * dz < 2500) {      // paths that cross: whoever is there first goes first, the other brakes softly and waits short of it
+        let hit = -1, his = 0; for (let p = 0; p < NA && hit < 0; p++) for (let r = 0; r < NA; r++) if ((o.a[r * 2] - c.a[p * 2]) ** 2 + (o.a[r * 2 + 1] - c.a[p * 2 + 1]) ** 2 < 4.4) { hit = p; his = r; break; }
+        if (hit > 0) { const mine = AHEAD[hit] / Math.max(c.u, 2), theirs = AHEAD[his] / Math.max(o.u, 2); if (theirs < mine - .05 || Math.abs(theirs - mine) <= .05 && j < i) want = Math.min(want, Math.sqrt(5 * Math.max(0, AHEAD[hit] - 6.5))); } } }
     for (const r of rigs) { const dx = r.x - c.x, dz = r.z - c.z, f = dx * s + dz * k; if (f > 0 && f < 45 && Math.abs(dx * k - dz * s) < 9) want = 0; }
     c.u += clamp(want - c.u, -5 * dt, 1.8 * dt); if (c.u < 0) c.u = 0; c.d = (c.d + c.u * dt) % c.w.n; }
   for (const c of cars) at(c.w, c.d, c);
