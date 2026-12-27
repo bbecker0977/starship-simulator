@@ -110,6 +110,13 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - The trench is 16.4 m wide between its walls (give or take 0.7 m), and off the middle: the wall under the slope is about 3.5 m thick, the one towards the tower 2.3 m. NASASpaceflight's night photo straight into the mouth (published 2025) shows the opening as 0.75 of the width across; the July aerial photo shows the same thick wall.
 - Clamps and covers: NASASpaceflight's close-up of the recess (May 2026) and the July aerial photo. With a booster on the pad the 20 covers lean out over the rim. Afterwards they lie flush against a smooth pale wall that goes down about 5 m. How the covers are hinged and the exact shape of the hooks are estimates.
 
+## The water of Pad 2
+- Source: CSI Starbase, "Why SpaceX Is Using Flamethrowers To Power Their Insane New Water Deluge System" (6:08 to 12:40, 17:00 to 18:10) and "The Absurd Complexity of Starship's Water Deluge System" (25:00 to 28:10, 43:00 to 45:20). `waterworks.js` draws it.
+- From there: five tanks of about 89,400 US gallons feed the flame bucket through a 60-inch pipe, which splits into two of 48 inches just before the trench wall and narrows to 42; three of 59,000 feed the ridge through 48 inches, narrowing to 24; three more feed the deck through 48 inches, narrowing to 36 in the riser on the outside of the mount. The first two climb over a weir with a vent on top and lie in a dig 30 feet deep. The deck has no weir. The buried pipes stand full of water beforehand; the air is in the weirs, the last metres before the wall and the riser.
+- Full tanks last 57 seconds here, as in the longest tests. A launch then takes about 425,000 gallons; SpaceX's environmental papers, as quoted in the film, name 422,000 at most. The speeds in the pipes (15.6 and 9.6 m/s) follow from volume and width.
+- Estimated: the places of the bends (give or take 3 m, read off RGV Aerial's photos of the open dig), the depths in between, where the pipe of the deck crosses the other two, and how high the tanks stand.
+- After a run the tanks fill again within a minute; the real pumps need about an hour and a half. The gas tanks stay solid, and the view ends at the trench wall and the edge of the deck.
+
 ## Tank farm and buildings
 - State of August 2026. Outlines and places: OpenStreetMap (© OpenStreetMap contributors). Looks: RGV Aerial's oblique and overhead photos of February and March 2026.
 - Lying tanks, west to east: 8 oxygen, 4 nitrogen (cream), 2 newer oxygen, 2 of unknown content, 2 nitrogen (white), 2 old ribbed methane, 4 methane, 2 short fat methane.
