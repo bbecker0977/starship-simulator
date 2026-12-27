@@ -1,8 +1,10 @@
 # How it is put together
 
-`app.js` is the heart: it builds the ship, reads the controls and draws. `step(now, dt)` runs once a frame and calls everything else in a fixed order. The sections are marked `// ---------- name`; search for those.
+`app.js` is the table of contents: it lists the parts in `app/` in the order they start, with a line on what each does. Together they are the heart: they build the ship, read the controls and draw. `step(now, dt)` in `app/loop.js` runs once a frame and calls everything else in a fixed order. The files beside `app.js` know nothing of these parts and get handed what they need.
 
-State worth knowing in `app.js`:
+At the top of each part stand its imports from `../app.js` (what it takes from the others) and its `export { }` (what it gives them). Sections inside are marked `// ---------- name`.
+
+State worth knowing. What several parts change is in `app/state.js`, all with a comment; it is changed through `state`, as in `state.fly = -1`:
 | Name | Meaning |
 |---|---|
 | `S` | Saved settings (`localStorage.starship3`); `S.gfx`, also called `G`, holds the graphics settings |
@@ -16,6 +18,7 @@ State worth knowing in `app.js`:
 ## Files
 | Files | What they do |
 |---|---|
+| `app`, `app/` | The simulator itself, see above |
 | `clouds` | The clouds as volumes, their shadows, and how they look to other cameras. What the weather is right now is worked out in `createWeather` (`fx.js`) |
 | `wind` | The wind as whatever flies feels it: how hard it blows at each height, the gusts, how hard it pushes. Strength and direction come from the weather in `fx.js` |
 | `tornado` | The tornado of the absurd sideways storm |
@@ -34,10 +37,10 @@ State worth knowing in `app.js`:
 | `phone`, `touch`, `touch.css` | Phones and tablets. `phone` decides whether this is one and how much smaller its pictures get, `touch` has the touch controls and `touch.css` the layout. The last two are loaded only there |
 | `gate` | Grays out options that can't be used right now and says why |
 | `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
-| `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it near the end of `app.js` |
+| `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it in `app/ready.js` |
 | `sound`, `crackle` | Sound |
-| `nature` | The sounds round about: surf, wind, rain, birds, crickets, traffic, transporters, tornado. `outside()` in `app.js` tells it where the camera is, `hear()` decides how much of each it hears |
-| `birds` | The grackles: their color, skeleton, flying, landing and what they do while they sit. Where they can land is `ROOST` in `app.js` |
+| `nature` | The sounds round about: surf, wind, rain, birds, crickets, traffic, transporters, tornado. `outside()` in `app/hearing.js` tells it where the camera is, `hear()` decides how much of each it hears |
+| `birds` | The grackles: their color, skeleton, flying, landing and what they do while they sit. Where they can land is `ROOST` in `app/perches.js` |
 | `fun` | The score of the landing game, and what flies about in the storm in orbit |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
 | `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew. The fun facts are in `funfacts.json`, by the name of the star, the world, or the number of the object such as "Messier 31" |
@@ -48,10 +51,10 @@ State worth knowing in `app.js`:
 | `picture` | Loads a picture file as a texture without stopping the film |
 | `worker`, `tongue` | Face tracking |
 | `lib/` | Third-party code, kept here so it also works offline. Don't edit |
-| `*-backup.js`, `app-v1-cartoon.js`, `ui-options.html` | Old versions, not used |
 
 ## Good next steps for the structure
 1. One shared helper for "draw from another camera, then put everything back". It is written by hand in about eleven places.
-2. Move the building of the ship (the first 400 lines or so) out of `app.js`.
+
+A new part: a file in `app/`, a line in `app.js` and one in the list of preloaded files in `index.html`. `node test.mjs` says what is missing.
 
 Leave `step()`, `world.update`, the landing game and the manual flight as they are unless there is a reason: splitting them brings no speed.

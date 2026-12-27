@@ -1,4 +1,4 @@
-// The start screen: the first visit begins with it, and the ? in the bar opens it again. A new picture is one entry in CARDS (file welcome/<id>.jpg, 640 x 400, also in server.mjs), what it does is act[id] in app.js
+// The start screen: the first visit begins with it, and the ? in the bar opens it again. A new picture is one entry in CARDS (file welcome/<id>.jpg, 640 x 400, also in server.mjs), what it does is act[id] in app/start.js
 // key = the name of its key in hotkeys.js. The key works here too
 import { keyOf, caps } from './hotkeys.js'; import { nameOf } from './tips.js'; import { PHONE } from './phone.js';
 export const CARDS = [

@@ -49,7 +49,7 @@ export function createOverlay(host, on = {}) {
     const ring = el('circle', { cx: 0, cy: -76, r: 97, fill: 'none', stroke: '#fff', 'stroke-width': 13, pathLength: 160, 'stroke-dasharray': '4.4 5.6', opacity: 0 }, g); ring.style.transition = 'opacity .4s'; let was = '';
     return { G, set(l, r, in_) { const key = l.toFixed(3) + r.toFixed(3) + !!in_; if (key === was) return; was = key; arm.forEach((a, i) => a.q.setAttribute('transform', `rotate(${(i ? OPEN * (1 - r) : -OPEN * (1 - l)).toFixed(2)} ${hx} ${hy})`)); for (const a of arm) a.rail.setAttribute('fill-opacity', in_ ? 1 : .34); ring.setAttribute('opacity', in_ ? .92 : 0); } }; };
   const chopB = chop(X1[1]), chopS = chop(X1[0]), ease = (t, a, b) => { const k = cl((t - a) / (b - a)); return k * k * (3 - 2 * k); };
-  // the attitude ball and the globe are pictures that app.js draws with the real 3-D engine
+  // the attitude ball and the globe are pictures that app/instruments.js draws with the real 3-D engine
   const pic = () => { const c = document.createElement('canvas'); c.width = c.height = 200; c.className = 'ovc'; c.style.width = (2 * RR + 14) / W * 100 + '%'; host.append(c); return c; }, att = pic(), globe = pic(), at = (c, x) => { c.style.left = (x - RR - 7) / W * 100 + '%'; c.style.bottom = (HT - Y - RR - 7) / HT * 100 + '%'; }; at(globe, X2[1]);
   // ---------- clock and timeline
   const clock = number(s, 879, 155, 34.4, true, 84.3), sign = el('path', { fill: 'none', stroke: '#fff', 'stroke-opacity': .66, 'stroke-width': 4.8 }, s), sub = text(s, 881, 178, 15.8, 'STARSHIP FLIGHT TEST', { 'letter-spacing': 1, 'fill-opacity': .66, 'text-anchor': 'start' }); let lsg = '';

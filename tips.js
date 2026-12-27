@@ -1,8 +1,8 @@
-// Tips for people who are new here: one short line at the moment it is of use, with a button that does it. Each one shows once, never while it is tense (quiet, from app.js), and they can be switched off for good
+// Tips for people who are new here: one short line at the moment it is of use, with a button that does it. Each one shows once, never while it is tense (quiet, from app/start.js), and they can be switched off for good
 // A new tip is one entry in TIPS. In its text {k:Free camera} becomes the key with that name in hotkeys.js, {b:#bFree} the name that is written on that button: names and keys are never copied, so a change there changes the tip too
-//   when(w, t) = the moment for it (w = what app.js tells in look(), t = what somebody did, below). for = seconds that must hold. had(w, t) = they know it already, so it never shows. gate = a button that must be usable (gate.js)
+//   when(w, t) = the moment for it (w = what app/start.js tells in look(), t = what somebody did, below). for = seconds that must hold. had(w, t) = they know it already, so it never shows. gate = a button that must be usable (gate.js)
 //   touch = the text on a phone, where there are no keys; '' = not for phones
-//   go = what the button of the tip does: '#id' presses that button, anything else is a name in act (app.js). say = what is written on it
+//   go = what the button of the tip does: '#id' presses that button, anything else is a name in act (app/start.js). say = what is written on it
 import { keyOf, caps } from './hotkeys.js'; import { PHONE } from './phone.js';
 export const TIPS = [
   { id: 'slow', text: 'Is the picture jerky? A lower quality makes it smoother.', go: 'graphics', say: 'Graphics settings', for: 15, when: (w, t) => w.slowable && t.fps > 0 && t.fps < 22 },

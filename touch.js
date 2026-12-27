@@ -1,4 +1,4 @@
-// The touch controls of phones and tablets (phone.js says when). Everything here goes the way a key or a mouse would: the stick and the buttons press the keys of app.js, two fingers turn into its wheel and its right button, and the menus are its own.
+// The touch controls of phones and tablets (phone.js says when). Everything here goes the way a key or a mouse would: the stick and the buttons press the keys of the program, two fingers turn into its wheel and its right button, and the menus are its own.
 // So the rules of flying stay in one place, and what a key learns to do works here too. Only the look is new: touch.css
 import { SIDE } from './phone.js';
 const $ = id => document.getElementById(id), ICON = {

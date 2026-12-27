@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { WORLDS, HOW, LY as LYE, EARTH, globe, chart } from './worlds.js';
-// Visiting a star, a planet, the Moon or the Sun: the eye leaves the picture it is in (ship.draw in app.js draws the scene from ever farther out), goes over into the real star field, every star at its own distance, and slows down where the star stands in its own size and colour, with our Sun or the Earth beside it. The way back is the same way, backwards.
+// Visiting a star, a planet, the Moon or the Sun: the eye leaves the picture it is in (ship.draw in app/sky.js draws the scene from ever farther out), goes over into the real star field, every star at its own distance, and slows down where the star stands in its own size and colour, with our Sun or the Earth beside it. The way back is the same way, backwards.
 // What is known of each star is in visit.json (tools/sky/visit.mjs). Lengths near the star are in widths of our Sun (its radius = 1), in the sky in light-years; directions are those of the catalogues, as in stars.js.
 const LY = 1.35989e7, AU = 215.032, YEAR = 26981, D2 = Math.PI / 180;      // radii of the Sun in a light-year and in the distance Earth-Sun; years Starship needs for a light-year at 40,000 km/h
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, sm = (x, a = 0, b = 1) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, V = (...a) => new THREE.Vector3(...a);

@@ -227,7 +227,7 @@ export function createWorld({ renderer, scene, cam, body, steel, uHeat, sun }) {
 
   const site = createSite(fixed), booster = createBooster(steel.map, site.pad2.angles, site.pad1.angle);
   booster.visible = false; scene.add(booster);
-  // boostback plume is added by app.js
+  // boostback plume is added by app/film.js
 
 
   const pad = new THREE.Group(); const base = new THREE.Group(); /* what stands on the ground, turned to face from the pad in use */ base.add(site.site); pad.add(base); pad.visible = false; scene.add(pad); const depth = fixed(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })); pad.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); const roll = createRoll({ pad: base, booster, fixed, depth });

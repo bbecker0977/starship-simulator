@@ -12,7 +12,7 @@ A 3D simulator of SpaceX's Starship. Plain JavaScript modules, Three.js and WebG
 | Task | Read |
 |---|---|
 | Find your way in the code, add a file | `docs/architecture.md` |
-| Change `app.js`, `world.js`, drawing, cameras or settings | `docs/traps.md` |
+| Change anything in `app/`, `world.js`, drawing, cameras or settings | `docs/traps.md` |
 | Models, physics, effects, sound | `docs/accuracy.md` |
 | Use somebody else's model, picture or data | `docs/credits.md` |
 | Buttons, panels, keys, on-screen text | `docs/interface.md` |

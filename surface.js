@@ -2,7 +2,7 @@ import * as THREE from 'three';
 // What makes painted steel and concrete look real instead of like plastic:
 // 1. wear: no large surface has one even colour. Materials with the define WORN (1 = steel and paint, 2 = concrete) get stains, streaks from the rain, dust and an uneven shine, worked out from where the point sits on the part
 // 2. nooks: light from the sky doesn't reach into corners and between the beams (ambient occlusion). It is worked out from a picture of the distances and dims only the light that comes from all round, never the Sun
-// All materials share these values: app.js adds them to the ones every material gets when it is prepared
+// All materials share these values: app/stage.js adds them to the ones every material gets when it is prepared
 export const SURF = { tAO: { value: null }, uAO: { value: new THREE.Vector4() } /* 1 / width, 1 / height, how strong; 0 = off */, uAOo: { value: new THREE.Vector2() } /* where the picture starts */, uWorn: { value: 1 } };
 
 const C = THREE.ShaderChunk, NOISE3 = `

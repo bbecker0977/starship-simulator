@@ -120,7 +120,7 @@ export function createRoll({ pad, booster, fixed, depth }) {
   // a tilted block turns about the wheels it still stands on: where a point Y metres above the middle ends up, and which way it is turned
   const tq = new THREE.Quaternion(), tt = new THREE.Quaternion(), te = new THREE.Euler(), tv = new THREE.Vector3(), tp = new THREE.Vector3(), tilt = (u, at, Y) => { const B = base(u); tp.set(B.W * clamp(u.fx / B.sx, -1, 1), 0, B.L * clamp(u.fz / B.sz, -1, 1)); tt.setFromEuler(te.set(u.fz, 0, -u.fx)); tv.set(-tp.x, Y, -tp.z).applyQuaternion(tt).add(tp).applyAxisAngle(UP, at.yaw); tq.setFromAxisAngle(UP, at.yaw).multiply(tt); tv.x += at.x; tv.z += at.z; return tv; };
   // where a vehicle's own zero is (the ship's foot, the booster's top) and how it is turned
-  const PIVOT = 33, foot = () => { const l = vehicle('ship'); l.y -= PIVOT; return l.add(tp.set(0, PIVOT, 0).applyQuaternion(tq)); };      // PIVOT as in app.js
+  const PIVOT = 33, foot = () => { const l = vehicle('ship'); l.y -= PIVOT; return l.add(tp.set(0, PIVOT, 0).applyQuaternion(tq)); };      // PIVOT as in app/stage.js
   const BT = SEAT.booster + 69.5, vehicle = k => { const u = U[k], a = u.air; if (a) { tv.set(a.x, a.y, a.z); tq.setFromAxisAngle(UP, a.yaw); return tv; } return tilt(u, u.load, (k === 'ship' ? SEAT.ship : BT) + R.lift(u) + .06); };
   // from the ground as it was built to the view from the pad in use, for tv and tq
   const tf = new THREE.Quaternion(), face = l => { [l.x, l.z] = fromSite(l.x, l.z); tq.premultiply(tf.setFromAxisAngle(UP, AT.turn)); return l; };

@@ -1,6 +1,6 @@
 // Achievements: what counts as one (LIST), who has earned which (kept by the browser on this device), the pop-up, its sound and the panel.
 // The simulator never has to report anything: ten times a second createTracker looks at what is going on and notices by itself. To add one, give it a line in LIST and a picture in ICON. An id must never change afterwards, or whoever has earned it loses it.
-// key = the shortcut that leads there; is(q, m) = has it just happened (q = what app.js lets it see, m = what the tracker remembers); of = how many it takes, counted by the tracker under the same id
+// key = the shortcut that leads there; is(q, m) = has it just happened (q = what app/ready.js lets it see, m = what the tracker remembers); of = how many it takes, counted by the tracker under the same id
 const RING = 1.3e5, own = q => q.sim && !q.sim.calm ? q.sim : null, round = (f, low) => { if (!f || f.s.mode !== 'fly' || !f.s.stage) return false; const o = f.orbit(); return !o.open && o.pe > low; }, down = (q, body) => { const f = own(q); return !!f && f.s.mode === 'down' && f.s.body === body && !f.s.end; };
 const caught = q => { const g = q.fall?.game; return g?.cat && g.done && g.score != null && !(q.boomAt >= 0) ? g : null; }, mine = q => { const g = caught(q); return g && !g.helped && !g.auto ? g : null; }, alone = (q, n) => q.S.assist === 3 && mine(q)?.score >= n;
 export const LIST = [
