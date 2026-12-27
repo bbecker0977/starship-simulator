@@ -93,10 +93,10 @@ function freeStep(dt) {
 }
 // the usual view of the face looks through the tower, which is cut away for it. It stays so until the camera has come out of there, or the first thing to see would be the inside of a girder
 const freeInside = p => { if (!freeNear()) return false; const [px, pz] = toXZ(P.E, P.N), z = p.z + pz; return Math.abs(p.x + px) < 18 && z > 5 && z < 62 && p.y - PAD.gy + P.alt < 160; };
-// eye height above whatever ground is there, never under the sea (1.3 m below the yard); world.land = the hills and dunes round the site, where they are built
+// eye height above whatever ground is there, never under the sea (1.3 m below the yard) or inside a wave; world.land = the hills and dunes round the site, where they are built
 function freeFloor(p) {
   if (!P || P.alt > 14000) return -1e9; if (P.mars) return P.alt > 3000 ? -1e9 : 1.6 - P.alt + (world.ground.relief.on ? world.ground.relief.at(...toEN(p.x, p.z)) : 0);
-  const [px, pz] = toXZ(P.E, P.N), x = p.x + px, z = p.z + pz, al = Math.abs(x * TX + z * TZ), ac = Math.abs(-x * TZ + z * TX); return PAD.gy - P.alt + 1.6 + Math.max(world.land?.at?.(...toSite(x, z)) || 0, -1.1) - (P.site && !PAD.i && al < 30 && ac < 7 ? 10.5 : 0);      // the trench is open
+  const [px, pz] = toXZ(P.E, P.N), x = p.x + px, z = p.z + pz, al = Math.abs(x * TX + z * TZ), ac = Math.abs(-x * TZ + z * TX); return PAD.gy - P.alt + 1.6 + Math.max(world.land?.at?.(...toSite(x, z)) || 0, -1.1, (world.land?.crest?.(...toSite(x, z)) ?? -9) - 1.1) - (P.site && !PAD.i && al < 30 && ac < 7 ? 10.5 : 0);      // the trench is open
 }
 // how near something may be: small depths near the camera cost sharp ones far away, where close surfaces then flicker
 function freeRoom() {

@@ -6,13 +6,13 @@ export const WU = { uWq: { value: 1 }, uWi: { value: 3 }, uWp: { value: .001 }, 
 // for reflections: the clouds in the direction d (axes of the scene), colour already multiplied by how much they cover
 export const CLOUDS_LOW = 'uniform sampler2D tDome; uniform float uDome; vec4 cloudsLow(vec3 d){ if(uDome<=0.) return vec4(0.); d=normalize(vec3(d.x,max(d.y,.004),d.z)); return texture2D(tDome,d.xz/(1.+d.y)*.5+.5)*uDome; }';
 // Needs before it: NOISE, uSun, uW, uT, uAx and vec3 skyLow(vec3 direction), which gives the colour of the sky without the Sun.
-// e = metres east and north, X = the point as seen from the camera (scene axes), d = the way the eye looks, t = how far, base = the lit colour of the water itself, lit = 0 in the shade, calm = 1 for ponds and lagoons
+// e = metres east and north, X = the point as seen from the camera (scene axes), d = the way the eye looks, t = how far, base = the lit colour of the water itself, lit = 0 in the shade, calm = 1 for ponds and lagoons, tilt = slope of the surface to the east and north where it is a model with waves of its own
 export const WATER = `
 uniform float uWq,uWi,uWp,uRk; uniform sampler2D tRf; uniform mat4 uRm; uniform vec3 uRe;
 // The slope of the surface: ten sizes of waves from 60 m down to half a metre. What is smaller than a dot of the picture can't be drawn as a wave any more; it goes into rest, how rough the water looks from here
 vec2 swell(vec2 p, float fp, float total, out float rest){ vec2 s=vec2(0.); float L=61., an=2.75, a=sqrt(total*.2); rest=0.; int N=uWq<1.5?6:uWq<2.5?8:10; for(int i=0;i<10;i++){ float w=i<N?smoothstep(.42,.12,fp/L):0.; if(w>0.){ vec2 v=vec2(cos(an),sin(an)); float k=6.2831853/L, q=dot(p,v)*k-sqrt(9.81*k)*uT+(ns(p/(L*1.9)+float(i)*13.7)-.5)*7.; float gr=.25+1.5*ns(p/(L*4.3)+float(i)*7.9-uT*.02); /* waves come in groups */ s+=v*w*a*gr*(cos(q)+.35*cos(2.*q)); } rest+=(1.-w*w)*a*a*.55; L*=.60; an+=i%2==0?1.72:-1.31; } return s; }
-vec3 waterLook(vec2 e, vec3 X, vec3 d, float t, vec3 base, float lit, float calm){
-  float total=(.0015+.0034*uWi)*mix(1.,.10,calm), fp=t*uWp/sqrt(clamp(-d.y,.012,1.)), rest; vec2 g=swell(e,fp,total,rest); vec3 n=normalize(vec3(uAx.x*g.x+uAx.y*g.y,1.,uAx.y*g.x-uAx.x*g.y)); if(dot(n,-d)<.01) n=normalize(n-d*(.01+dot(n,d)));
+vec3 waterLook(vec2 e, vec3 X, vec3 d, float t, vec3 base, float lit, float calm, vec2 tilt){
+  float total=(.0015+.0034*uWi)*mix(1.,.10,calm), fp=t*uWp/sqrt(clamp(-d.y,.012,1.)), rest; vec2 g=swell(e,fp,total,rest)+tilt; vec3 n=normalize(vec3(uAx.x*g.x+uAx.y*g.y,1.,uAx.y*g.x-uAx.x*g.y)); if(dot(n,-d)<.01) n=normalize(n-d*(.01+dot(n,d)));
   float sg=sqrt(rest), c=clamp(dot(n,-d),0.,1.), F=.02+.98*pow(1.-c,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)); vec3 r=reflect(d,n); r.y=abs(r.y)+sg*.55*(1.-abs(r.y)); r=normalize(r); vec3 sky=skyLow(r);
   if(uRk>0.){ // the thing in the mirror stands about as far away as the ship does. Waves draw a reflection out into a tall column: seen at a low angle they throw it far up and down, but hardly to the sides
     float far=clamp(length((X+uRe).xz),12.,4000.), near=far/(far+t); vec3 r2=mix(reflect(d,vec3(0.,1.,0.)),r,.85); vec2 pr=.5*vec2(length(vec3(uRm[0].x,uRm[1].x,uRm[2].x)),length(vec3(uRm[0].y,uRm[1].y,uRm[2].y))); vec4 q=vec4(0.); float ws=0.;
