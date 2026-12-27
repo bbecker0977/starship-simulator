@@ -70,12 +70,13 @@ export function createTouch(app) {
   const turn = (el, a) => { if (el === vis) return; if (el === mapC) { app.map.user.flat = false; app.map.user.roll += a; } else app.roll(el === bv, a); }, settle = el => { if (el === vis) return; if (el !== mapC) app.level(el === bv); else { const u = app.map.user, a = Math.atan2(Math.sin(u.roll), Math.cos(u.roll)); if (Math.abs(a) < .1) { u.roll = a; u.flat = true; } } };
   addEventListener('pointerdown', e => {
     if (e.isTrusted) { root.wake = root.classList.contains('still'); touched = performance.now(); if (root.wake) look(); } if (!own(e)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { if (root.classList.contains('menu')) close(); two = null; tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp }; return; }
-    stop(e); tapAt = null; if (pts.size > 2) return; const el = vis.contains(e.target) ? vis : e.target, [x, y, d, a] = mid(); if (el !== cv) el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId })); two = { el, d, a, sum: 0, roll: false }; if (el === cv) cv.drag = [x, y, true];
+    stop(e); tapAt = null; if (pts.size > 2) return; const el = vis.contains(e.target) ? vis : e.target, [x, y, d, a] = mid(); if (el !== cv) el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId })); two = { el, d, a, x, y, sum: 0, roll: false }; if (el === cv) cv.drag = [x, y, true];
   }, true);
   addEventListener('pointermove', e => {
     if (!own(e) || !pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (tapAt && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) > 9) tapAt = null; if (!two) return; stop(e); if (pts.size !== 2) return; touched = performance.now(); const [x, y, d, a] = mid();
     if (d !== two.d) { two.el.dispatchEvent(new WheelEvent('wheel', { deltaY: Math.log(two.d / d) * 1000, clientX: x, clientY: y, bubbles: true, cancelable: true })); two.d = d; }
     { const w = Math.atan2(Math.sin(a - two.a), Math.cos(a - two.a)); two.a = a; two.sum += w; if (two.roll) turn(two.el, w); else if (Math.abs(two.sum) > .16) two.roll = true; }      // a few degrees come with every pinch: only a real twist rolls
+    if (two.el === mapC) { app.map.pan(x - two.x, y - two.y); two.x = x; two.y = y; }
     if (two.el === cv && cv.drag) cv.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true, pointerId: e.pointerId, pointerType: 'touch' }));
   }, true);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
