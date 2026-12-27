@@ -4,6 +4,8 @@
 export const EARTH = { mu: 3.986004e14, R: 6371e3 }, MOON = { mu: 4.9028e12, R: 1737.4e3, soi: 6.61e7 }, MARS = { mu: 4.282837e13, R: 3389.5e3, soi: 5.77e8 }, SUN = { mu: 1.32712440018e20, R: 6.957e8 }, BODY = [EARTH, MOON, MARS, SUN], FAR = 9.24e8, WE = 2 * Math.PI / 86164.0989;
 const D = Math.PI / 180, sin = x => Math.sin(x * D), cos = x => Math.cos(x * D);
 export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), unit = a => mul(a, 1 / (len(a) || 1));
+// makes the three axes in a turning matrix (9 numbers, one axis after the other) exactly square and of length 1. Those of a flight are off by some 1/25000, from the rounded numbers in toXZ (earth.js)
+export const square = e => { const a = unit([e[0], e[1], e[2]]), b0 = [e[3], e[4], e[5]], b = unit(add(b0, a, -dot(a, b0))), c = cross(a, b); [a, b, c].forEach((v, i) => v.forEach((x, j) => e[i * 3 + j] = x)); return e; };
 
 export function createHeavens(epoch) {                                       // epoch: milliseconds, the moment t = 0
   const n0 = epoch / 864e5 + 2440587.5 - 2451545, th = (280.46061837 + 360.98564736629 * n0) % 360, ct = cos(th), st = sin(th), ce = cos(23.439), se = sin(23.439);
