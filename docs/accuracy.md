@@ -153,6 +153,8 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - The Mars picture on the garage (`mural.js`) shows the state it was finished in on 12 October 2024. It is drawn by code after photos on the web: places, sizes and colours are read off them, the small things in the domes are free. No photo of it with a free license was found, and the artwork itself is SpaceX's, so neither may be put into the project. A report says wind damaged it later; that is not shown.
 
 ## Cars and the roadblock
+- The three rows of red, white and blue shipping containers by the ring yard are real things in a guessed place. They stand beside the roads of the map there, moved up to 18 m so that no traffic drives through them.
+- Estimated: parking spaces 3 m wide, two rows and their lane 18 m (usual sizes), 6.8 m for a car in the row along the road at the launch site.
 - Known: the Cybertrucks stand in long rows in the lot right beside Highway 4 in front of the large bays (visitors' photos of November 2025 and June 2026). Reports count from "over 250" to "nearly 1,000". Estimated: three rows with about 290 trucks, and their share of the other lots and of the traffic.
 - Known: before a launch the city closes Highway 4 at its "All Hard Checkpoint", at the edge of the village about 2.6 km from the pad, where the danger area begins (closure orders of the City of Starbase and the map in the FAA's environmental assessment). Read off that map, so about 100 m exact. Nobody may be inside, so the cars at the pad are gone while a launch runs.
 - Known: the city has black and white police Cybertrucks. Estimated: which cars stand at the block, how they stand, the cones and barriers.
