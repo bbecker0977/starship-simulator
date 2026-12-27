@@ -131,7 +131,7 @@ export function createVisit({ renderer, stars, size, host, say, onOpen, onClose,
     if (!isSun) { dress(sun, 5772, WORLDS.Sun.r, 5); X.lamp = s.clone().multiplyScalar(p.sunFar / EARTH); }
     tags.replaceChildren(); const t = X.tags; t.sun = tag(WORLDS[c].name, 'to the same scale'); t.lamp = isSun ? null : tag('The Sun', `as large as it looks from ${p.id === 'Moon' ? 'the Moon' : p.id}`); t.mates = []; t.figs = []; X.rings = []; for (const r of rings) r.visible = false; start();
   }
-  const start = () => { facts(); host.classList.remove('here'); host.classList.add('on'); on = true; X.was = X.d; trail.material.uniforms.uGoal.value.copy(X.world ? V(1e6, 0, 0) : X.at); onOpen?.(); onSee?.('star'); U.uT.value = 0; fade = 0; };
+  const start = () => { facts(); host.classList.remove('here'); host.classList.add('on'); on = true; X.was = X.d; trail.material.uniforms.uGoal.value.copy(X.world ? V(1e6, 0, 0) : X.at); onOpen?.(); onSee?.(X.world ? 'world' : 'star', X.world?.id); U.uT.value = 0; fade = 0; };
   function begin(q, n, ly, cam) {
     build(); const i = q.star, x = info.more[i] || {}, R = info.R[i], T = info.T[i] * 10, Rd = R || 30, tiny = Rd < .1, both = !tiny && Rd <= 2; X = { i, x, R, Rd, T, ly, name: n[1], kind: q.kind, t: 0, ...fresh, d: ly * LY, tags: {}, body, cmp: tiny ? orb2 : sun, cR: tiny ? ER : 1, right: Rd, m0: stars.data.L[i * 4 + 3] };
     if (x.v && R) { const m = clamp(((R * R) * (T / 5772) ** 4) ** .286, 1, 25); X.q = 1 / (1 + clamp(x.v * x.v * R / (2 * 190800 * m), .02, .45)); }
