@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createFleet } from './world.js';
+import { createFleet } from './starlink.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shape, BELL } from './fluid.js'; import { LOOK } from './gpufluid.js';
 // blue is oxygen, orange is methane, wherever the liquid is shown in colour
