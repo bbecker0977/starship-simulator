@@ -10,7 +10,9 @@ const BACK = [[140, 5882, 57.2, 5, 7], [144.9, 5760, 61.5, 5, 6.9], [145, 5760, 
 // how far the timeline is bent, by height in km: straight on the ground, part of a circle in orbit, and straight again on the way down
 const BENDS = [[0, 1e-6], [15, 1e-6], [35, .55e-4], [54, 1.2e-4], [64, 1.8e-4], [80, 2.5e-4], [88, 3.1e-4], [122, 6.4e-4], [152, 8.3e-4], [1e9, 8.3e-4]];
 export const T2F = 11, FIRST = -120 + T2F, HOLD_F = -60 + T2F, LAST = 298;
-const EV = [[-113 + T2F, 'PROPELLANT LOAD'], [HOLD_F, 'HOLD T-1:00'], [-17 + T2F, 'WATER DELUGE'], [11, 'LIFTOFF'], [46, 'MAX Q'], [60.5, 'STAGE SEP'], [67.2, 'BOOSTBACK'], [91.2, 'SECO'], [98, 'SUPER HEAVY LANDING', 19], [102.6, 'ORBIT BURN', 14], [111, 'STARLINK DEPLOY'], [131, 'COAST'], [158.6, 'DEORBIT BURN'], [183, 'ENTRY'], [195, 'PEAK HEATING'], [219, 'PLASMA ENDS'], [242, 'BELLY FLOP'], [264, 'LANDING BURN'], [282, 'SHIP CATCH']];
+// seconds before liftoff at which the water is turned on, from SpaceX's published countdowns: Pad 2 (Flights 12 and 15), and the old Pad 1 (Flights 8 and 11)
+export const WATER = [17, 10];
+const EV = [[-113 + T2F, 'PROPELLANT LOAD'], [HOLD_F, 'HOLD T-1:00'], [T2F - WATER[0], 'WATER DELUGE'], [11, 'LIFTOFF'], [46, 'MAX Q'], [60.5, 'STAGE SEP'], [67.2, 'BOOSTBACK'], [91.2, 'SECO'], [98, 'SUPER HEAVY LANDING', 19], [102.6, 'ORBIT BURN', 14], [111, 'STARLINK DEPLOY'], [131, 'COAST'], [158.6, 'DEORBIT BURN'], [183, 'ENTRY'], [195, 'PEAK HEATING'], [219, 'PLASMA ENDS'], [242, 'BELLY FLOP'], [264, 'LANDING BURN'], [282, 'SHIP CATCH']];
 // Share of propellant in the booster's main tanks and the load on the ship on its way home, read off the rings and the gauge of Flights 16 and 15. The last few percent, in the landing tanks, are not in the ring
 const RING_B = [[-3, 1], [8.5, .97], [38.5, .771], [78.5, .5], [118.5, .229], [136.5, .131], [146.5, .127], [158.5, .059], [173.5, .008], [183.6, 0], [470, 0]], GEES = [[80000, .1], [80010, .2], [80100, .25], [80425, .6], [80665, 1.2], [80905, 1.6], [81025, 1], [81060, 1.1], [81200, 1.1]];
 // The numbers of the webcast: drawn as strokes, 100 high and 66 wide, corners cut round, the 1 with a foot. [path, width of the cell]
@@ -67,8 +69,8 @@ export function createOverlay(host, on = {}) {
     // share of propellant left: also drives the frost on the hull
     tanks: fuelAt,
     // f = film second (negative during the countdown), note = line under the clock
-    update(P, f, boost, thrust, note, paused, loadAt) { const T2 = P.tb || P.T;
-      EV[0][0] = ev[0].f = loadAt ?? -1e6; // appears once loading has started, at the moment it did
+    update(P, f, boost, thrust, note, paused, loadAt, old) { const T2 = P.tb || P.T;
+      EV[2][0] = ev[2].f = T2F - WATER[old ? 1 : 0]; EV[0][0] = ev[0].f = loadAt ?? -1e6; // appears once loading has started, at the moment it did
       film = f; const T = P.T, n = Math.round(Math.abs(T)), z = x => String(x).padStart(2, '0'), sg = T < -.5 ? '-' : '+', t = z(Math.floor(n / 3600)) + ':' + z(Math.floor(n / 60) % 60) + ':' + z(n % 60); if (t !== lt) clock(lt = t); if (sg !== lsg) { lsg = sg; sign.setAttribute('d', 'M832 130 H849.4 M840.7 130 V149.6 M852 140.4 H867' + (sg === '+' ? ' M859.5 133 V147.8' : '')); } if (note !== lsb) sub.textContent = lsb = note; if (paused !== lp) { lp = paused; pIcon.setAttribute('d', paused ? 'M-4 -7 L8 0 L-4 7 Z' : 'M-5 -6 H-1.5 V6 H-5 Z M1.5 -6 H5 V6 H1.5 Z'); }
       // timeline: straight on the pad, bending into an arc as the flight goes on
       K = Math.max(1e-6, table(P.alt / 1000, BENDS, 1)); TY = 83 - 8 * cl(K / 8.3e-4); now.setAttribute('transform', `translate(0 ${TY.toFixed(1)})`); const lo = Math.max(-SPAN, (FIRST - f) * PX), hi = Math.min(SPAN, (LAST - f) * PX), whole = run(lo, hi); dim.setAttribute('d', whole); hit.setAttribute('d', whole); lit.setAttribute('d', run(lo, 0)); { const k = .3 * cl((P.alt / 1000 - 82) / 50); if (k > .01) { const R = 1 / K - 32, A = Math.min(1, SPAN / R); let p = ''; for (let i = 0; i <= 28; i++) { const a = A * (i / 14 - 1); p += (i ? 'L' : 'M') + (CX + Math.sin(a) * R).toFixed(1) + ' ' + (TY + 32 + (1 - Math.cos(a)) * R).toFixed(1); } low.setAttribute('d', p); } low.setAttribute('stroke-opacity', k.toFixed(2)); }
