@@ -89,7 +89,9 @@ function step(now, dt) {
 }
 // Seen from kilometres up, one depth range for a flap at 10 m and a launch site at 10 km is too coarse: surfaces of the site that lie close together flicker through each other. So from up there the site is drawn first, with a range of its own, and everything else on top
 const hid = []; function paint(slot = '', own = false) {
-  world.cloudy(slot, own);
+  world.cloudy(slot, own); const placed = state.placed; if (!placed) return paint1(); scene.matrixWorldAutoUpdate = false; for (const o of scene.children) if (!placed.includes(o)) o.updateMatrixWorld(); try { paint1(); } finally { scene.matrixWorldAutoUpdate = true; } /* the ship, the pad and the booster are where they were in the picture of the shaded corners */
+}
+function paint1() {
   const pad = world.pad, up = cam.position.y - pad.position.y; if (!pad.visible || up < 450 || P && P.alt < 400 || cam.near > 40) return renderer.render(scene, cam);      // down at the site one range is enough, however far the camera is pulled back; and there the shadows and what stands behind what have to be right
   // lights stay on: a different number of lights would make every material be prepared anew, twice per picture
   const n0 = cam.near, far = cam.far, half = Math.atan(Math.tan(rad(cam.fov / 2)) * Math.hypot(1, cam.aspect)), smoke = o => o === world.puffs.mesh || o === world.vapor.mesh, split = pad.position.y + Math.min(260, up * .5), ground = o => o === pad || o.userData.back || o === stars.group || o === world.sky || o === world.clouds.far || o === world.clouds.shade, mine = o => ground(o) || o === world.sky2 || o.isLight || smoke(o), hide = f => { hid.length = 0; const go = o => { if (o.visible && !o.isLight) { hid.push(o); o.visible = false; } }; for (const o of scene.children) if (f(o)) { if (o === body) { if (o.visible) o.children.forEach(go); } else go(o); } }, back = () => { for (const o of hid) o.visible = true; }, range = (a, b) => { cam.near = a; cam.far = b; cam.updateProjectionMatrix(); };

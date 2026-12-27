@@ -1,6 +1,6 @@
 // Builds the world, the physics and the webcast graphics; how full the tanks are, frost and cold vapor
 import * as THREE from 'three';
-import { tidy } from '../fx.js';
+import { tidy, blend } from '../fx.js';
 import { createSolid } from '../solid.js';
 import { PAD } from '../earth.js';
 import { VEH, split } from '../flight.js';
@@ -19,10 +19,10 @@ export { world, wind, solid, overlay, fuelPct, LV, loading, loadOn, frostStep };
 // ---------- scenes
 const ringMap = (() => { const c = document.createElement('canvas'); c.width = dotsOf(2048); c.height = dotsOf(4096); const g = c.getContext('2d'); g.scale(c.width / 1024, c.width / 1024); for (let y = 0; y < 15; y++) { const l = rr(200, 222) | 0; g.fillStyle = `rgb(${l},${l},${l + 3})`; g.fillRect(0, y * 136.6, 1024, 138); g.fillStyle = 'rgba(50,48,52,.6)'; g.fillRect(0, y * 136.6, 1024, 2); g.fillStyle = 'rgba(45,42,45,.35)'; for (let x = 10; x < 1024; x += 34) for (let k = 14; k < 130; k += 16) g.fillRect(x, y * 136.6 + k, 2, 4); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
 let stDue = 0; const world = createWorld({ renderer, scene, cam, body, steel: { map: ringMap }, uHeat }); world.land.load(renderer);
-state.fleet = createFleet(scene, world.depth); hot.add(fleet.group);
+state.fleet = createFleet(scene, world.depth.rows); hot.add(fleet.group);
 const wind = createWind(world.weather), solid = createSolid({ world, radius, spine, walls, version: () => S.ship }); solid.wreck.air = h => wind.at(h); frosty(world.booster.children[0].material, 'position.y-35.3', frostB, 'y'); { const c = world.site.mats.cryo; frosty(c, 'position.y', { value: new THREE.Vector4(-9, 0, 0, -1) }, 'x'); const prev = c.onBeforeCompile; c.onBeforeCompile = function (s) { prev.call(this, s); s.uniforms.uFrost = frostLine; s.uniforms.uFrostK = { value: new THREE.Vector2(1, 1) }; }; c.customProgramCacheKey = () => 'cryo'; }
 // after the frost, which goes by each part's own height. Parts hanging straight on the ship fly off one by one in an explosion, so they stay separate
-tidy(body, o => o.parent === body); tidy(world.pad, o => o === world.site.sheet || o === world.site.under); tidy(world.booster, o => o.parent === world.booster && o.children.length > 0);
+tidy(body, o => o.parent === body); blend(body); blend(world.pad); tidy(world.pad, o => o === world.site.sheet || o === world.site.under); tidy(world.booster, o => o.parent === world.booster && o.children.length > 0);
 // Loading, squeezed from 39 minutes into 45 seconds but in the order of the Flight 12 countdown: tower lines chill first, then ship oxygen, booster oxygen, booster methane, ship methane
 const overlay = createOverlay($('ov'), { seek: (f, go) => seek(f, go), grab: v => { state.grabbing = v; if (!v) state.roll = true; }, pause: () => { state.paused = !paused; } }); let puffT = 99, goWas = true, vTow = 0, vPad = 0, fuelPct = 0, vapAlt = 0, vDue = 0, iceDue = 0, fuelTxt = '';
 const LV = { ship: { O: 0, M: 0 }, boost: { O: 0, M: 0 }, pad: false }, loading = createLoading($('load')), loadOn = () => S.cast && LV.pad && (fuel.on || fuel.t > 0) && boomAt < 0 && !arr && !roomNow() && (pre == null || pre < T2F - 18);

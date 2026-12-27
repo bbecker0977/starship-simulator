@@ -127,6 +127,30 @@ export function tidy(root, keep = () => false) {
   return saved;
 }
 
+// Parts of different stuff on the same group, joined as well: each corner knows the number of its paint, and colour, roughness, metalness and glow come from a short list. Only for parts marked userData.still, which never move against their group, and for plain paint without pictures. Parts that differ in how far they are pushed forward in depth (settle in roll.js) stay apart
+const PAINTS = 32; export class Paint extends THREE.MeshStandardMaterial {
+  constructor(o) { super(o); this.list = { A: Array.from({ length: PAINTS }, () => new THREE.Vector4()), B: Array.from({ length: PAINTS }, () => new THREE.Vector4()), n: 0 }; }
+  copy(m) { super.copy(m); if (m.list) this.list = m.list; return this; }
+}
+Paint.prototype.onBeforeCompile = function (s) {
+  THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.paintA = { value: this.list.A }; s.uniforms.paintB = { value: this.list.B }; const C = THREE.ShaderChunk, put = (k, a, b) => { if (!s.fragmentShader.includes('#include <' + k + '>') || !C[k].includes(a)) throw Error('Paint: ' + k); s.fragmentShader = s.fragmentShader.replace('#include <' + k + '>', () => C[k].replace(a, b)); };
+  s.vertexShader = 'attribute float paint; uniform vec4 paintA[' + PAINTS + '],paintB[' + PAINTS + ']; flat varying vec4 vPa,vPb;\n' + s.vertexShader.replace('#include <begin_vertex>', '{ int i=int(paint+.5); vPa=paintA[i]; vPb=paintB[i]; }\n#include <begin_vertex>');
+  s.fragmentShader = 'flat varying vec4 vPa,vPb;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vPa.rgb; totalEmissiveRadiance=vPb.rgb;\n#include <color_fragment>'); put('roughnessmap_fragment', 'float roughnessFactor = roughness;', 'float roughnessFactor = vPa.a;'); put('metalnessmap_fragment', 'float metalnessFactor = metalness;', 'float metalnessFactor = vPb.a;');
+};
+// three.js draws in the order in which materials were made. These are made first, so the towers and halls come before the ground and the sky behind them, which then needn't be worked out there. Not at the production site (first = false): from high up its flat roofs lie at one depth with what is on them, and there the later one has to win
+const early = Array.from({ length: 24 }, () => new Paint());
+export function blend(root, first = true) {
+  const O = THREE.Material.prototype, mats = new Map(), jobs = []; let saved = 0;
+  const plain = m => m && !Array.isArray(m) && m.type === 'MeshStandardMaterial' && !(m instanceof Paint) && !m.transparent && !m.vertexColors && !m.alphaTest && m.onBeforeCompile === O.onBeforeCompile && !Object.values(m).some(v => v?.isTexture), look = m => JSON.stringify([m.side, m.shadowSide, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.envMapIntensity, m.flatShading, m.defines, m.depthTest, m.depthWrite, m.toneMapped, m.fog, m.dithering, m.wireframe]);
+  root.traverse(g => { const by = new Map(); for (const o of g.children) { if (!o.isMesh || !o.userData.still || o.isInstancedMesh || o.isSkinnedMesh || o.children.length || !o.visible || !plain(o.material)) continue; o.updateMatrix(); if (!o.matrix.equals(ONE)) continue; const k = [look(o.material), o.castShadow, o.receiveShadow, JSON.stringify(o.userData), o.renderOrder, o.frustumCulled, o.layers.mask, o.customDepthMaterial?.uuid].join('|'); (by.get(k) ?? by.set(k, []).get(k)).push(o); } for (const l of by.values()) if (l.length > 1) jobs.push([g, l]); });
+  for (const [g, l] of jobs) { l.sort((a, b) => a.material.id - b.material.id); const k = look(l[0].material), sets = mats.get(k) ?? mats.set(k, []).get(k), want = new Set(l.map(o => o.material)); if (want.size > PAINTS) continue; let s = sets.find(s => [...want].filter(m => !s.at.has(m)).length + s.at.size <= PAINTS); if (!s) { sets.push(s = { m: first && early.shift() || new Paint(), at: new Map() }); THREE.MeshStandardMaterial.prototype.copy.call(s.m, l[0].material); s.m.defines = { ...l[0].material.defines }; s.m.color.set(0xffffff); s.m.emissive.set(0); }
+    for (const m of want) if (!s.at.has(m)) { const i = s.at.size, c = m.emissive; s.at.set(m, i); s.m.list.A[i].set(m.color.r, m.color.g, m.color.b, m.roughness); s.m.list.B[i].set(c.r, c.g, c.b, 0).multiplyScalar(m.emissiveIntensity).w = m.metalness; }
+    const n = l.reduce((s, o) => s + (o.geometry.index ?? o.geometry.attributes.position).count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), T = new Uint8Array(n); let j = 0; for (const o of l) { const q = o.geometry, ix = q.index, p = q.attributes.position, w = q.attributes.normal, c = (ix ?? p).count, t = s.at.get(o.material); for (let i = 0; i < c; i++, j++) { const v = ix ? ix.getX(i) : i; P[j * 3] = p.getX(v); P[j * 3 + 1] = p.getY(v); P[j * 3 + 2] = p.getZ(v); N[j * 3] = w.getX(v); N[j * 3 + 1] = w.getY(v); N[j * 3 + 2] = w.getZ(v); T[j] = t; } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('paint', new THREE.BufferAttribute(T, 1)); const o = l[0]; o.geometry = geo; o.material = s.m; for (const x of l.slice(1)) g.remove(x); saved += l.length - 1; }
+  return saved;
+}
+const ONE = new THREE.Matrix4();
+
 // ---------- weather
 export const WEATHER = {
   clear: { n: 'Clear', i: '☀️', cov: 0, dark: 0, rain: 0, wind: 1.5, fog: 0, bolt: 0, vol: .02, base: 1150, top: 1900, even: 0, ice: .22, thick: .03 }, light: { n: 'Light clouds', i: '🌤️', cov: .42, dark: 0, rain: 0, wind: 3, fog: 0, bolt: 0, vol: .42, base: 1100, top: 2700, even: .1, ice: .4, thick: .04 }, heavy: { n: 'Heavy clouds', i: '☁️', cov: .92, dark: .3, rain: 0, wind: 5, fog: .12, bolt: 0, vol: .9, base: 1000, top: 3000, even: .55, ice: .35, thick: .045 },

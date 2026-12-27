@@ -23,7 +23,7 @@ export function buildEngines({ part, std, R }) {
     outS: std(0x3b3c40, .9, .42, { map: soot }), outV: std(0xa9a8a8, .95, .36, { map: soot }), hoop: std(0x8f8f92, 1, .34), head: std(0x54565b, .95, .36), pipe: std(0x9a9ca1, 1, .3), dark: std(0x17181b, .5, .6), throat: std(0x050506, 0, 1, { side: THREE.DoubleSide }), wall: std(0x4b4e53, .8, .5, { side: THREE.BackSide, emissive: 0x15161a }), rib: std(0x7b7f86, .9, .42, { emissive: 0x101114 }), dome: std(0x5d6066, .85, .45, { side: THREE.DoubleSide, emissive: 0x0e0f12 }), wire: std(0x101114, 0, .8), box: std(0xc6c8ca, .3, .5), copper: std(0x9b6a45, 1, .4)
   };
   const label = n => { const t = canvas(256, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(240,240,240,.92)'; g.font = '700 74px "Arial Narrow",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w / 2, h / 2); }); return std(0xffffff, 0, .6, { map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); };
-  const build = (geo, g) => { for (const k in geo) g.add(new THREE.Mesh(flat(geo[k]), m[k])); return g; };
+  const build = (geo, g) => { for (const k in geo) { const o = new THREE.Mesh(flat(geo[k]), m[k]); o.userData.still = true; g.add(o); } return g; };
 
   // one Raptor 3. y = 0 at the bell's lip. The clean outside is the point of this version: smooth castings, two turbopumps, a handful of large pipes
   function raptor(v, n) {
