@@ -32,7 +32,7 @@ function show(f) {
   const m = metas.get(f.timestamp) || metas.values().next().value; for (const t of metas.keys()) if (t <= f.timestamp) metas.delete(t); if (!m) return f.close(); lastPic = performance.now(); note(''); $('box').style.visibility = 'visible';
   if (cv.width !== m.w || cv.height !== m.h) { cv.width = m.w; cv.height = m.h; } const full = m.h * (m.a ? 2 : 1) + STRIP; gl.viewport(0, 0, m.w, m.h); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); gl.uniform2f(uk, m.h / full, m.a ? m.h / full : 0); gl.uniform1f(uh, .75 / m.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
   $('box').style.background = m.a ? BG[m.s] || 'transparent' : 'none'; $('flash').style.opacity = m.fl || 0; $('ov').hidden = !m.o; ld.set(!!m.ld, m.ld && { ship: { M: m.ld[0], O: m.ld[1] }, boost: { M: m.ld[2], O: m.ld[3] } }); { const b = $('bv'), v = m.bv; b.hidden = !v; if (v) { ['left', 'top', 'width', 'height'].forEach((k, i) => b.style[k] = v.r[i] * 100 + '%'); b.dataset.m = v.m; if (b.firstChild.textContent !== v.t) b.firstChild.textContent = v.t; } }
-  if (m.o) { const o = m.o; ov.update(o.P, o.f, o.b, o.t, o.n, false, o.l); [ov.attOn, ov.globeOn].forEach((on, i) => on && pics[i].drawImage(f, i * STRIP + 4, full - STRIP + 4, 200, 200, 0, 0, 200, 200)); } f.close();
+  if (m.o) { const o = m.o; ov.update(o.P, o.f, o.b, o.t, o.n, false, o.l, o.w); [ov.attOn, ov.globeOn].forEach((on, i) => on && pics[i].drawImage(f, i * STRIP + 4, full - STRIP + 4, 200, 200, 0, 0, 200, 200)); } f.close();
 }
 function picture(b) {
   const v = new DataView(b), ts = v.getFloat64(0), n = v.getUint16(8), key = v.getUint8(10) === 1, m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 12, n))); if (need && !key) return; const c = m.c + m.w + m.h + m.a;
