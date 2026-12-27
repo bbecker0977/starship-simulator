@@ -11,6 +11,7 @@ export const GARAGE = { L, W, levels: N + 1, H, LOW, HIGH, en, y, ramp, clear: H
   core: [99.7, 23.5, 106.8, 32.5],      // stairs and lift, through all levels
   // the way in and up to the far end of the roof, where there is room to turn: s, t, height
   way() { const { front: a, back: b } = this.lane, { up, down } = this.cross, o = [[10.4, -11.5, 0], [10.4, 0, Y0], [10.4, a, Y0]]; for (let k = 0; k <= N; k++) { if (k) o.push([up, a, y(k)]); o.push([down, a, y(k)]); if (k < N) o.push([down, b, y(k)], [LOW, b, y(k)], [HIGH, b, y(k + 1)], [up, b, y(k + 1)]); } return o; },
+  visit: { t: 16.1, s: [27.5, 63.5, 45.5, 36.5, 72.5, 54.5] },      // spaces on the roof for the cars that drive up there (cars.js); these and the ones beside them are kept free, or turning in would scrape a neighbour
   // parking spaces: s, t, height, level, 1 = under a roof. Cars stand across the lane
   stalls() { const o = []; for (let k = 0; k <= N; k++) for (let s = S0 + 1.5; s < S1; s += 3) for (const t of s > SB ? [3.5, 16.1, 22.75, 35.3] : [3.5, 16.1]) o.push([s, t, y(k), k, k < N ? 1 : 0]); return o; } };
 

@@ -10,4 +10,4 @@ Only needed to make `cars.bin` anew. The page doesn't use these files. Needs Nod
 
 The file: length of the list, the list (for each car and amount of detail: where its corners and triangles start and how many there are), then 16 bytes per corner (place in tenths of a millimetre, direction, colour, and what it is made of), then the triangles.
 
-`check.mjs` is a test: it builds both sites without a browser and lists cars that stand too close to each other or in something solid, and solid things on the ways of the traffic. `node test.mjs` runs it.
+`check.mjs` is a test: it builds both sites without a browser and lists cars that stand too close to each other or in something solid, solid things on the ways of the traffic (also on every level and slope of the garage), and cars that touch each other or get stuck while driving. `node test.mjs` runs it.
