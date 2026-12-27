@@ -1,7 +1,7 @@
 # Accuracy: models, physics, sound
 
 - Model things from what can be seen: photos, footage, published figures. Don't invent internals. Where nothing is documented an estimate is fine, but say so in a comment and to the owner.
-- Recordings and photos are reference only. Never put them, or sounds cut from them, in the project. All clips in `snd/` were generated.
+- Recordings and photos are reference only. Never put them, or sounds cut from them, in the project. All clips in `snd/` were generated, except the thunder: the owner asked for real recordings there, and only free ones (CC0) may be used, listed in `snd/README.md`.
 - Physical effects follow physical causes. Example: shock waves show only above Mach 1, change shape with Mach number, and depend on the air's humidity.
 
 ## Liquid in the tanks
@@ -145,6 +145,12 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - Less certain: the Starfactory's roof steps in between (18, 24 and 28.5 m; the photos differ by up to 4 m), its slopes, the depth of the wells in the Gigabay's roof (2.4 m here so that they clear the cranes; deeper in reality), the back doors of the Gigabay, and the places of rings, containers and roof coolers, which are read off roughly.
 - The picture on the garage is a free drawing of the real one, not a copy.
 
+## Cars and the roadblock
+- Known: the Cybertrucks stand in long rows in the lot right beside Highway 4 in front of the large bays (visitors' photos of November 2025 and June 2026). Reports count from "over 250" to "nearly 1,000". Estimated: three rows with about 290 trucks, and their share of the other lots and of the traffic.
+- Known: before a launch the city closes Highway 4 at its "All Hard Checkpoint", at the edge of the village about 2.6 km from the pad, where the danger area begins (closure orders of the City of Starbase and the map in the FAA's environmental assessment). Read off that map, so about 100 m exact. Nobody may be inside, so the cars at the pad are gone while a launch runs.
+- Known: the city has black and white police Cybertrucks. Estimated: which cars stand at the block, how they stand, the cones and barriers.
+- Estimated: how many cars drive, and where to. The ways follow mapped roads; only the turning places at both ends of the highway are made up. During a rollout only the village has traffic.
+
 ## Orbit scene and refueling
 - The Orbit scene is a hand-flown flight (`flight.js`) that starts in orbit: Earth 210 km, Moon 100 km, Mars 250 km, all chosen by us, with 260, 700 and 900 t of propellant. Orbit, Sun, stars, thrusters and tank pressure are worked out as in any other flight. Left alone at normal speed it vented after 35 minutes at the Earth and 1.8 hours at the Moon, then every 2 to 2.6 hours, and not once in 8 hours at Mars. Small things shift this by hours: how the ship stands to the Sun, how often the thrusters fire, and how fast time runs.
 - `refuel.js` is the refueling film. The ship goes to the tanker, as in NASA's plan for the Moon lander: a tanker that other flights have filled waits in low Earth orbit, and the lander docks with it and fills up. No published plan was found that puts a tanker round the Moon or Mars, so there the action is grayed out.
@@ -183,6 +189,16 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - **Booster V1, V2**: near the top, catch pin left of the middle at the bottom, grid fin standing up at the right, engines at the far left. Solved from a frame of Flight 5 (T+2:34) after the pins were moved; the lens is 90 degrees here. The solution would like to sit even higher, on the ring, but the ring is thrown off.
 - **Down past the Raptors**: bells hang from the top edge, the ground is below.
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
+
+## Clouds and weather
+- The clouds are volumes between a base and a top. The heights follow the usual ones for each kind of cloud and are chosen by eye, not taken from a forecast or a measurement: small fair-weather clouds, a closed grey layer, a deep storm cloud, and ice clouds as one thin sheet at 9.4 km (`WEATHER` in `fx.js`).
+- They drift the way the wind blows, over the real ground: 8 m/s plus 1.1 times the wind at the pad, 60 at most, because it blows harder up there (about 10 m/s in clear weather, 26 in a thunderstorm). A second, wider pattern that thickens and thins them drifts at about half that speed, so clouds grow and dissolve on their way. Where each cloud stands is made up, and different every time; the start is chosen so that the launch site has clouds.
+- Lightning: about one flash in four strikes the ground, the others run between the clouds or only light them up from inside. Strikes are 1 to 7 km away.
+- Thunder is real: five clips cut from free storm recordings (`snd/README.md`). The nearer strikes use the ones that crack, those beyond 2.6 km the long rolls. It arrives as late as sound needs, 3 seconds for each kilometre, and is far softer than the real thing on purpose.
+- The tornado of the absurd sideways storm (`tornado.js`) comes in five shapes: cone, stovepipe, wedge, rope and trunk, about 30 to 420 m wide at the ground. It moves at 12 m/s. A bit more than half of them stay about 1.5 km or more from the pad; the others pass closer, some of them between the launch site and the production site. None ever touches either site (`KEEP`), on purpose: nothing here can be destroyed by one. The clouds close up and sink towards it first (`hang`), then it takes 28 seconds to come down, stays for 2.5 to 4 minutes and takes 45 to die, thin and crooked as real ones do. Over water it throws up spray, over land dust in the color of the ground (`MAP`, read off a Landsat picture; `world.land.at` is asked too where it exists). Sizes and times by eye.
+- The rain of that storm falls at least 8 degrees below level.
+- A change of weather takes 40 seconds of real time (`CHANGE` in `fx.js`): real weather needs far longer. Clouds come first, then wind and darkness, rain last; clearing up runs the other way round.
+- From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud.
 
 ## Light and water
 - Ship and booster have the same satin steel: roughness about .30 for both, equally bright. A close-up of the joint between them ("Space X booster Full Stack", Wikimedia Commons) shows no difference in finish. The number itself is judged by eye from how wide the Sun's streak is on the booster in "Starship full stack with Jeep" there; SpaceX has published no figure.

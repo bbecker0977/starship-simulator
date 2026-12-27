@@ -105,7 +105,8 @@ export function createDebris(scene) {
       [dark, ...[-21, -8, -1.4, 8].map(z => cz(1.75, 1.75, 1.4, 0, Y, z)), cy(1.15, .7, .9, 0, Y - 5.5, -4.6, 7)], [white, cz(1.2, 2, 3.4, 0, Y, 18.6)], [dark, cz(2.02, 2.02, 2.6, 0, Y, 21.6), cz(.9, 1.2, .5, 0, Y, 16.6)]); o.visible = false; o.userData = { t: -4, v: new THREE.Vector3() }; scene.add(o); return o; })();
   const far = new THREE.Vector3();
   return { list, iss,
-    hide() { for (const o of list) o.visible = false; iss.visible = false; },
+    // the storm is over, or the ship too low: the station still flies out of the picture
+    leave(dt) { const u = iss.userData; if (!iss.visible) return; u.t += dt; iss.position.addScaledVector(u.v, dt); if (u.t > u.end) { iss.visible = false; u.t = -14; } },
     // it comes by behind the ship, as the camera sees it, and never touches it
     station(dt, cam, target, dir, h) {
       const u = iss.userData; u.t += dt; if (!iss.visible) { if (u.t < 0) return; far.copy(target).sub(cam.position).normalize(); const reach = Math.max(190, h * 1.9), D = Math.max(85, h * .9); iss.position.copy(target).addScaledVector(far, D).addScaledVector(dir, -reach); iss.position.y += 8 + Math.random() * 14; u.v.copy(dir).multiplyScalar(26); u.end = 2 * reach / 26; u.t = 0; iss.rotation.set(.5 + Math.random() * .4, -.5 + Math.random(), Math.random() * .4 - .2); iss.visible = true; return; }

@@ -16,6 +16,8 @@ State worth knowing in `app.js`:
 ## Files
 | Files | What they do |
 |---|---|
+| `clouds` | The clouds as volumes, their shadows, and how they look to other cameras. What the weather is right now is worked out in `createWeather` (`fx.js`) |
+| `tornado` | The tornado of the absurd sideways storm |
 | `world`, `earth`, `site`, `oldpad`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
 | `land` | The land around both sites as a model: ground, water, surf, grass, brush. Where everything stands comes from `land.bin`. `world.land.at(x, z)` gives the height of the ground |
 | `grain` | The grain of all ground: two repeating pictures (close by, and patches for further off), painted once at the start. `dress(material)` gives it to a painted sheet, `land.js` uses it directly |
@@ -23,6 +25,7 @@ State worth knowing in `app.js`:
 | `waterworks` | Pad 2's deluge pipes, and the X-ray view of its tanks and pipes with the water in them |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam`, `starlink` | Other vehicles and models |
+| `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
