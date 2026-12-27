@@ -79,7 +79,7 @@ html.phone.still :is(#tTop,#tMid){opacity:0;visibility:hidden;pointer-events:non
 html.phone:has(.pane:not([hidden])) :is(#tMid,#tTop,#tHands,#navB){opacity:0;visibility:hidden} html.phone:has(.pane:not([hidden])) #touch>#tStrip{z-index:0}
 /* the orbit map */
 html.phone body.mapped :is(#dos,#tHands,#sim,#navB,#simBig,#who,#tStrip,#tTop,#land){display:none!important} html.phone body.mapped #tMid{left:8px!important;right:8px;bottom:calc(var(--sb) + 12px)}
-html.phone #mapF{left:0;right:0;top:calc(var(--st) + 6px);padding:0 calc(var(--sr) + 8px) 0 calc(var(--sl) + 8px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x} html.phone #mapF>*{flex:none} html.phone #mapF button{touch-action:pan-x} html.phone #mapF>#mapX{order:-1;min-height:42px;background:#fff;color:#05070b}
+html.phone #mapF{left:0;right:0;top:calc(var(--st) + 6px);padding:0 calc(var(--sr) + 8px) 0 calc(var(--sl) + 8px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x} html.phone body.mapped #msg{top:calc(var(--st) + 60px)!important} /* below the buttons of the map */ html.phone #mapF>*{flex:none} html.phone #mapF button{touch-action:pan-x} html.phone #mapF>#mapX{order:-1;min-height:42px;background:#fff;color:#05070b}
 html.phone #mapB{left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);top:auto;bottom:calc(var(--sb) + 62px);width:auto;max-height:36vh;overflow-y:auto;touch-action:pan-y;border-radius:14px} html.phone #mapB button{min-height:44px}
 /* lying on its side */
 /* the catch game: everything to read is at the bottom too, so that the eyes stay in one place. The strip becomes large numbers between the thumbs, the line of text stands right above them, the details open from below, and at the top only the ✕ is left */
