@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PACK, packAt, packBars, satBody } from './world.js';
+import { PACK, packAt, packBars, satBody, shareFine } from './starlink.js';
 // What the two cameras on a Starlink V3 see of their own satellite (Flight 14). There is one satellite here, in its own coordinates, with everything on it standing on or bolted to something; the cameras stand on it.
 // Where they stand was worked out, not chosen: see PACK in world.js. The pictures then say in which direction a part is seen (ray), and the surface it must stand on says how far away it is.
 // What is known: what those pictures and SpaceX's film show. What I concluded: that the springs belong to the folded arms of the wings. Not known: the scale (one spring's radius sets it), what most small parts do, and everything out of sight.
@@ -9,7 +9,7 @@ const at = (x, y, d = 1) => { const a = x - 960, b = 540 - y, r = Math.hypot(a, 
 const EYES = [[1.2516, -3.375, -11.323, -.3638, -2.6738, .3196], [.4262, -4.5554, -11.1858, .2492, -3.593, .5638]].map(e => ({ p: new THREE.Vector3(e[0], e[1], e[2]).multiplyScalar(PACK.r), q: (v => new THREE.Quaternion().setFromAxisAngle(v.clone().normalize(), v.length()).invert())(new THREE.Vector3(e[3], e[4], e[5])) }));
 
 export function createSatCam() {
-  const scene = new THREE.Scene(), rest = new THREE.Group(), sets = [new THREE.Group(), new THREE.Group()], both = new THREE.Group(); rest.add(...sets, both); scene.add(rest); sets[1].visible = false;
+  const scene = new THREE.Scene(), rest = new THREE.Group(), sets = [new THREE.Group(), new THREE.Group()], both = new THREE.Group(), arms = new THREE.Group(), hull = new THREE.Group(); rest.add(...sets, both, arms, hull); scene.add(rest); sets[1].visible = false;
   const sun = new THREE.DirectionalLight(0xfff4e6, 4), low = new THREE.HemisphereLight(0xb9cdf2, 0x59606e, .5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .5, far: 14 }); sun.shadow.bias = -.0003; sun.shadow.normalBias = .0015; scene.add(sun, sun.target, low);
   let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
   const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -42,14 +42,16 @@ export function createSatCam() {
       for (const w of [.075, .150]) put(new THREE.PlaneGeometry(.052, .013), C.label, new THREE.Matrix4().makeBasis(V(0, 0, -1), V(0, 1, 0), V(1, 0, 0)).setPosition(x - .0025 + .0004, y - r * .3, z + w)); }
     for (const c of [0, 1]) { const x = c * PACK.col - l / 2, z = c * PACK.cz; solid(x - .012, x + .012, r * .7, PACK.row - r * .7, z + .10, z + .13, C.dark); for (const e of [.8, 1.4]) { solid(x - .022, x + .022, FL, -r * .7, e, e + .04, C.dark); solid(x - .012, x + .012, r * .7, PACK.row - r * .7, e, e + .04, C.dark); } }
     solid(PACK.col - l + .01, -.01, -.008, .008, .30, .32, C.dark); /* a tie between the two arms */ solid(PACK.col - l - .01, .01, FL, PACK.row + r * .8, PACK.len + r * 1.1, PACK.len + r * 1.6, C.dark);      // and the bracket they are hinged to
-    // the edge of the satellite: a metal rail with bolts in it, along the whole long side
+  };
+  // the edge of the satellite: a metal rail with bolts in it, along the whole long side
+  const edge = () => {
     solid(PACK.edge - .072, PACK.edge, PACK.rim - .02, PACK.rim, -1.35, 4.85, C.rail); solid(PACK.edge - .066, PACK.edge - .05, FL, PACK.rim - .02, -1.35, 4.85, C.tray);
     for (let i = 0; i < 12; i++) { const z = -.62 + i * .115 + (i % 3) * .02; put(new THREE.CylinderGeometry(.015, .017, .003, 24), C.steel, new THREE.Matrix4().makeTranslation(PACK.edge - .038, PACK.rim + .0015, z)); put(new THREE.CylinderGeometry(.0065, .0065, .001, 16), C.black, new THREE.Matrix4().makeTranslation(PACK.edge - .038, PACK.rim + .0035, z)); }
     // the floor between that rail and the wall beside the arms: shallow trays, open upwards
-    solid(-.23, PACK.edge - .06, FL - .001, FL + .002, -1.3, 2, C.tray); for (let i = 0; i < 9; i++) { const z = -.98 + i * .31; solid(-.15, PACK.edge - .066, FL, FL + .017, z, z + .006, C.tray); solid(-.15, .02 + (i % 2) * .05, FL, FL + .008, z + .15, z + .155, C.tray); }
+    solid(-.23, PACK.edge - .06, FL - .001, FL + .002, -1.3, 4.8, C.tray); for (let i = 0; i < 9; i++) { const z = -.98 + i * .31; solid(-.15, PACK.edge - .066, FL, FL + .017, z, z + .006, C.tray); solid(-.15, .02 + (i % 2) * .05, FL, FL + .008, z + .15, z + .155, C.tray); }
   };
-  for (const s of [1, -1]) { to = new THREE.Group(); to.applyMatrix4(packAt(s)); to.updateMatrixWorld(true); const g = to; both.add(g); pack(); g.updateMatrixWorld(true); for (const o of [...g.children]) { o.applyMatrix4(g.matrix); both.add(o); } both.remove(g); }
-  for (const o of satBody().children) { const k = new THREE.Mesh(o.geometry.clone(), M(o.material.color.getHex(), o.material.metalness, o.material.roughness)); both.add(k); }
+  for (const s of [1, -1]) for (const [host, build] of [[arms, pack], [both, edge]]) { const g = to = new THREE.Group(); build(); for (const o of [...g.children]) { o.applyMatrix4(packAt(s)); host.add(o); } }
+  for (const o of satBody().children) { const k = new THREE.Mesh(o.geometry, M(o.material.color.getHex(), o.material.metalness, o.material.roughness, { map: o.material.map })); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; hull.add(k); }
   // a point seen by camera n in the direction x, y: on the level y = h, on the upright plane x = w, or d metres away
   const look = (n, x, y) => at(x, y).applyQuaternion(EYES[n].q), flat0 = (n, x, y, h) => { const v = look(n, x, y), p = EYES[n].p, k = (h - p.y) / v.y, f = 1.6 / Math.hypot(v.x, v.z), e = ((v.x > 0 ? PACK.edge - .085 : -.2) - p.x) / v.x; return v.multiplyScalar(Math.min(k > 0 ? k : f, f, e)).add(p).setY(h); /* and never past the rail or the wall */ }, wall0 = (n, x, y, w) => { const v = look(n, x, y); return v.multiplyScalar((w - EYES[n].p.x) / v.x).add(EYES[n].p); }, far0 = (n, x, y, d) => look(n, x, y).multiplyScalar(d).add(EYES[n].p);
   // ---------- first camera: beside the arms on the side away from the ship
@@ -102,8 +104,9 @@ export function createSatCam() {
       wire([V(t.x - .035, y + .002, t.z + .02), ...[[150, 60, .17], [128, 220, .165], [70, 370, .16], [18, 480, .158], [-8, 600, .155], [-6, 760, .15], [14, 890, .145]].map(q => far0(1, ...q)), F(80, 1010, .02), F(190, 1075)], .0016, M(0x9a9aa0, .1, .5), 80); }
   }
   // fewer things to draw: everything of one material in one piece
-  for (const g of [...sets, both]) { const by = new Map(); for (const o of [...g.children]) { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrix), k = o.material; if (o.matrix.determinant() < 0) { const a = q.attributes; for (const n in a) { const s = a[n].itemSize, v = a[n].array; for (let i = 0; i < v.length; i += 3 * s) for (let j = 0; j < s; j++) [v[i + j], v[i + s + j]] = [v[i + s + j], v[i + j]]; } } by.has(k) ? by.get(k).push(q) : by.set(k, [q]); g.remove(o); }
+  for (const g of [...sets, both, arms]) { const by = new Map(); for (const o of [...g.children]) { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrix), k = o.material; if (o.matrix.determinant() < 0) { const a = q.attributes; for (const n in a) { const s = a[n].itemSize, v = a[n].array; for (let i = 0; i < v.length; i += 3 * s) for (let j = 0; j < s; j++) [v[i + j], v[i + s + j]] = [v[i + s + j], v[i + j]]; } } by.has(k) ? by.get(k).push(q) : by.set(k, [q]); g.remove(o); }
     for (const [m, l] of by) { const b = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(l.reduce((t, q) => t + q.attributes.position.count, 0) * s); let i = 0; for (const q of l) { a.set(q.attributes[n].array, i); i += q.attributes[n].array.length; } b.setAttribute(n, new THREE.BufferAttribute(a, s)); } const o = new THREE.Mesh(b, m); o.castShadow = m !== C.strap; o.receiveShadow = true; o.frustumCulled = false; g.add(o); for (const q of l) q.dispose(); } }
+  shareFine([...sets, both, arms].flatMap(g => (g.updateMatrix(), g.children.map(o => [o.geometry, o.material, g === arms, g.matrix.clone()]))));      // the same parts go on the satellites that are seen from outside
   // ---------- the lens: the flat picture bent as the real one bends it, a little darker towards the corners, coloured streaks when the sun stands just outside
   const lens = new THREE.Scene(), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1), U = { m: { value: null }, px: { value: new THREE.Vector2(1, 1) }, asp: { value: .5625 }, ha: { value: HALF }, sc: { value: new THREE.Vector2(1, 1) }, sh: { value: .5 }, fl: { value: new THREE.Vector4() } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform sampler2D m; uniform vec2 px, sc; uniform float asp, ha, sh; uniform vec4 fl;
