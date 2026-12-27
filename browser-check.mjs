@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), START = 300e3;
 
 // ---------- what is tried. The parts take about equally long, so that no machine waits for another: a new test goes into the shortest one. These run inside the page: click(id) presses a button, go(seconds, step, until) lets time run without waiting for it, ok(what, right, saw) is one thing to be true
 const down = (where, id, body) => [`landing on ${where}, on autopilot`, `async () => {
-  click('${id}'); go(.3); const s = ship.sim.s; ok('it starts there', s.body === ${body}, s.body); click('simQ'); fast(400, () => s.mode === 'down'); ok('it stands on the ground', s.mode === 'down' && ship.boomAt < 0, s.mode + ' at ' + ship.sim.alt() + ' m ' + s.why); go(1); }`];
+  click('${id}'); go(.3); const s = ship.sim.s; ok('it starts there', s.body === ${body}, s.body); click('simQ'); fast(400, () => s.mode === 'down'); ok('it stands on the ground', s.mode === 'down' && ship.boomAt < 0, s.mode + ' at ' + ship.sim.alt() + ' m ' + s.why); click('bMap'); go(1); }`];
 const PARTS = {
   // every scene and every version, and real pictures of some of them
   scenes: [
@@ -32,7 +32,7 @@ const PARTS = {
     ship.setWx('${id === 'fBoost' ? 'storm' : 'clear'}'); /* its wind pushes the booster about */ click('${id}'); go(.5); ok('the landing begins', !!ship.fall?.game); if (!ship.fall.game.auto) click('landQ'); go(150, 1 / 20, () => ship.fall?.game?.done || ship.boomAt >= 0);
     ok('it is caught', ship.fall?.game?.done && ship.boomAt < 0, 'height ' + ship.fall?.p?.y + ' m, exploded: ' + (ship.boomAt >= 0)); go(3); }`])],
   flights: [['by hand from the pad to orbit, on autopilot', async () => {
-    click('fHand'); go(.3); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);
+    click('fHand'); go(.3); click('bMap'); go(.5); ok('the orbit map opens on the pad', !document.getElementById('mapB').hidden); click('bMap'); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);
   }], down('the Moon', 'bMoon', 1), down('Mars', 'bMars', 2)],
   // the layout for phones: the page is opened anew with it, upright
   phone: [['the phone layout', async () => {

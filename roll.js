@@ -42,7 +42,7 @@ export function createRoll({ pad, booster, fixed, depth }) {
     for (const k in rigs) { light(rigs[k].group); light(stands[k]); } light(prod.group); prod.group.visible = true; reset(); done = true;
   }
   const bite = () => { if (done) return false; job ??= build(); job.next(); return !done; }, need = () => { while (bite()); };
-  const R = { cars, on: false, sel: 'ship', cargo: 'ship2', speed: 1, note: '', off: new THREE.Vector3(), yaw: 0, keys: { f: 0, b: 0, l: 0, r: 0, cl: 0, cr: 0, up: 0, dn: 0 }, U };
+  const R = { cars, sel: 'ship', cargo: 'ship2', speed: 1, note: '', off: new THREE.Vector3(), yaw: 0, keys: { f: 0, b: 0, l: 0, r: 0, cl: 0, cr: 0, up: 0, dn: 0 }, U };
   const two = () => R.cargo !== 'ship', list = () => two() ? [U.ship, U.booster] : [U.ship];
   const place = (u, d) => { const a = way.at(d); Object.assign(u.rig, { x: a.x, z: a.z, yaw: a.yaw }); Object.assign(u.load, u.rig); u.on = true; u.h = DECK; u.v.x = u.v.z = u.v.om = 0; u.auto = null; u.km = 0; calm(u); u.air = null; }, calm = u => { u.fx = u.fz = u.wx = u.wz = u.ax = u.az = 0; u.px = null; u.fell = false; u.slide = null; u.skid = false; };
   function reset(where = 'bay') { if (wayG && (where === 'giga' || where === 'bay')) way = where === 'giga' ? wayG : wayB; R.st = null; R.then = 0; R.gone = ''; R.fallen = ''; R.why = ''; R.thump = 0; R.pose = { h: HI, g: 0, o: .72, qd: 0, hold: R.done ? 1 : 0 }; const s = R.cargo === 'booster2', d = where === 'bay' || where === 'giga' ? [two() ? GAP : 0, 0] : where === 'road' ? [1700, 1700 - GAP] : [way.len, way.len - GAP]; place(U.ship, s ? d[1] : d[0]); place(U.booster, s ? d[0] : d[1]); if (!two()) R.sel = 'ship'; R.off.set(0, 0, 0); R.yaw = U[R.sel].rig.yaw; R.jump = true; }
