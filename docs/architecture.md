@@ -39,6 +39,7 @@ State worth knowing in `app.js`:
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
 | `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew |
 | `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
+| `mural` | The Mars picture on the garage of the production site, painted once at the start, in metres of wall |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `worker`, `tongue` | Face tracking |
