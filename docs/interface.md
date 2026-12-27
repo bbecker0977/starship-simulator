@@ -2,6 +2,15 @@
 
 - Nothing pops in or out. Everything fades or eases.
 - The controls are mostly visual, with little text, but always make clear what to do next.
+- **One look for each kind of thing** (`ui.css`, for every panel, PC and phone). A new panel is built from these and brings no colors, corners or button styles of its own:
+  - A panel is a card: its name goes into the list at the top of `ui.css`.
+  - Something to do is a button, a pill, side by side in `.acts`. The one people most likely want is white (`.main`), one per card at most. A longer list of things to do is `.rows`.
+  - One of a few words is a `.seg`: one track, the chosen one white. One of a few things that can be shown is `.picks`: round pictures with a ring round the chosen one.
+  - A number to turn up and down is a `.step`: its name, −, the value, +.
+  - On or off is a switch (`.sw`).
+  - Never a grid of gray boxes. That was how choices, steps and actions all looked before, so nobody could tell them apart.
+  - A key stands behind the words in gray (`<kbd>`), never in brackets. A label the program writes as "Autopilot (T)" becomes that through `showKey` or `keyed` (`hotkeys.js`).
+  - The bar at the top and the lists under it stay plain text on the picture, with a line under what is open.
 - The tabs stay in one place, at the top. An open tab takes precedence over everything else, and panels must not overlap. A press on the picture closes any open tab, Views and Settings too.
 - Graphics settings: one row of `GROWS` in `app/graphics.js` for each, in groups, with a tip that says what it does and one word (light, moderate, heavy; not "medium", which is also a level in the lists) for how much it slows the picture down, explained in one line at the top of the tab. The column is headed "Speed cost" in every group, so that the heading is still in sight after scrolling. Dots were tried there and nobody could tell what they meant. Every key of `GFX` needs a row, a value in all four presets and its effect in `applyGfx()`. Anything heavy that is added gets a row that can turn it down or off.
 - An option that can't be used right now stays where it is, grayed out, and a press on it says why in a short sentence. One place does that: `gate.add(id, () => reason)` (`gate.js`), with all reasons in one list in `app/reasons.js`. An empty reason means it can be used. Never use `hidden` or `disabled` for this in a tab: `disabled` swallows the press. The reason says what to do instead, where there is something. A key asks `sayNo(id)` first, so it gives the same answer. What belongs to the avatar stays hidden with the face off.

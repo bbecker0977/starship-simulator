@@ -34,6 +34,7 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
 | `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
+| `ui.css` | The parts all panels are made of: cards, buttons, choices, steps, lists. The rest of the look is in `index.html` |
 | `phone`, `touch`, `touch.css` | Phones and tablets. `phone` decides whether this is one and how much smaller its pictures get, `touch` has the touch controls and `touch.css` the layout. The last two are loaded only there |
 | `osd` | The performance display, and the same numbers in the Graphics tab. With the local server it also asks `/pc` (`server.mjs`) how busy the whole PC is |
 | `gate` | Grays out options that can't be used right now and says why |

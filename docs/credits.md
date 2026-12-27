@@ -12,4 +12,7 @@ All four are published under Creative Commons Attribution 4.0 (https://creativec
 
 Changed for the simulator: parts nobody can see removed, colours put into the corners instead of pictures, fewer triangles for further away, mirrors added, a light bar and black and white paint for the police car. The names of the makes belong to their owners, who have nothing to do with this project.
 
+## Pictures
+The small globes in the Orbit panel (`ui.css`) are drawn from NASA's Blue Marble, the Moon map of LRO (NASA/GSFC/ASU) and the Viking map of Mars (NASA/JPL/USGS), all free to use.
+
 A model may only be added if its license allows a public page. Write it down here.
