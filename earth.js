@@ -213,7 +213,7 @@ export function createSky(renderer) {
     else { float t=hit?tr:c/(-b+sqrt(max(D,0.))); vec2 p=d.xz*t; float l=length(p), s=arc(min(l/R,1.))*R; vec2 q=l>0.?p/l*s:p; vec2 en=vec2(-uAx.x*q.x-uAx.y*q.y,-uAx.y*q.x+uAx.x*q.y);
       vec3 nP=normalize(vec3(p.x,R+h+d.y*t,p.y)), nG=nP; float lit=1.; 
 #if WORLD
-      if(hit){ vec2 g=slope(kE*t,t), k=vec2(-uAx.x*uSun.x-uAx.y*uSun.z,-uAx.y*uSun.x+uAx.x*uSun.z); nG=normalize(nP+vec3(uAx.x*g.x+uAx.y*g.y,0.,uAx.y*g.x-uAx.x*g.y)); lit=sunlit(kE*t,t,k,dot(nP,uSun)); }
+      if(hit){ vec2 g=slope(kE*t,t), k=vec2(-uAx.x*uSun.x-uAx.y*uSun.z,-uAx.y*uSun.x+uAx.x*uSun.z); nG=normalize(nP+vec3(uAx.x*g.x+uAx.y*g.y,0.,uAx.y*g.x-uAx.x*g.y)); lit=dot(nG,uSun)>-.157?sunlit(kE*t,t,k,dot(nP,uSun)):0.; /* turned away from the Sun: no need to look for a shadow */ }
 #endif
  float ca=cos(s/R),sa=sin(s/R); vec2 u=(mars?en:en*vec2(.9989,1.00266))/max(s,1e-3);   /* the map counts 100,055 and 110,900 m to a degree here, a perfect ball a little less and more: 3 km up the road that was 8 m */ float slat=clamp(sin(uLL.y)*ca+cos(uLL.y)*sa*u.y,-1.,1.); vec2 ll=(vec2(uLL.x,0.)+geo(vec3(cos(uLL.y)*ca-sin(uLL.y)*sa*u.y,u.x*sa,slat)))*57.29578;
       vec2 w=vec2(ll.x/360.+.5,ll.y/180.+.5); vec2 P=en+uEN; float dP=smoothstep(-.10,.22,dot(nP,uSun)), site=length(P); vec3 gnd; float water=0., hs=0., wet=0.;
