@@ -1,7 +1,7 @@
 # Testing
 
-- Run `node test.mjs` (about a second: syntax, file lists, keys, presets).
-- `node browser-check.mjs` opens the page in Chromium without a window and tries it out: every scene, every version, real pictures of the pad and of orbit, the full mission from the countdown to the catch, both catches, and flights by hand to orbit, on the Moon and on Mars, on autopilot. It fails on any error, and when a flight doesn't end as it should. One part alone: `node browser-check.mjs mission` (or `scenes`, `catches`, `flights`). With an address behind it, it checks that page instead, such as the live one. It needs Playwright once: `npm install --no-save playwright`, then `npx playwright install chromium`; or set `BROWSER=chrome` to use the installed Chrome.
+- Run `node test.mjs` (a few seconds: syntax, file lists, keys, presets, cars that stand in each other or drive through things).
+- `node browser-check.mjs` opens the page in Chromium without a window and tries it out: every scene, every version, real pictures of the pad and of orbit, the full mission from the countdown to the catch, both catches, and flights by hand to orbit, on the Moon and on Mars, on autopilot; then the layout for phones. It fails on any error, and when a flight doesn't end as it should. One part alone: `node browser-check.mjs mission` (or `scenes`, `catches`, `flights`, `phone`). With an address behind it, it checks that page instead, such as the live one. It needs Playwright once: `npm install --no-save playwright`, then `npx playwright install chromium`; or set `BROWSER=chrome` to use the installed Chrome.
   - It says nothing about speed or looks. Drawing without a graphics card took nearly all of the time, so every call to draw is made with no triangles in it, except for a few pictures. The map servers are left out.
   - Time doesn't pass by itself in there: `go(seconds, step, until)` calls `ship.step` as fast as it can. The dice (`Math.random`) are the same in every run.
   - Keep it quick: it stands between a push and the live page. GitHub runs the parts side by side, so a new test goes into the shortest one, and no part should get longer than the others.
@@ -11,3 +11,4 @@
 - After the page has loaded there must be no errors in the console.
 - The program is heavy on the graphics card and on memory. Run one test browser at a time, close it right afterwards, and check that there is free memory first.
 - Don't start the server on port 8417 or use the webcam unless asked. Test on another port.
+- `?phone` in the address shows the layout for phones and tablets on a PC, `?desktop` the desktop one on a phone. `node browser-check.mjs phone` checks that it works; do that after a change to `phone.js`, `touch.js`, `touch.css`, or to a panel or key they use. Narrow the window for an upright phone. For the touch gestures, switch the browser's developer tools to a phone.

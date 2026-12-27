@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        part: [scenes, mission, catches, flights]     # PARTS in browser-check.mjs. Each has a machine of its own, so all of them take no longer than the longest
+        part: [scenes, mission, catches, flights, phone]     # PARTS in browser-check.mjs. Each has a machine of its own, so all of them take no longer than the longest
     steps:
       - uses: actions/checkout@v7
       # only for this check: the page itself needs no packages and no build. The machines come with Chrome, so no browser is fetched

@@ -35,11 +35,16 @@ const PARTS = {
   flights: [['by hand from the pad to orbit, on autopilot', async () => {
     click('fHand'); go(.3); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);
   }], down('the Moon', 'bMoon', 1)],
+  // the layout for phones: the page is opened anew with it, upright
+  phone: [['the phone layout', async () => {
+    ok('it is there', document.documentElement.classList.contains('phone') && !!document.getElementById('touch')); for (const b of document.querySelectorAll('#scene [data-s]')) { b.click(); go(.5); ok('scene ' + b.dataset.s + ' opens', ship.S.scene === b.dataset.s); }
+    click('fHand'); go(.5); ok('a flight by hand begins', !!ship.sim); ship.scene = 'pad'; click('fAll'); go(3); ok('the countdown runs', ship.pre < 0, ship.pre); ship.scene = 'pad'; await picture('pad');
+  }]],
 };
 
 const args = process.argv.slice(2), part = args.find(a => a in PARTS), other = args.find(a => /^https?:/.test(a)); if (args.some(a => a !== part && a !== other)) { console.log('Parts: ' + Object.keys(PARTS).join(', ')); process.exit(1); }
 // The files here, answered as GitHub Pages would: from another address than localhost, in a subfolder, and upper and lower case count. server.mjs is no stand-in: it hands out a fixed list from the root, and on localhost the page looks for OBS
-const PAGE = 'https://starship.test/starship-simulator/', TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', flac: 'audio/flac', glb: 'model/gltf-binary' };
+const PAGE = 'https://starship.test/starship-simulator/', TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', flac: 'audio/flac', glb: 'model/gltf-binary' };
 const url = other || PAGE, own = new URL(url).origin, mine = u => !/^https?:/.test(u) || u.startsWith(own + '/');
 const local = async r => {
   const u = decodeURIComponent(r.request().url().split(/[?#]/)[0]), f = path.join(here, u.slice(PAGE.length) || 'index.html');
@@ -71,8 +76,8 @@ const prepare = () => {
 const errors = new Set(), t0 = Date.now(), log = s => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6) + ' s  ' + s);
 // WebGL2 is worked out by the processor (SwiftShader), so no graphics card is needed. BROWSER=chrome takes the Chrome that is installed instead of Playwright's own
 const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-try {
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } }); await page.addInitScript(prepare);
+try { for (const phone of part ? [part === 'phone'] : [false, true]) {
+  if (errors.size) break; const page = await browser.newPage({ viewport: phone ? { width: 206, height: 440 } : { width: 320, height: 180 } }), parts = part ? PARTS[part] : phone ? PARTS.phone : Object.keys(PARTS).filter(k => k !== 'phone').flatMap(k => PARTS[k]); await page.addInitScript(prepare);
   // the map servers are left out: whether they answer says nothing about this project
   await page.context().route(/^https?:/, r => !mine(r.request().url()) ? r.abort() : url === PAGE ? local(r) : r.continue());
   page.on('pageerror', e => errors.add('Uncaught: ' + (e.stack || e.message)));
@@ -81,14 +86,15 @@ try {
   page.on('response', r => { if (mine(r.url()) && r.status() >= 400) errors.add(`${r.status()}: ${r.url().replace(url, '')}`); });
   page.on('crash', () => errors.add('The page crashed'));
   const work = (async () => {
-    await page.goto(url, { waitUntil: 'load', timeout: START }); log('loaded');
+    await page.goto(url + (phone ? '?phone' : ''), { waitUntil: 'load', timeout: START }); log('loaded');
     // running = app.js got to its end, everything was built, and pictures are being drawn
-    await page.waitForFunction(() => window.ship?.warmed && window.ship.frames >= 3, null, { timeout: START, polling: 200 }).catch(e => { throw new Error('The simulator did not start: ' + e.message.split('\n')[0]); }); log('running');
+    await page.waitForFunction(() => window.ship?.warmed && window.ship.frames >= 3 && (!document.documentElement.classList.contains('phone') || document.getElementById('touch')), null, { timeout: START, polling: 200 }).catch(e => { throw new Error('The simulator did not start: ' + e.message.split('\n')[0]); }); log('running');
     await page.evaluate(() => takeOver());
-    for (const [name, f] of part ? PARTS[part] : Object.values(PARTS).flat()) { await page.evaluate(`dice(1), (${f})()`).catch(e => { throw new Error(name + ', ' + e.message.replace(/^page\.evaluate: (Error: )?/, '').replace(/\n +at [^\n]*<anonymous>[^\n]*/g, '')); }); log(name); if (errors.size) return; }
+    for (const [name, f] of parts) { await page.evaluate(`dice(1), (${f})()`).catch(e => { throw new Error(name + ', ' + e.message.replace(/^page\.evaluate: (Error: )?/, '').replace(/\n +at [^\n]*<anonymous>[^\n]*/g, '')); }); log(name); if (errors.size) return; }
   })().catch(e => { if (!page.isClosed()) errors.add(e.message); });
   const failed = (async () => { while (!errors.size && !page.isClosed()) await new Promise(ok => setTimeout(ok, 500)); })();
   await Promise.race([work, failed]); await new Promise(ok => setTimeout(ok, 500));       // a moment more, for errors that come in a row
-} finally { await browser.close(); }
+  await page.close();
+} } finally { await browser.close(); }
 for (const e of errors) console.log('FAIL  ' + e);
 console.log(errors.size ? errors.size + ' problem(s).' : 'Everything works.'); process.exit(errors.size ? 1 : 0);

@@ -11,8 +11,8 @@ export const LIST = [
     { id: 'free', n: 'Off the leash', d: 'Fly 1 km with the free camera.', key: '7', of: 1000, unit: ' m' },
     { id: 'cams', n: 'Mission control', d: 'Open every camera at once in a window of its own.', key: 'C', is: q => q.wall },
     { id: 'stars', n: 'Stargazer', d: 'Point at 25 different stars, planets or galaxies.', of: 25 },
-    { id: 'visit', n: 'Interstellar', d: 'Click a star in the sky and visit it.', is: (q, m) => m.wentStar },
-    { id: 'photo', n: 'Deep field', d: 'Click a galaxy, nebula or star cluster in the sky and look at its photo.', is: (q, m) => m.wentPhoto },
+    { id: 'visit', n: 'Interstellar', d: 'Pick a star in the sky and visit it.', is: (q, m) => m.wentStar },
+    { id: 'photo', n: 'Deep field', d: 'Pick a galaxy, nebula or star cluster in the sky and look at its photo.', is: (q, m) => m.wentPhoto },
     { id: 'sats', n: 'Bars everywhere', d: 'Launch 50 Starlinks. Hold the key for a whole stream of them.', key: 'P', of: 50 },
     { id: 'birds', n: 'Grackle season', d: 'Call the grackles until three of them sit there at once.', key: 'Y', is: q => q.birds >= 3 },
     { id: 'mix', n: 'Mix and match', d: 'Put a ship on a booster of another version in the hangar.', is: q => q.S.scene === 'hangar' && q.S.ship !== q.S.boost } ] },
@@ -148,7 +148,7 @@ export function createAwards(q, { full, gate, open }) {
 
   // where the pop-up goes: bottom right, else further up on the right, else the left side. Whatever lies on the picture counts as taken, also panels that are added later
   const SKIP = new Set(['c', 'mapC', 'cue', 'shade', 'flash', 'dim', 'boot', 'awP', 'why']), taken = () => { const l = [], W = innerWidth, H = innerHeight, go = (e, deep) => { if (SKIP.has(e.id) || !e.getClientRects) return; const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .05) return; const r = e.getBoundingClientRect(); if (/^(ui|map|top)$/.test(e.id) || deep < 4 && r.width * r.height > W * H * .5 && !e.classList.contains('pane')) { for (const c of e.children) go(c, deep + 1); return; } if (r.width > 1 && r.height > 1) l.push(r); }; for (const e of D.body.children) if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) go(e, 0); return l; };
-  const GAP = 14, place = () => { const E = innerWidth < 700 ? 24 : 40; const w = pop.offsetWidth, h = pop.offsetHeight, W = innerWidth, H = innerHeight, l = taken(), hits = (x, y) => l.filter(r => r.left < x + w + GAP && r.right > x - GAP && r.top < y + h + GAP && r.bottom > y - GAP); const x0 = parseFloat(pop.style.left), y0 = parseFloat(pop.style.top); if (pop.classList.contains('on') && x0 + w < W && y0 + h < H && !hits(x0, y0).length) return true;
+  const GAP = 14, place = () => { if (document.documentElement.classList.contains('phone')) return true; /* touch.css gives it its place there */ const E = innerWidth < 700 ? 24 : 40; const w = pop.offsetWidth, h = pop.offsetHeight, W = innerWidth, H = innerHeight, l = taken(), hits = (x, y) => l.filter(r => r.left < x + w + GAP && r.right > x - GAP && r.top < y + h + GAP && r.bottom > y - GAP); const x0 = parseFloat(pop.style.left), y0 = parseFloat(pop.style.top); if (pop.classList.contains('on') && x0 + w < W && y0 + h < H && !hits(x0, y0).length) return true;
     for (const x of [W - w - E, E]) for (let y = H - h - 24, i = 0; y > 60 && i < 20; i++) { const b = hits(x, y); if (!b.length) { pop.style.left = x + 'px'; pop.style.top = y + 'px'; return true; } y = Math.min(y - 1, Math.min(...b.map(r => r.top)) - h - GAP - 1); }
     pop.style.left = W - w - E + 'px'; pop.style.top = H - h - 24 + 'px'; return false; };
 
