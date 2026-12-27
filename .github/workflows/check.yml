@@ -45,12 +45,24 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      # the files as they are, no build
+      # the files as they are, no build. Each try of a run has a name of its own: GitHub refuses to publish when two uploads of one run have the same name
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: .
+      # now and then GitHub doesn't find the upload yet, or its publishing fails for a moment. So one failure isn't one yet: it waits and tries once more
       - id: pages
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.pages.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
