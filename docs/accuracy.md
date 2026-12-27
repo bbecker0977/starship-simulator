@@ -26,6 +26,13 @@
 - Not shown, from the same estimates for V3: the lips of the middle ring hang about 0.2 m and those of the centre three 0.5 m lower than the outer ones, and the centre three are not evenly spaced (108, 108 and 144 degrees).
 - With 15 degrees of steering the engines keep at least 4 cm from each other; `test.mjs` checks the bells.
 
+## Sounds round about
+- `nature.js` makes them at run time, from noise and tones. Nobody has compared them with recordings: pitch, rhythm and loudness are estimates from descriptions, set by measuring the mix, not by ear.
+- They depend on the place of the camera: surf by its distance from the waterline (`COAST`, read off `land.bin`), breaking every 7.7 s like the drawn waves; tyre noise of the four nearest cars, higher as they come and lower as they go; the transporters' diesels; the tornado's roar. All of it fades out between 200 and 1,500 m of height.
+- Gulls and grackles call by day in fair weather, crickets at night away from the beach. All fall silent while engines burn and take some 14 seconds to start again. A grackle that sits on the ship is heard when it opens its beak.
+- Mars has only a faint wind, the Moon nothing. Inside the ship everything is dull and soft.
+- Loudness at 70 % volume, in LUFS: a launch from nearby about -15, the storm -16, rain -21, the beach -24, a quiet day at the pad -40. An explosion gets softer with distance; it is heard at once, without the delay sound really has.
+
 ## Gas in the tanks, thrusters, boil-off
 All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - The thrusters blow off tank gas. When the pressure falls below what the liquid's warmth calls for, the liquid boils by itself until the two agree again, and cools as it does. Tests with 30 m³ of liquid hydrogen (Japan) show the pressure following the boiling pressure of the stirred liquid; NASA drop-tower tests (NTRS 19720010301) show weightless liquid boiling all through after 2 to 3 seconds. So with hundreds of tonnes on board the pressure is back in 5 to 10 minutes. With 30 t only part of it comes back, the rest needs heat and hours. With dry main tanks there is almost nothing but the Sun on the gas and a trickle from the headers.
