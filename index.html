@@ -138,7 +138,7 @@
     <div>
       <div class="tab" id="dFly"><button id="bAss"></button><button id="bSatOn"></button><button id="bDrift"></button></div>
       <div class="tab" id="dCam" hidden><button id="bBv"></button><button id="bBvc"></button><button id="bTankW"></button><button id="bTrkM"></button><button id="bTrkO"></button><div id="wallS"></div></div>
-      <div class="tab" id="dShow" hidden><button id="bCast"></button><button id="bXray"></button><button id="bWav"></button><button id="bBirds"></button></div>
+      <div class="tab" id="dShow" hidden><button id="bCast"></button><button id="bXray"></button><button id="bWav"></button><button id="bBirds"></button><button id="bTips"></button></div>
       
       <div class="tab" id="dSnd" hidden><button id="bSnd"></button><label>Volume<input id="vol" type="range" min="0" max="1" step=".01"></label><button id="bVac"></button><small>Sound needs air: it fades and turns dull on the way up and is gone in space and on the Moon. On Mars it is faint. Kerbal keeps it at full volume everywhere.</small></div>
       <div class="tab" id="dGfx" hidden><div id="gfx"></div><button id="gRe" class="main" hidden>Reload to switch anti-aliasing</button><small id="gNow" role="status" aria-live="off">Measuring…</small></div>
@@ -150,7 +150,7 @@
   <div id="line">
     <div id="who"><span id="vName"></span><h1 id="sName">Starship Simulator</h1></div>
     <div id="pace" hidden><button id="paceD" aria-label="Slower" title="Slower (,)">−</button><span><b id="paceN"></b> <b id="paceX" role="status"></b> <small id="paceR"></small></span><button id="paceU" aria-label="Faster" title="Faster (.)">+</button></div>
-    <div id="menu"><div id="dos"><button id="bCam">Use my webcam</button><button id="bFuel" class="do" hidden>Load propellant (L)</button><button id="bLand" class="do" hidden>Fly the ship catch (J)</button><button id="bLandB" class="do" hidden>Fly the booster catch (Shift+J)</button><button id="bHand" class="do">Fly it yourself (Enter)</button><button id="bFly" class="do">Fly the full mission</button></div><div id="tabs0"><button data-m="fly" aria-expanded="false">Fly</button><button data-m="scenes" aria-expanded="false">Scenes</button><button data-m="views" aria-expanded="false">Views</button><button data-m="acts" aria-expanded="false">Actions</button><button data-m="wx" aria-expanded="false">Weather</button><button data-m="set" aria-expanded="false">Settings</button></div></div>
+    <div id="menu"><div id="dos"><button id="bCam">Use my webcam</button><button id="bFuel" class="do" hidden>Load propellant (L)</button><button id="bLand" class="do" hidden>Fly the ship catch (J)</button><button id="bLandB" class="do" hidden>Fly the booster catch (Shift+J)</button><button id="bHand" class="do">Fly it yourself (Enter)</button><button id="bFly" class="do">Fly the full mission</button></div><div id="tabs0"><button data-m="fly" aria-expanded="false">Fly</button><button data-m="scenes" aria-expanded="false">Scenes</button><button data-m="views" aria-expanded="false">Views</button><button data-m="acts" aria-expanded="false">Actions</button><button data-m="wx" aria-expanded="false">Weather</button><button data-m="set" aria-expanded="false">Settings</button><button id="bHello" title="What you can do here" aria-label="Start screen: what you can do here">?</button></div></div>
   </div>
 </div>
 <canvas id="cue" hidden></canvas>
