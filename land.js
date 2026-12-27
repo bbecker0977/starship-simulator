@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NOISE, toXZ0 } from './earth.js';
+import { NOISE, SKYLOW, toXZ0 } from './earth.js'; import { WU, WATER } from './water.js';
 import { GRAIN, PATCH, GRAINS, makeGrain } from './grain.js';
 // The land around the launch site and the production site as a model: ground, water, surf, grass, brush and palms, 8.2 by 8.7 km.
 // Everything stands where land.bin says. That file is made by tools/land from aerial photos with infrared (NAIP, June 2022), laser-measured heights of ground and plants (USGS 3DEP, 2018) and OpenStreetMap.
@@ -67,14 +67,16 @@ void place(vec3 loc, vec3 n){ vec4 w=modelMatrix*vec4(loc,1.); vW=w.xyz; vec4 v=
 }`;
 
 // the top of any water: waves, the sky in it and the Sun on it. e = place on the map, d = view, t = distance, px = size of a dot, g = colour of the water, lit = Sun or shadow, sw = 1 on the sea, off = metres out to sea, wat = 1 for water, less for a wet film on ground of the colour dry
-const TOP = `
+const TOP = `uniform vec2 uAx,uWo; ${SKYLOW}
+${WATER}
 vec3 waterTop(vec2 e, vec3 d, float t, float px, vec3 g, float lit, float sw, float off, float wat, vec3 dry){ float wv=exp(-t/1400.); vec2 r1=vec2(ns(e*.55+vec2(uT*.5,0.)),ns(e*.55+vec2(31.,uT*.45)))-.5, r2=vec2(ns(e*2.3-uT*.9),ns(e*2.3+vec2(uT*.8,17.)))-.5, r3=vec2(ns(e*.11+vec2(uT*.35,0.)),ns(e*.11+vec2(9.,uT*.3)))-.5; vec2 rr=(r1*.16+r2*.10*smoothstep(.5,.05,px))*mix(.32,1.,sw)*mix(.25,1.,wv)+r3*.12*sw; rr*=mix(.15,1.,wat);
     vec3 nw=normalize((modelMatrix*vec4(locN(vec3(rr,1.)),0.)).xyz); float fr=.02+.98*pow(1.-max(dot(nw,-d),0.),5.); vec3 rf=reflect(d,nw); rf.y=abs(rf.y); vec3 body=lightOn(g*(sw>.5?mix(vec3(.62,.80,.82),vec3(.9),smoothstep(130.,20.,off)):vec3(.88))*(1.+.30*(r3.x+r1.y*.6)*sw),vec3(0.,1.,0.),lit); if(wat<.5) body=dry;
+    if(uWq>.5) return mix(body,waterLook(e,d*t,d,t,body*mix(1.,.45,smoothstep(0.,100.,off)),lit,smoothstep(100.,0.,off)),mix(.5,1.,wat));      // calm without the waves of the open sea
     vec3 wc=mix(body,skyAt(rf),fr*mix(.55,.85,sw)*(1.-.5*uW.y)); float sp=pow(max(dot(rf,uSun),0.),mix(500.,140.,smoothstep(20.,900.,t))); wc+=vec3(1.,.9,.72)*sp*lit*mix(.25,1.,wat)*(1.-uW.x)*smoothstep(0.,.08,uSun.y)*1.6; return wc; }
 `;
 
 export function createLand({ U: sky, base, pond = [], quality = () => 2 }) {
-  const v = x => ({ value: x }), U = { tH: v(null), tV: v(null), tA: v(null), tK: v(null), tL: v(null), tP: v(null), tC: v(null), tT: v(null), uPal: v(Array.from({ length: 16 }, () => new THREE.Vector3())), uBox: v(new THREE.Vector4()), uT: sky.uT, uSea: v(-1.35), uEye: v(new THREE.Vector3()), uFade: v(1), tGr: GRAIN, tPt: PATCH, uSun: sky.uSun, uW: sky.uW, uF: sky.uF, uH: sky.uH, uM: v(null) }, group = new THREE.Group(); group.visible = false; U.uM.value = group.matrixWorld;
+  const v = x => ({ value: x }), U = { tH: v(null), tV: v(null), tA: v(null), tK: v(null), tL: v(null), tP: v(null), tC: v(null), tT: v(null), uPal: v(Array.from({ length: 16 }, () => new THREE.Vector3())), uBox: v(new THREE.Vector4()), uT: sky.uT, uSea: v(-1.35), uEye: v(new THREE.Vector3()), uFade: v(1), tGr: GRAIN, tPt: PATCH, uSun: sky.uSun, uW: sky.uW, uF: sky.uF, uH: sky.uH, uM: v(null), uAx: sky.uAx, uWo: sky.uWo, ...WU }, group = new THREE.Group(); group.visible = false; U.uM.value = group.matrixWorld;
   const L = { group, ready: false, on: 1, U, failed: false }, inv = new THREE.Matrix4(), eye = new THREE.Vector3(), pl = Array.from({ length: 4 }, () => new THREE.Plane()), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), box3 = new THREE.Box3(), a3 = new THREE.Vector3(), layers = []; let cover = null, D = null;
   // which pieces are drawn, handed over as a row of dots: one picture per kind
   const list = n => { const a = new Float32Array(n * 4), t = new THREE.DataTexture(a, n, 1, THREE.RGBAFormat, THREE.FloatType); return { a, t, n }; };
@@ -191,7 +193,7 @@ void main(){ vec3 dv=vW-cameraPosition; float t=length(dv); vec3 d=dv/t, n=norma
   const hidden = (E0, N0, E1, N1, y0, y1) => { const [a, b] = toLocal(E0, N0), [c, d] = toLocal(E1, N0), [e, f] = toLocal(E0, N1), [g, h] = toLocal(E1, N1); box3.min.set(Math.min(a, c, e, g), y0, Math.min(b, d, f, h)); box3.max.set(Math.max(a, c, e, g), y1, Math.max(b, d, f, h)); for (const p of pl) { a3.set(p.normal.x > 0 ? box3.max.x : box3.min.x, p.normal.y > 0 ? box3.max.y : box3.min.y, p.normal.z > 0 ? box3.max.z : box3.min.z); if (p.distanceToPoint(a3) < 0) return true; } return false; };
   // before every picture: which pieces this camera sees. show = 0 to 1, 0 = the painted ground alone
   L.aim = (cam, show) => {
-    const on = L.ready && show > 0 && L.on; group.visible = !!on; if (!on) return false; U.uFade.value = Math.min(show, (performance.now() - L.born) / 1200);
+    const on = L.ready && show > 0 && L.on; group.visible = !!on && !L.dip; if (L.pond) L.pond.visible = !L.dip; if (!on) return false; if (L.dip) return true;      /* dip: the picture for the mirror in the water, seen from below */ U.uFade.value = Math.min(show, (performance.now() - L.born) / 1200);
     base.updateWorldMatrix(true, false); group.matrixWorld.copy(base.matrixWorld); inv.copy(base.matrixWorld).invert(); eye.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv); const [eE, eN] = toMap(eye.x, eye.z), eh = eye.y; U.uEye.value.set(eE, eN, eh); pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(base.matrixWorld); fr.setFromProjectionMatrix(pm); for (let i = 0; i < 4; i++) pl[i].copy(fr.planes[i]);
     let n = 0; const T = tl.a, near = [1.7, 2.1, 2.6][quality()], split = (E, N, s) => { if (hidden(E, N, E + s, N + s, -3, 16)) return; const dx = Math.max(E - eE, 0, eE - E - s), dy = Math.max(N - eN, 0, eN - N - s), d = Math.hypot(dx, dy, Math.max(0, eh - 4)); if (d > 6500) return; if (s > 32 && d < s * near && n < 1000) { const h = s / 2; split(E, N, h); split(E + h, N, h); split(E, N + h, h); split(E + h, N + h, h); return; } if (n < 1024) { T[n * 4] = E; T[n * 4 + 1] = N; T[n * 4 + 2] = s; n++; } };
     for (let E = D.E0; E < D.E1 + 4096; E += 1024) for (let N = D.N0; N < D.N1; N += 1024) split(E, N, 1024); tile.instanceCount = n; tl.t.needsUpdate = true;
