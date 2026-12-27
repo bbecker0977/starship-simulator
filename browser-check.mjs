@@ -17,6 +17,8 @@ const errors = new Set(), t0 = Date.now(), secs = () => Math.round((Date.now() -
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const page = await browser.newPage({ viewport: phone ? { width: 206, height: 440 } : { width: 320, height: 180 } });
+  // while the page is still building, a picture every 2 s is enough: without a graphics card the pictures take most of the time
+  await page.addInitScript(() => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => window.ship?.warmed ? next(f) : setTimeout(() => next(f), 2000); });
   // the map servers are left out: whether they answer says nothing about this project
   await page.context().route(/^https?:/, r => !mine(r.request().url()) ? r.abort() : url === PAGE ? local(r) : r.continue());
   page.on('pageerror', e => errors.add('Uncaught: ' + (e.stack || e.message)));

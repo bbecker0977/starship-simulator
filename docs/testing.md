@@ -1,7 +1,7 @@
 # Testing
 
 - Run `node test.mjs` (about a second: syntax, file lists, keys, presets).
-- `node browser-check.mjs` opens the page in Chromium without a window and fails on any error while it loads, builds everything and draws its first pictures. The processor does the drawing, so it takes a few minutes and says nothing about speed or looks. The map servers are left out. It needs Playwright once: `npm install --no-save playwright`, then `npx playwright install chromium`. With an address behind it, it checks that page instead, such as the live one.
+- `node browser-check.mjs` opens the page in Chromium without a window and fails on any error while it loads, builds everything and draws its first pictures. The processor does the drawing, so it takes a few minutes (until everything is built it draws only one picture every 2 seconds) and says nothing about speed or looks. The map servers are left out. It needs Playwright once: `npm install --no-save playwright`, then `npx playwright install chromium`. With an address behind it, it checks that page instead, such as the live one.
 - GitHub runs both on every pull request and every push to `main` (`.github/workflows/check.yml`).
 - For anything visible, look at it in a browser. The page exposes `window.ship` for tests: `ship.step(now, dt)` draws one frame, `ship.seek(f, true)` jumps in the film, `ship.scene = 'pad'` changes the scene, `ship.sim` is the hand-flown flight.
 - After the page has loaded there must be no errors in the console.
