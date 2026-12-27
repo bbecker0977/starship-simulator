@@ -26,6 +26,7 @@ State worth knowing in `app.js`:
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
 | `gate` | Grays out options that can't be used right now and says why |
 | `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
 | `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it near the end of `app.js` |
