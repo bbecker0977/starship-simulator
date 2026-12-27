@@ -56,6 +56,9 @@ check('7 starts the free camera', press({}, '7').log === 'freeKey()'); check('Sh
 // holding still in orbit costs next to no gas, also when pictures come unevenly, and the bar doesn't flash
 { const { createFlight } = await import('./flight.js'), f = createFlight({ lat: 26, lon: -97.15 }, (e, n) => [e, -n], Date.UTC(2026, 11, 26)), s = f.s; f.toOrbit(); f.keep(s.n, s.b); let gas = 0, flips = 0, was = ''; for (let i = 0; i < 3600; i++) { const dt = (i % 3 + 1) / 120; f.step(dt, null); gas += s.rcs.busy * 68 * dt; if (s.rcs.mode !== was) flips++; was = s.rcs.mode; }
   check('the thrusters stay calm while the ship holds still', gas < 30 && flips < 3, Math.round(gas) + ' kg, ' + flips); }
+// the names of the stars: pick() in stars.js finds nothing in a tall window when the axes of the sky are not exactly of length 1
+{ const { createFlight } = await import('./flight.js'), { square, dot, len } = await import('./orbit.js'), f = createFlight({ lat: 26, lon: -97.15 }, (e, n) => [e * .99996, -n * .99996] /* as short as toXZ makes them */, Date.UTC(2026, 11, 26)); f.toOrbit(); const A = f.seen().A, e = square(f.sky.j2000.flatMap(v => [dot(v, A.x), dot(v, A.y), dot(v, A.z)])), v = [0, 3, 6].map(i => e.slice(i, i + 3)), off = Math.acos(Math.min(1, ...v.map(len)));
+  check('the sky of a flight is exactly square, so stars are found under the pointer', off < 1e-4 && Math.abs(dot(v[0], v[1])) + Math.abs(dot(v[0], v[2])) + Math.abs(dot(v[1], v[2])) < 1e-9 && /square\(M\.elements\)/.test(read('stars.js')), off.toFixed(6)); }
 // a saved preset stays that preset when a new setting is added later
 { const G = vm.runInNewContext('(' + line('const GFX').match(/const GFX = (\{.*?\}\s*\});/)[1] + ')'), keys = Object.keys(G.high).join(); check('all graphics presets have the same settings', Object.values(G).every(q => Object.keys(q).join() === keys)); }
 console.log(bad ? bad + ' failed' : 'All fine.'); process.exit(bad ? 1 : 0);
