@@ -7,3 +7,4 @@
 - After the page has loaded there must be no errors in the console.
 - The program is heavy on the graphics card and on memory. Run one test browser at a time, close it right afterwards, and check that there is free memory first.
 - Don't start the server on port 8417 or use the webcam unless asked. Test on another port.
+- `?phone` in the address shows the layout for phones and tablets on a PC, `?desktop` the desktop one on a phone. `node browser-check.mjs phone` checks that it starts; do that after a change to `phone.js`, `touch.js`, `touch.css`, or to a panel or key they use. Narrow the window for an upright phone. For the touch gestures, switch the browser's developer tools to a phone.

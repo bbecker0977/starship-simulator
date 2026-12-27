@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tile, VIIRS, WELD, NIGHT, CTX, MTREK, KAG, TREK } from './earth.js';
+import { tile, VIIRS, WELD, NIGHT, CTX, MTREK, KAG, TREK } from './earth.js'; import { PHONE } from './phone.js';
 // The orbit map gets sharper where you look: the planets are cut into squares, each of four smaller ones and so on, and only the ones on the screen are fetched, just as sharp as the screen can show.
 // They all lie on one large picture on the graphics card, and a small table says which square is where. Between two degrees of sharpness the picture is blended by distance, and a square that has just arrived is faded in, so nothing ever jumps
 const PX = 512, NX = 8, TAB = 32, MAXL = 12, ROWS = MAXL * 2;
@@ -19,7 +19,7 @@ export const LODGL = `uniform sampler2D tLa,tLp; uniform vec4 uLo; uniform float
         vec2 f=clamp(q-i,.5/${PX}.,1.-.5/${PX}.); vec3 c=textureLod(tLa,(vec2(mod(e.x,${NX}.),floor(e.x/${NX}.))+f)/uLo.xy,0.).rgb; float m=max(c.r,max(c.g,c.b)); k*=k*(3.-2.*k); col=mix(col,vec4(c,1.),k*e.w*(dark>0.?1.:smoothstep(.012,.05,m))); }
       return col; }`;
 export function createLod(renderer, M) {
-  const gl = renderer.getContext(), thin = renderer.extensions.has('WEBGL_compressed_texture_s3tc'), ny = thin ? 16 : 8, N = NX * ny, none = new THREE.DataTexture(new Uint8Array(4), 1, 1); none.needsUpdate = true;
+  const gl = renderer.getContext(), thin = renderer.extensions.has('WEBGL_compressed_texture_s3tc'), ny = thin ? 16 : PHONE ? 4 : 8, N = NX * ny, none = new THREE.DataTexture(new Uint8Array(4), 1, 1); none.needsUpdate = true;
   const data = new Float32Array(TAB * TAB * ROWS * 4), tab = new THREE.DataTexture(data, TAB, TAB * ROWS, THREE.RGBAFormat, THREE.FloatType); tab.minFilter = tab.magFilter = THREE.NearestFilter; tab.needsUpdate = true;
   Object.assign(M, { tLa: { value: none }, tLp: { value: tab }, uLo: { value: new THREE.Vector4(NX, ny, 0, 0) }, uLn: { value: 0 } });
   let atlas = null, slots = [], have = new Map(), bad = new Map(), busy = new Map(), gone = 0, planT = 0, need = [], body = -1, frame = 0, inbox = [], wait = new Map(), since = 0;
