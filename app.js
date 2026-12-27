@@ -737,7 +737,7 @@ function flySats(dt) {
 
 // ---------- scenes
 const ringMap = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 4096; const g = c.getContext('2d'); g.scale(2, 2); for (let y = 0; y < 15; y++) { const l = rr(200, 222) | 0; g.fillStyle = `rgb(${l},${l},${l + 3})`; g.fillRect(0, y * 136.6, 1024, 138); g.fillStyle = 'rgba(50,48,52,.6)'; g.fillRect(0, y * 136.6, 1024, 2); g.fillStyle = 'rgba(45,42,45,.35)'; for (let x = 10; x < 1024; x += 34) for (let k = 14; k < 130; k += 16) g.fillRect(x, y * 136.6 + k, 2, 4); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
-let fall = null, shake = 0, stDue = 0; const world = createWorld({ renderer, scene, cam, body, steel: { map: ringMap }, uHeat });
+let fall = null, shake = 0, stDue = 0; const world = createWorld({ renderer, scene, cam, body, steel: { map: ringMap }, uHeat }); world.land.load(renderer);
 fleet = createFleet(scene, world.depth); hot.add(fleet.group);
 const solid = createSolid({ world, radius, spine, walls, version: () => S.ship }); frosty(world.booster.children[0].material, 'position.y-35.3', frostB, 'y'); { const c = world.site.mats.cryo; frosty(c, 'position.y', { value: new THREE.Vector4(-9, 0, 0, -1) }, 'x'); const prev = c.onBeforeCompile; c.onBeforeCompile = function (s) { prev.call(this, s); s.uniforms.uFrost = frostLine; s.uniforms.uFrostK = { value: new THREE.Vector2(1, 1) }; }; c.customProgramCacheKey = () => 'cryo'; }
 // after the frost, which goes by each part's own height. Parts hanging straight on the ship fly off one by one in an explosion, so they stay separate
@@ -1746,8 +1746,8 @@ const AOC = createAO(renderer, scene, cam, { groups: () => [body, world.pad, wor
 // what the main picture needs from others: the surroundings for the steel, and the mirrored picture for the water
 function before() {
   surround(); poolOn = false; WU.uRk.value = 0; if (G.water < 2 || !P || P.mars) return; const floor = PAD.gy - P.alt - (world.land?.on && world.land.ready ? 1.3 : 0), up = cam.position.y - floor, far = Math.hypot(cam.position.x, cam.position.z), px = 60 / Math.hypot(far, up, P.alt - PAD.gy) / (2 * Math.tan(rad(cam.fov / 2))) * VH;
-  if (up < .5 || up > 9e3 || px < 5 || P.site && P.alt < 250 && far < 260) return; /* round the pads the land is dry: the mirrored ship would lie between it and the camera */ world.hardSmoke(); const cut = cutP[0].constant, arm = armClip[0].constant; cutP[0].constant = armClip[0].constant = 1e5;
-  try { pool.draw(G.water, floor, scene.children.filter(o => !o.isLight && (o.userData.screen || ![body, world.pad, world.booster, world.puffs.mesh, world.vapor.mesh].includes(o))), () => world.aim(P)); } finally { cutP[0].constant = cut; armClip[0].constant = arm; world.aim(P); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); } poolOn = WU.uRk.value > 0; WU.uRk.value = 0;
+  if (up < .5 || up > 9e3 || px < 5 || P.site && P.alt < 250 && far < 260) return; /* round the pads the land is dry: the mirrored ship would lie between it and the camera */ world.hardSmoke(); const cut = cutP[0].constant, arm = armClip[0].constant; cutP[0].constant = armClip[0].constant = 1e5; world.land.dip = true;
+  try { pool.draw(G.water, floor, scene.children.filter(o => !o.isLight && (o.userData.screen || ![body, world.pad, world.booster, world.puffs.mesh, world.vapor.mesh].includes(o))), () => world.aim(P)); } finally { world.land.dip = false; cutP[0].constant = cut; armClip[0].constant = arm; world.aim(P); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); } poolOn = WU.uRk.value > 0; WU.uRk.value = 0;
 }
 // the picture itself, with both and with the shade in the corners
 const fine = (rect, f) => { AOC.draw(P ? G.ao : 0, rect && [rect, VW, VH]); if (rect) port(rect); WU.uRk.value = +poolOn; try { f(); } finally { WU.uRk.value = 0; AOC.off(); } };

@@ -96,8 +96,6 @@ const OVER = HEAD + DEPTH + `out vec4 o; uniform sampler2D tC,tB; uniform float 
 const SHADE = HEAD + DEPTH + `out vec4 o; void main(){ vec3 d=normalize(uCam*vec3(vN*uR,-1.)); float t=land_(d); if(t>4e5) discard; vec2 e=kE(d)*t*uRad/(uRad+uH+t*d.y); float mid=mix(uC0.y,uC0.z,.3), up=max(uSun.y,.12), s=0.; for(int i=0;i<3;i++){ float y=mix(uC0.y,uC0.z,.14+.2*float(i)); s+=thick(vec3(e+kE(uSun)*y/up,y),y,0,clamp(log2(t/4e3),0.,4.)); }
     float low=smoothstep(.02,.2,uSun.y), sh=1.-exp(-s*2.6), far_=exp(-t/4.5e4), hz=(1.-exp(-t/3.4e4))*uC1.w*.85*exp(-uH/6e3); float k=1.-.58*sh*low*far_; float a=(1.-(1.-hz)*pow(k,1./2.2))*uVo; if(a<.003) discard;
     float day=smoothstep(-.14,.16,uSun.y); gl_FragDepth=dep(t*max(.35,1.-3./max(uH,3.1))*.996); o=vec4(pow(grey()*day,vec3(1./2.2))*hz*uVo,a); }`;
-// for reflections: the clouds in the direction d (axes of the scene), colour already multiplied by how much they cover
-export const CLOUDS_LOW = 'uniform sampler2D tDome; uniform float uDome; vec4 cloudsLow(vec3 d){ if(uDome<=0.) return vec4(0.); d=normalize(vec3(d.x,max(d.y,.004),d.z)); return texture2D(tDome,d.xz/(1.+d.y)*.5+.5)*uDome; }';
 
 export function createClouds(renderer, scene, U, WV) {
   const map = new THREE.DataTexture(chart(), N, N); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.minFilter = THREE.LinearMipmapLinearFilter; map.magFilter = THREE.LinearFilter; map.generateMipmaps = true; map.needsUpdate = true; const D = map.image.data;

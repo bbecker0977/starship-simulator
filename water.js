@@ -2,6 +2,8 @@ import * as THREE from 'three';
 // How water looks: waves, the sky and the Sun in them, and a mirrored picture of the ship, the tower and the smoke. WHERE there is water is decided by the ground that calls waterLook().
 // G.water: 0 = only a glint of the Sun, 1 = sky and waves, 2 to 4 = the mirrored picture too, sharper with every step
 export const WU = { uWq: { value: 1 }, uWi: { value: 3 }, uWp: { value: .001 }, tRf: { value: null }, uRm: { value: new THREE.Matrix4() }, uRe: { value: new THREE.Vector3() }, uRk: { value: 0 }, tDome: { value: null }, uDome: { value: 0 } };
+// for reflections: the clouds in the direction d (axes of the scene), colour already multiplied by how much they cover
+export const CLOUDS_LOW = 'uniform sampler2D tDome; uniform float uDome; vec4 cloudsLow(vec3 d){ if(uDome<=0.) return vec4(0.); d=normalize(vec3(d.x,max(d.y,.004),d.z)); return texture2D(tDome,d.xz/(1.+d.y)*.5+.5)*uDome; }';
 // Needs before it: NOISE, uSun, uW, uT, uAx and vec3 skyLow(vec3 direction), which gives the colour of the sky without the Sun.
 // e = metres east and north, X = the point as seen from the camera (scene axes), d = the way the eye looks, t = how far, base = the lit colour of the water itself, lit = 0 in the shade, calm = 1 for ponds and lagoons
 export const WATER = `
