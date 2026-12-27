@@ -54,7 +54,7 @@ html.phone :is(#rollP,#hangP) small,html.phone #rollP:not(.open)>:is(em,#rollU),
 html.phone #hangP{top:auto;bottom:calc(var(--foot,0px) + 66px);left:calc((100vw - var(--rail)) / 2);transform:translateX(-50%);animation:none;background:#05070be0}
 /* the side */
 html.phone #load{left:calc(var(--sl) + 8px);top:var(--side,140px);height:min(40vh,400px)} html.phone #trk{right:calc(var(--sr) + var(--rail) + 8px);top:var(--side,140px);zoom:1;transform:scale(.55);transform-origin:100% 0;animation:none}
-html.phone #bv #bvT{font-size:11px;padding:3px 7px;white-space:pre-wrap} html.phone #bvB button{padding:10px 8px} html.phone #bvX{padding:12px 11px} html.phone #bv[data-m=pip] #bvT{max-width:calc(100% - 46px)} html.phone #bvB [data-m=side],html.phone #bvB [data-m=stack]{display:none}
+html.phone #bv #bvT{font-size:11px;padding:3px 7px;white-space:pre-wrap} html.phone #bvB button{padding:10px 8px} html.phone #bvX{padding:12px 11px} html.phone #dGfx .row select{width:138px;min-width:0;flex:none} html.phone #bv[data-m=pip] #bvT{max-width:calc(100% - 46px)} html.phone #bvB [data-m=side],html.phone #bvB [data-m=stack]{display:none}
 /* the film: its graphics are drawn for a wide screen, so only their middle is shown here, big enough to read and to drag. Speed and height stand at the top instead */
 html.phone #ov{left:-134vw;right:auto;width:368vw;bottom:calc(var(--foot,0px) + 6px);transition:bottom .3s,opacity .3s} html.phone #ov .btn text{display:none} html.phone.hands #ov{opacity:0;visibility:hidden}
 /* what lies between the two thumbs: who flies, and how fast time runs. In the film the same, above the timeline */
