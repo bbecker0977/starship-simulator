@@ -151,7 +151,11 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - `moon.webp` and `mars.webp` are the wide pictures of `earth.js` at 2048 dots round (LRO wide camera, NASA/GSFC/ASU; Viking, NASA/JPL/USGS). They come with the page and are shown until the pictures from the servers are there.
 
 ## Starlink V3
-- Known: about 7 × 3.5 m folded. SpaceX has published no drawing. The rest is worked out from the two onboard cameras: the folded arms of the solar wings with coil springs at their hinges (`PACK` in `world.js`). How the wings are folded is a guess, marked as such there.
+One model in `starlink.js` serves every place: the stack in the bay, the satellites on their way out, and the pop-up camera view. `satcam.js` builds the close-up parts and hands them over (`shareFine`); outside they are drawn on the nearest three satellites (one on low graphics), the rest get the plain grade, and far ones a plate with its arrays. The simulator carries the production V3 of Flight 14, not the dummies of the earlier test flights.
+- From SpaceX: three phased arrays, four backhaul antennas, six lasers, arrays with about twice the power of V2, each stitched from four pieces of blanket 19 m long. No drawing and no overall size is published.
+- From pictures: outline, dishes at the corners on arms, one flat panel at the side, two arrays on diamond-shaped arms, light lines between dark blue squares (HEO's photo of 30 Sep 2026, about 60 m tip to tip by HEO's own figure). With 60 m the photo gives a body of about 7 × 3.5 m and arrays about 25 × 3.5 m. How that fits the 19 m pieces is not known.
+- Worked out from the two onboard cameras: the folded arms of the wings with coil springs at their hinges (`PACK`), and that nothing tall stands on the upper side in their view.
+- Guesses: how dishes, panel and arrays lie folded (they have to fit the 27 cm from one satellite to the next, itself a choice) and how they swing out, the boxes, looms and laser heads on the upper side, the fine pattern of the phased arrays, all thicknesses.
 
 ## Quick disconnects of the booster on the pad
 - Housings after close photos of Pad 2 (bare steel, sea-green sloping rear cover). How deep their shafts go is not known.
