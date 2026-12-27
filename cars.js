@@ -69,7 +69,7 @@ export function createCars({ fixed, depth }) {
       const z = new THREE.BufferGeometry(); z.setAttribute('position', new THREE.BufferAttribute(p, 3)); z.setAttribute('normal', new THREE.BufferAttribute(q, 3)); z.setAttribute('aC', new THREE.BufferAttribute(c, 4)); z.setAttribute('aI', sets[k][l].I); z.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o + ix, o + ix + ni * 2)), 1)); sets[k][l].m.geometry = z; g.dispose(); })); ready = true; seen = ''; }).catch(e => console.warn('No cars: ' + e.message));
   // soft dark patch under every car, and the pool of light in front of one that drives at night
   const spot = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = f((i + .5) / w * 2 - 1, (j + .5) / h) * 255, q = (j * w + i) * 4; d.data[q] = d.data[q + 1] = d.data[q + 2] = v; d.data[q + 3] = 255; } x.putImageData(d, 0, 0); return new THREE.CanvasTexture(c); };
-  const flat = (cap, map, o) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), fixed(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, ...map, ...o })), cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; group.add(m); return m; };
+  const flat = (cap, map, o) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), fixed(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, ...map, ...o })), cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.renderOrder = -1.8; group.add(m); return m; };      // before the clouds, or it shines through them
   const dirt = flat(500, { alphaMap: spot(32, 64, (x, y) => .62 * (1 - smooth(Math.abs(x), .45, 1)) * (1 - smooth(Math.abs(y * 2 - 1), .7, 1))) }, { color: 0x000000 }), pool = flat(64, { map: spot(64, 128, (x, y) => { const t = 1 - y, w = .3 + .6 * t; return smooth(t, .02, .16) * (1 - smooth(t, .3, 1)) * (1 - smooth(Math.abs(x) / w, .3, 1)); }) }, { color: 0xffe9c4, blending: THREE.AdditiveBlending });
   // from far away only the lights of a car can be seen at night
   const GN = 64 * 2, gp = new Float32Array(GN * 3), gd = new Float32Array(GN * 4), gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3).setUsage(THREE.DynamicDrawUsage)); gg.setAttribute('aD', new THREE.BufferAttribute(gd, 4).setUsage(THREE.DynamicDrawUsage));
@@ -86,7 +86,7 @@ void main(){ float r=length(gl_PointCoord-.5)*2.; vec3 c=vG*(exp(-r*r*5.)-.0067)
 #endif
 #endif
 #include <colorspace_fragment>
-}` })); glow.frustumCulled = false; glow.visible = false; group.add(glow);
+}` })); glow.frustumCulled = false; glow.renderOrder = -1.7; glow.visible = false; group.add(glow);
 
   // ---------- who stands where. g: 0 always there, 1 stands inside the closed zone and is gone during a launch, 2 belongs to the roadblock, 3 drives
   const all = [], Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), q = new THREE.Quaternion();

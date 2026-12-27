@@ -8,7 +8,7 @@ export const GROUPS = [
   { when: 'roll', name: 'Rollout', keys: [['W A S D', 'Drive and turn'], ['Q E', 'Sideways'], ['↑ ↓', 'Deck up / down'], ['Enter', 'Drives itself'], ['Space', 'Stop'], [', .', 'Slower / faster']] },
   { when: 'free', name: 'Free camera', keys: [['W A S D', 'Move'], ['Space', 'Up'], ['C', 'Down'], ['Shift', 'Faster (hold)'], ['7', 'Leave it']] },
   { when: 'any', name: 'Pictures', keys: [['C', 'All cameras in a window'], ['[ ]', 'Previous / next view'], ['O', 'Reset the view'], ['Alt+drag', 'Roll the view'], ['Alt+double-click', 'Level it again'], ['V', 'Whole ship'], ['K', 'Save this view'], ['7', 'Free camera'], ['8', 'Inside the tanks and bay'], ['9', 'See-through hull'], ['0', 'Booster picture layout'], ['I', 'Orbit tracker'], ['U', 'Webcast graphics'], ['H', 'Hide everything but the picture'], ['/', 'This list in a window']] },
-  { when: 'any', name: 'Ship', keys: [['Z', 'Engines on'], ['X', 'Engines off'], ['P', 'Launch Starlinks (hold)'], ['Shift+P', 'Clear the Starlinks'], ['Shift+S', 'Slip off the pins'], ['Shift+B', 'Explode'], ['Y', 'Call the grackles']] },
+  { when: 'any', name: 'Ship', keys: [['Z', 'Engines on'], ['X', 'Engines off'], ['6', 'Test the water deluge'], ['P', 'Launch Starlinks (hold)'], ['Shift+P', 'Clear the Starlinks'], ['Shift+S', 'Slip off the pins'], ['Shift+B', 'Explode'], ['Y', 'Call the grackles']] },
   { when: 'any', name: 'Avatar', keys: [['Shift+N', 'Face and movement on / off'], ['R', 'Re-centre my head', 1], ['Shift+X', 'Sneeze', 1], ['Shift+C', 'Skirt censor', 1]] },
 ];
 // other places show a key by the name it has in this list, never by a copy of it: keyOf('See-through hull') is '9'. test.mjs checks that the names exist
