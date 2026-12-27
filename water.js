@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { small } from './surface.js';
 // How water looks: waves, the sky and the Sun in them, and a mirrored picture of the ship, the tower and the smoke. WHERE there is water is decided by the ground that calls waterLook().
 // G.water: 0 = only a glint of the Sun, 1 = sky and waves, 2 to 4 = the mirrored picture too, sharper with every step
 export const WU = { uWq: { value: 1 }, uWi: { value: 3 }, uWp: { value: .001 }, tRf: { value: null }, uRm: { value: new THREE.Matrix4() }, uRe: { value: new THREE.Vector3() }, uRk: { value: 0 }, tDome: { value: null }, uDome: { value: 0 } };
@@ -25,6 +26,7 @@ vec3 waterLook(vec2 e, vec3 X, vec3 d, float t, vec3 base, float lit, float calm
 export function createMirror(renderer, scene, cam) {
   let tex = null, n = 0; const M = new THREE.Matrix4(), V = new THREE.Matrix4(), x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(), q = new THREE.Vector4(), pl = new THREE.Plane(), nm = new THREE.Matrix3(), buf = new THREE.Vector2(), UP = new THREE.Vector3(0, 1, 0), S = [0, 0, .3, .55, 1];
   const drop = () => { tex?.dispose(); tex = null; WU.tRf.value = null; WU.uRk.value = 0; };
+  const tiny = []; let isTiny; const seek = o => { if (!o.visible || o.isLight) return; if (o.isMesh && !o.children.length && isTiny(o)) { tiny.push(o); o.visible = false; return; } for (const c of o.children) seek(c); };
   return { drop,
     // floor = height of the water in the scene, hide = what is left out, aim = tells the smoke where the camera is
     draw(level, floor, hide, aim) {
@@ -34,8 +36,8 @@ export function createMirror(renderer, scene, cam) {
       cam.matrixWorld.extractBasis(x, y, z); x.set(-x.x, x.y, -x.z); y.y *= -1; z.y *= -1; y.normalize(); z.normalize(); x.crossVectors(y, z); V.makeBasis(x, y, z); cam.position.y = 2 * floor - p0.y; cam.quaternion.setFromRotationMatrix(V); cam.updateMatrixWorld(); WU.uRm.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); WU.uRe.value.copy(p0);
       // everything below the water is cut off by tilting the near plane of the camera into its surface (Lengyel)
       pl.setFromNormalAndCoplanarPoint(UP, x.set(0, floor + .02, 0)).applyMatrix4(cam.matrixWorldInverse, nm.getNormalMatrix(cam.matrixWorldInverse)); const e = cam.projectionMatrix.elements; M.copy(cam.projectionMatrix); q.set((Math.sign(pl.normal.x) + e[8]) / e[0], (Math.sign(pl.normal.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); const f = 2 / (pl.normal.x * q.x + pl.normal.y * q.y + pl.normal.z * q.z + pl.constant * q.w); e[2] = pl.normal.x * f; e[6] = pl.normal.y * f; e[10] = pl.normal.z * f + 1; e[14] = pl.constant * f; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      for (const o of hide) o.visible = false; renderer.shadowMap.needsUpdate = false; scene.background = null; aim(); renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true);
+      for (const o of hide) o.visible = false; isTiny = small(cam, h, 3); seek(scene); /* specks that the waves blur away anyway */ renderer.shadowMap.needsUpdate = false; scene.background = null; aim(); renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true);
       try { renderer.render(scene, cam); renderer.copyFramebufferToTexture(tex); { const gl = renderer.getContext(); renderer.state.bindTexture(gl.TEXTURE_2D, renderer.properties.get(tex).__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); renderer.state.unbindTexture(); } /* three doesn't make the smaller copies after a copy, and a rough sea reads only those */ WU.tRf.value = tex; WU.uRk.value = 1; }
-      finally { hide.forEach((o, i) => { o.visible = was[i]; }); renderer.shadowMap.needsUpdate = sh; scene.background = bg; cam.position.copy(p0); cam.quaternion.copy(q0); cam.projectionMatrix.copy(M); cam.projectionMatrixInverse.copy(M).invert(); cam.updateMatrixWorld(); cam.matrixAutoUpdate = auto; renderer.setScissorTest(sc); }
+      finally { for (const o of tiny) o.visible = true; tiny.length = 0; hide.forEach((o, i) => { o.visible = was[i]; }); renderer.shadowMap.needsUpdate = sh; scene.background = bg; cam.position.copy(p0); cam.quaternion.copy(q0); cam.projectionMatrix.copy(M); cam.projectionMatrixInverse.copy(M).invert(); cam.updateMatrixWorld(); cam.matrixAutoUpdate = auto; renderer.setScissorTest(sc); }
     } };
 }

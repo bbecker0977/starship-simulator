@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createRelief, RELIEF } from './relief.js';
-import { thrift } from './phone.js'; import { WU, WATER, CLOUDS_LOW } from './water.js';
+import { picture as unpack } from './picture.js';
+import { WU, WATER, CLOUDS_LOW } from './water.js'; import { thrift } from './phone.js';
 // the sky as water sees it, for the painted ground here and for land.js
 export const SKYLOW = `${CLOUDS_LOW}
   vec3 skyLow(vec3 r){ float day=smoothstep(-.14,.16,uSun.y), low=smoothstep(.42,.02,abs(uSun.y))*day; vec2 dh=r.xz/max(length(r.xz),1e-4), sh=uSun.xz/max(length(uSun.xz),1e-4); vec3 hz=mix(vec3(.70,.80,.90),vec3(1.,.55,.24),low*(.25+.6*pow(max(dot(dh,sh),0.),3.))), lo=mix(hz,vec3(.13,.32,.66),pow(clamp(asin(clamp(r.y,0.,1.))*1.15,0.,1.),.5)); vec2 cp=r.xz/(r.y+.10)*1.15+uWo; lo=mix(lo,mix(vec3(.80,.83,.88),vec3(.20,.22,.25),uW.y),uW.x>.01?max(smoothstep(.80-.62*uW.x,.98-.50*uW.x,fbm(cp)),smoothstep(.90,1.,uW.x))*(1.-uDome):0.); lo=mix(lo,uF.rgb,clamp(uF.a*6.,0.,1.)*exp(-r.y*5.)); lo=lo*day; vec4 cl=cloudsLow(r); lo=lo*(1.-cl.a)+cl.rgb; return lo+uW.z*vec3(.35,.40,.50)+vec3(.0008,.001,.002); }`;
@@ -263,8 +264,8 @@ export function createSky(renderer) {
   let earth = null, red = null, redB = null, grey = null; const st = { loaded: 0, failed: 0 };
   const inn = (vec, i) => { let k = 0; const f = () => { k = Math.min(1, k + .05); if (i < 0) vec.value = k; else vec.value.setComponent(i, k); if (k < 1) setTimeout(f, 30); }; f(); };
   // The Moon and Mars at once, from two small pictures that come with the page (made from the wide ones below, 2048 dots round), until the wide ones are here
-  const seeds = {}, early = k => seeds[k] ??= (() => { const im = new Image(), q = { im, here: false }; im.src = k + '.webp'; q.ok = im.decode().then(() => { q.here = true; }, () => {}); return q; })();
-  const sow = (k, u, vec, i) => { const s = early(k), put = () => { if (!s.here || u.value !== blank) return; const t = new THREE.Texture(s.im); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = an; t.seed = true; t.needsUpdate = true; u.value = t; if (i < 0) vec.value = 1; else vec.value.setComponent(i, 1); }; if (s.here) put(); else s.ok.then(put); };
+  const seeds = {}, early = k => seeds[k] ??= (() => { const q = { t: null }; q.ok = unpack(k + '.webp').then(t => { t.anisotropy = an; t.seed = true; q.t = t; }, () => {}); return q; })();
+  const sow = (k, u, vec, i) => { const s = early(k), put = () => { if (!s.t || u.value !== blank) return; u.value = s.t; if (i < 0) vec.value = 1; else vec.value.setComponent(i, 1); }; if (s.t) put(); else s.ok.then(put); };
   const go = async (get, u, vec, i) => { for (let n = 0; ; n++) try { const t = await get(), old = u.value; u.value = t; if (old.seed) old.dispose(); else inn(vec, i); st.loaded++; return; } catch (e) { if (n === 3) { st.failed++; console.warn('Ground picture not available', e.message); } await new Promise(r => setTimeout(r, Math.min(n < 7 ? 60000 : 900000, 4000 * 2 ** n))); } };
   // Two sharp windows follow the ship: a wide one that reaches the horizon and a finer one below it. When the ship nears the edge of one, the next is fetched ahead of it
   const wins = [['tX', 'bX', 'y', 'uMX'], ['tY', 'bY', 'z', 'uMY'], ['tK', 'bK', 'w', 'uMK']].map(([t, b, k, m]) => ({ t, b, k, m, grow: 1, x: 0, y: 0, spec: '', busy: false, next: null, mars: null, fail: 0 })); let kag = false, low = false, v0 = null, vx = 0, vy = 0, glob = null, lvl = 0;
