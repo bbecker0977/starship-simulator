@@ -1,7 +1,7 @@
 # Accuracy: models, physics, sound
 
 - Model things from what can be seen: photos, footage, published figures. Don't invent internals. Where nothing is documented an estimate is fine, but say so in a comment and to the owner.
-- Recordings and photos are reference only. Never put them, or sounds cut from them, in the project. All clips in `snd/` were generated.
+- Recordings and photos are reference only. Never put them, or sounds cut from them, in the project. All clips in `snd/` were generated, except the thunder: the owner asked for real recordings there, and only free ones (CC0) may be used, listed in `snd/README.md`.
 - Physical effects follow physical causes. Example: shock waves show only above Mach 1, change shape with Mach number, and depend on the air's humidity.
 
 ## Liquid in the tanks
@@ -131,6 +131,8 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - Full tanks last 57 seconds here, as in the longest tests. A launch then takes about 425,000 gallons; SpaceX's environmental papers, as quoted in the film, name 422,000 at most. The speeds in the pipes (15.6 and 9.6 m/s) follow from volume and width.
 - Estimated: the places of the bends (give or take 3 m, read off RGV Aerial's photos of the open dig), the depths in between, where the pipe of the deck crosses the other two, how high the tanks stand, the short outlets under them, and the last metres: two pipes under the steel of the flame bucket, one along its ridge, and the riser that joins the square of pipes round the deck along the outside of the wall.
 - The bubbles and foam that travel along the pipes are there to show the flow, at its real speed. Nobody has seen how much air the real water carries.
+- The gas side, from the same two films and "The Absurd Complexity" (7:01 to 11:01, 19:20, 58:44): every group of tanks has its own generators (four for the flame bucket, two for the ridge, three for the deck), its own main, partly buried, its own relief stacks, a riser and its own header on top of the tanks. The groups aren't joined, so the gaps between the mains are meant. Flame bucket and deck have four relief stacks, the ridge three, and each group a small raised vent for filling. The two stacks between the nitrogen tanks bleed those tanks. The 13-port filling station leads to three pumps under the first tank.
+- Estimated on the gas side: where exactly the mains go into the ground, where relief stacks and risers stand, all diameters, which line on the rack carries what, how the gas bottles join the nitrogen tanks, and that the rack goes underground towards the tank farm at its east end. The pumps feed the first group directly here; the real ones go through a four-way valve.
 - After a run the tanks fill again within a minute; the real pumps need about an hour and a half. The gas tanks stay solid, and the view ends in the pipes of the flame bucket and round the deck.
 
 ## Tank farm and buildings
@@ -191,6 +193,16 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - **Booster V1, V2**: near the top, catch pin left of the middle at the bottom, grid fin standing up at the right, engines at the far left. Solved from a frame of Flight 5 (T+2:34) after the pins were moved; the lens is 90 degrees here. The solution would like to sit even higher, on the ring, but the ring is thrown off.
 - **Down past the Raptors**: bells hang from the top edge, the ground is below.
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
+
+## Clouds and weather
+- The clouds are volumes between a base and a top. The heights follow the usual ones for each kind of cloud and are chosen by eye, not taken from a forecast or a measurement: small fair-weather clouds, a closed grey layer, a deep storm cloud, and ice clouds as one thin sheet at 9.4 km (`WEATHER` in `fx.js`).
+- They drift the way the wind blows, over the real ground: 8 m/s plus 1.1 times the wind at the pad, 60 at most, because it blows harder up there (about 10 m/s in clear weather, 26 in a thunderstorm). A second, wider pattern that thickens and thins them drifts at about half that speed, so clouds grow and dissolve on their way. Where each cloud stands is made up, and different every time; the start is chosen so that the launch site has clouds.
+- Lightning: about one flash in four strikes the ground, the others run between the clouds or only light them up from inside. Strikes are 1 to 7 km away.
+- Thunder is real: five clips cut from free storm recordings (`snd/README.md`). The nearer strikes use the ones that crack, those beyond 2.6 km the long rolls. It arrives as late as sound needs, 3 seconds for each kilometre, and is far softer than the real thing on purpose.
+- The tornado of the absurd sideways storm (`tornado.js`) comes in five shapes: cone, stovepipe, wedge, rope and trunk, about 30 to 420 m wide at the ground. It moves at 12 m/s. A bit more than half of them stay about 1.5 km or more from the pad; the others pass closer, some of them between the launch site and the production site. None ever touches either site (`KEEP`), on purpose: nothing here can be destroyed by one. The clouds close up and sink towards it first (`hang`), then it takes 28 seconds to come down, stays for 2.5 to 4 minutes and takes 45 to die, thin and crooked as real ones do. Over water it throws up spray, over land dust in the color of the ground (`MAP`, read off a Landsat picture; `world.land.at` is asked too where it exists). Sizes and times by eye.
+- The rain of that storm falls at least 8 degrees below level.
+- A change of weather takes 40 seconds of real time (`CHANGE` in `fx.js`): real weather needs far longer. Clouds come first, then wind and darkness, rain last; clearing up runs the other way round.
+- From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud.
 
 ## Light and water
 - Ship and booster have the same satin steel: roughness about .30 for both, equally bright. A close-up of the joint between them ("Space X booster Full Stack", Wikimedia Commons) shows no difference in finish. The number itself is judged by eye from how wide the Sun's streak is on the booster in "Starship full stack with Jeep" there; SpaceX has published no figure.

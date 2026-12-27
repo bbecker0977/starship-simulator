@@ -16,6 +16,8 @@ State worth knowing in `app.js`:
 ## Files
 | Files | What they do |
 |---|---|
+| `clouds` | The clouds as volumes, their shadows, and how they look to other cameras. What the weather is right now is worked out in `createWeather` (`fx.js`) |
+| `tornado` | The tornado of the absurd sideways storm |
 | `world`, `earth`, `site`, `oldpad`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
 | `land` | The land around both sites as a model: ground, water, surf, grass, brush. Where everything stands comes from `land.bin`. `world.land.at(x, z)` gives the height of the ground |
 | `grain` | The grain of all ground: two repeating pictures (close by, and patches for further off), painted once at the start. `dress(material)` gives it to a painted sheet, `land.js` uses it directly |
