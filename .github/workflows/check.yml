@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: check-${{ github.ref }}
+  # with the kind of event: the check of a pull request that has just been merged counts as main too, and would push the publishing run aside
+  group: check-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   quick:
