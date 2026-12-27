@@ -7,7 +7,7 @@ State worth knowing in `app.js`:
 |---|---|
 | `S` | Saved settings (`localStorage.starship3`); `S.gfx`, also called `G`, holds the graphics settings |
 | `fly` | Second of the mission film, −1 when it isn't running. `after` = it has ended |
-| `sim` | The hand-flown flight; `sim.s` is its state |
+| `sim` | The hand-flown flight; `sim.s` is its state. The Orbit scene is one too, with `sim.calm` set until somebody takes control |
 | `fall.game` | The landing game |
 | `ctl` | Manual control taken during the film |
 | `P` | What the main vehicle does right now: `alt` in m, `v` in **km/h**, `flow` = where the air blows to, `boost` = the full stack, `heavy` = the booster alone, `mars` = 1 for Mars and 2 for the Moon |
@@ -17,7 +17,7 @@ State worth knowing in `app.js`:
 | Files | What they do |
 |---|---|
 | `world`, `earth`, `site`, `oldpad`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
-| `flight`, `orbit`, `rendezvous`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
+| `flight`, `orbit`, `rendezvous`, `refuel`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, refueling as a film in the Orbit scene, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam` | Other vehicles and models |
 | `ram` | Collisions between the two transporters on the road |
