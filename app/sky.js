@@ -5,7 +5,7 @@ import { createStars } from '../stars.js';
 import { createVisit } from '../visit.js';
 import { createHeavens, BODY } from '../orbit.js';
 import { PHONE } from '../phone.js';
-import { P, menu, $, clamp, msg, renderer, scene, cam, body, world, snd, paint, freeKeys, roomNow, plasma, bare, mapOn, sayVisit, tanker, BV, dip,
+import { P, menu, $, clamp, msg, renderer, scene, cam, body, world, snd, paint, freeKeys, roomNow, plasma, bare, mapOn, sayVisit, FC, freeLook, tanker, BV, dip,
   fine, wallSel, VW, VH } from '../app.js';
 export { stars, skyOf, starTip, went, visit };
 
@@ -18,13 +18,13 @@ function skyOf(o) {
 }
 // the name of what the pointer rests on. It goes with everything else on H, and never shows for something behind the vehicle or below the horizon
 const starTip = (() => {
-  const el = $('star'), c = $('c'), at = { x: 0, y: 0, on: false, t: 0 }, ray = new THREE.Ray(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(); let next = 0, told = false, key = '', now = null, held = null, where2 = [0, 0];
+  const el = $('star'), c = $('c'), at = { x: 0, y: 0, on: false, t: 0 }, ray = new THREE.Ray(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(); let next = 0, told = false, aimed = false, key = '', now = null, held = null, where2 = [0, 0];
   const go = (e, on) => { if (e.clientX !== at.x || e.clientY !== at.y) at.t = performance.now(); at.x = e.clientX; at.y = e.clientY; at.on = on; next = 0; };
   c.addEventListener('pointermove', e => go(e, !e.buttons)); c.addEventListener('pointerdown', e => { at.x0 = e.clientX; at.y0 = e.clientY; held = e.button || menu || e.pointerType !== 'mouse' && (PHONE /* there the label is the button */ || Math.hypot(e.clientX - where2[0], e.clientY - where2[1]) > 40 /* a finger does not hover: the first touch names it, the second one must be on it */) ? null : now; at.on = false; next = 0; }); c.addEventListener('pointerup', e => { const still = Math.hypot(e.clientX - at.x0, e.clientY - at.y0) < 8; go(e, still); if (still && held && !sayVisit()) visit.open(held, cam); held = null; }); c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { at.on = false; next = 0; } });
   if (PHONE) el.lastElementChild.addEventListener('click', () => { if (now && !sayVisit()) visit.open(now, cam); });
   const behind = (o, y0, y1, r, z = 0) => { if (!o.visible) return false; o.localToWorld(a.set(0, y0, z)); o.localToWorld(b.set(0, y1, z)); return ray.distanceSqToSegment(a, b) < r * r; };
-  return () => {
-    const n = performance.now(); if (n < next) return; next = n + 50; const free = stars.ready && P?.sky && stars.group.visible && !bare() && !mapOn() && !roomNow() && !BV.r?.swap && !wallSel(); let q = null;
+  const show = () => {
+    const n = performance.now(); if (document.pointerLockElement === c) { /* the free camera holds the mouse: it points at the middle */ at.x = innerWidth / 2; at.y = innerHeight / 2; at.t = FC.turned; at.on = aimed = true; } else if (aimed) aimed = at.on = false; if (n < next) return; next = n + 50; const free = stars.ready && P?.sky && stars.group.visible && !bare() && !mapOn() && !roomNow() && !BV.r?.swap && !wallSel(); let q = null;
     if (free && !told && P.alt > 1e5 && !$('msg').textContent) { told = true; msg('Point at a star, planet or galaxy to see its name.'); }
     if (free && at.on) { const k = Math.min(innerWidth / VW, innerHeight / VH), w = VW * k, h = VH * k, R = world.U.uR.value, x = (at.x - (innerWidth - w) / 2) / w * 2 - 1, y = 1 - (at.y - (innerHeight - h) / 2) / h * 2, tol = 16 * 2 * R.y / h; cam.getWorldPosition(ray.origin); d.set(x * R.x, y * R.y, -1).normalize().transformDirection(cam.matrixWorld); ray.direction.copy(d);
       if (!behind(body, 0, 50, 5) && !behind(tanker.g, 0, 50, 5) && !behind(world.booster, -72, 0, 5) && !(P.alt < 5e3 && !P.mars && behind(world.pad, 0, 146, 7, REACH))) q = stars.pick(d, tol, P, n - at.t > 600); if (q && world.clouds.veil(q.at) > .5) q = null;
@@ -36,6 +36,7 @@ const starTip = (() => {
       let px, py, least = 1 / 0; for (const [x, y] of [[sx + 24, sy - 14], [sx - 24 - w, sy - 14], [sx - w / 2, sy + 22], [sx - w / 2, sy - 22 - h], [sx + 24, sy + 22], [sx + 24, sy - 22 - h], [sx - 24 - w, sy - 22 - h], [sx + 24, sy - 160], [sx - 24 - w, sy - 160], [W, sy - 14], [0, sy - 14], ...(PHONE ? [80, 130, 180, 230].flatMap(y => [[sx + 24, y], [sx - 24 - w, y]]) : [])]) { const X = clamp(x, 8, Math.max(8, W - 8 - w)), Y = clamp(y, 8, Math.max(8, H - 8 - h)); let c = X < sx + 14 && X + w > sx - 14 && Y < sy + 14 && Y + h > sy - 14 ? 900 : 0; for (const r of taken) c += Math.max(0, Math.min(X + w, r[2]) - Math.max(X, r[0])) * Math.max(0, Math.min(Y + h, r[3]) - Math.max(Y, r[1])); if (c < least - 1) { least = c; px = X; py = Y; } }
       p.style.left = (px - sx).toFixed(1) + 'px'; p.style.top = (py - sy).toFixed(1) + 'px'; } now = q; $('c').style.cursor = q && (q.star != null || q.deep || q.world) ? 'pointer' : ''; el.classList.toggle('on', !!q);
   };
+  show.click = () => { if (now && !sayVisit()) visit.open(now, cam); }; return show;
 })(), qI = new THREE.Quaternion();
 // a visit to a star (visit.js): meanwhile the flight stands still, because step() isn't called
 const went = { star: 0, photo: 0, world: '' }, visit = createVisit({ renderer, stars, host: $('visit'), size: () => [VW, VH], say: msg, onSee: (k, id) => k === 'world' ? went.world = id : went[k]++, ship: (() => {
@@ -44,4 +45,4 @@ const went = { star: 0, photo: 0, world: '' }, visit = createVisit({ renderer, s
   return { keep() { if (!P?.sky) return null; was = { p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov, a: cam.aspect }; const id = P.mars === 2 ? 'Moon' : P.mars ? 'Mars' : 'Earth', S = stars.where('Sun', P.sky); return { id, R: BODY[{ Moon: 1, Mars: 2, Earth: 0 }[id]].R, h: world.U.uH.value, sun: S.d, days: S.days }; },
     draw(q, tan, f, L) { cam.position.copy(was.p).addScaledVector(f, L); cam.quaternion.copy(q); cam.fov = 2 * Math.atan(tan) * 180 / Math.PI; cam.aspect = VW / VH; put(); renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); if (P) plasma(); /* worked out on the screen, for this very camera */ dip(); world.softSmoke(); fine(null, () => paint('m')); world.hardSmoke(); },
     back() { if (!was) return; cam.position.copy(was.p); cam.quaternion.copy(was.q); cam.fov = was.fov; cam.aspect = was.a; was = null; put(); } };
-})(), onOpen: () => { freeKeys(); snd.park(true); }, onClose: () => snd.park(false) });
+})(), onOpen: () => { freeKeys(); freeLook(false); snd.park(true); }, onClose: () => { FC.till = performance.now() + 2500; snd.park(false); } });
