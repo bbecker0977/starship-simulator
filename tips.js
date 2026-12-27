@@ -14,7 +14,6 @@ export const TIPS = [
   { id: 'skip', text: '{k:Skip 10 seconds} skip 10 seconds, and {k:Slower / faster} make the flight slower or faster.', for: 3, when: w => w.fly > 114 && w.fly < 148 },
   { id: 'booster', text: 'Now bring a booster home yourself. {k:Booster catch} starts the catch.', go: 'booster', say: 'Catch a booster', for: 3, when: w => w.after || w.caught },
   { id: 'sats', text: 'Hold {k:Launch Starlinks (hold)} to send Starlinks out of the payload bay.', go: '#bSat', gate: 'bSat', say: 'Launch one', for: 12, when: w => w.scene === 'orbit' && w.stand, had: w => w.sats && w.stand },
-  { id: 'stars', text: 'Point at a star or a planet to see what it is and how far away.', for: 25, when: w => w.space, had: (w, t) => t.named },
   { id: 'fuel', text: 'Press {k:Load propellant} to fill the tanks, and watch the frost grow on the hull.', go: 'fuel', say: 'Fill the tanks', for: 20, when: w => w.scene === 'pad' && w.stand, had: w => w.fuel && w.stand },
   { id: 'birds', text: 'Press {k:Call the grackles} to call the grackles. They like to sit on the ship.', go: '#bCall', gate: 'bCall', say: 'Call them', for: 20, when: w => w.scene === 'caught' && w.stand },
   { id: 'weather', text: 'The weather is yours too. Under {b:#menu [data-m=wx]} there is even an “{b:#m_wx [data-w=extreme]}”.', go: 'weather', say: 'Change the weather', for: 45, when: w => w.scene === 'pad' && w.stand, had: w => w.wx !== 'clear' },
@@ -25,7 +24,7 @@ const KEY = 'starshipTips', load = () => { try { const o = JSON.parse(localStora
 export const nameOf = s => { const e = document.querySelector(s); return e ? [...e.childNodes].filter(n => n.nodeName !== 'KBD').map(n => n.textContent).join('').trim() : ''; };      // what is written on a button, without its key
 export const write = (box, text) => box.replaceChildren(...text.split(/(\{[kb]:[^}]+\})/).filter(Boolean).flatMap(p => { const m = p.match(/^\{([kb]):(.+)\}$/); if (!m) return [p]; if (m[1] === 'b') return [nameOf(m[2])]; const s = document.createElement('span'); s.className = 'caps'; s.append(...caps(keyOf(m[2]))); return [s]; }));
 // everything a tip must not lie on
-const BUSY = '#sim,#land,#rollP,#hangP,#hangS,#trk,#bv,#navB,#ov,#load,#coach,#cnt,#simBig,#top>*,#pace,#msg:not(.gone):not(:empty),#map>*,#inHud,#slipm,#teach,.keepClear';
+const BUSY = '#sim,#orbP,#land,#rollP,#hangP,#hangS,#trk,#bv,#navB,#ov,#load,#coach,#cnt,#simBig,#top>*,#pace,#msg:not(.gone):not(:empty),#map>*,#inHud,#slipm,#teach,.keepClear';
 const CSS = `.caps{display:inline-flex;gap:3px;vertical-align:baseline} .caps kbd{font:inherit;font-size:.86em;line-height:1.25;margin:0;color:#fff;background:#222a37;box-shadow:inset 0 -2px #0006,0 0 0 1px #ffffff24;padding:2px 7px 3px;min-width:10px;text-align:center}
 #tip{position:fixed;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(400px,calc(100vw - 48px));background:#05070be6;border-left:3px solid #6fb4ff;padding:13px 18px 12px;line-height:1.45;opacity:0;visibility:hidden;translate:0 18px;transition:opacity .45s,translate .7s var(--soft),left .6s var(--soft),top .6s var(--soft),visibility 0s .45s} #tip.on{opacity:1;visibility:visible;translate:none;transition-delay:0s}
 #tip p{margin:0} #tip div{display:flex;align-items:center;gap:8px 18px;margin-top:10px;font-size:15px} #tip button{color:#ffffffa8;padding:5px 0} #tip button:hover{color:#fff} #tip #tipGo{background:#fff;color:#0b0e13;padding:6px 14px} #tip #tipGo:hover{background:#dfe6f0} #tipGo[hidden]{display:none}`;
@@ -33,7 +32,7 @@ export function createTips({ look, why, act, changed }) {
   const mem = load(), save = () => { try { localStorage[KEY] = JSON.stringify(mem); } catch {} }, seen = id => { if (!mem.seen.includes(id)) { mem.seen.push(id); save(); } };
   const css = document.createElement('style'); css.textContent = CSS; document.head.append(css);
   const box = document.createElement('div'), p = document.createElement('p'), row = document.createElement('div'), btn = (id, t, f) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = f; row.append(b); return b; }; box.id = 'tip'; box.setAttribute('role', 'status'); box.append(p, row); document.body.append(box);
-  let now = null, age = 0, wait = FIRST, frames = null, over = false; const since = {}, t = { fps: 0, turns: 0, zoomed: false, named: false }; let zoomAt = -1e9;
+  let now = null, age = 0, wait = FIRST, frames = null, over = false; const since = {}, t = { fps: 0, turns: 0, zoomed: false }; let zoomAt = -1e9;
   const hide = () => { box.classList.remove('on'); box.inert = true; now = null; }, done = () => { if (now) seen(now.id); wait = GAP; hide(); }; box.inert = true;
   const go = btn('tipGo', '', () => { const n = now; done(); if (n?.go[0] === '#') document.querySelector(n.go)?.click(); else act[n?.go]?.(); }); btn('tipX', 'Got it', done); btn('tipOff', 'No more tips', () => { done(); api.on = false; });
   box.onpointerenter = () => { over = true; }; box.onpointerleave = () => { over = false; };
@@ -46,7 +45,7 @@ export function createTips({ look, why, act, changed }) {
   const c = document.getElementById('c'); addEventListener('wheel', e => { if (e.target === c && e.deltaY < 0) zoomAt = performance.now(); }, { passive: true }); let from = null; c.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; }); addEventListener('pointerup', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 60) t.turns++; from = null; });
   const tick = dt => {
     if (mem.off || document.hidden) { if (now) hide(); frames = null; return; } const w = look();
-    if (frames != null && dt < 2) t.fps = t.fps ? t.fps + ((w.frames - frames) / dt - t.fps) * .15 : (w.frames - frames) / dt; frames = w.frames; t.zoomed = performance.now() - zoomAt < 12e3; if (document.querySelector('#star.on')) t.named = true;
+    if (frames != null && dt < 2) t.fps = t.fps ? t.fps + ((w.frames - frames) / dt - t.fps) * .15 : (w.frames - frames) / dt; frames = w.frames; t.zoomed = performance.now() - zoomAt < 12e3;
     for (const n of TIPS) if (n.had?.(w, t) && !mem.seen.includes(n.id)) { if (now === n) { done(); wait = GAP / 2; } else seen(n.id); }
     if (now) { age += over ? 0 : dt; if (!w.quiet) { if (age > READ) done(); else { wait = GAP / 3; hide(); } } else if (age > STAY) done(); else { const s = spot(); if (!s) { if (age > READ) done(); else hide(); } else if (Math.abs(s[0] - box.offsetLeft) + Math.abs(s[1] - box.offsetTop) > 14) put(s); } return; }
     for (const n of TIPS) since[n.id] = w.quiet && !mem.seen.includes(n.id) && n.when(w, t) && !(n.gate && why(n.gate)) ? (since[n.id] || 0) + dt : 0;
