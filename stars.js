@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { square } from './orbit.js';
 // The real night sky: every star the eye can see, the brighter galaxies, nebulae and clusters, the Milky Way and the planets, each where it stands on the day of the flight.
 // Stars: HYG database (David Nash, CC BY-SA 4.0). Galaxies, nebulae, clusters: OpenNGC (Mattia Verga, CC BY-SA 4.0). Milky Way: NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020, from Gaia DR2 (ESA/Gaia/DPAC).
 // stars.json and milkyway.webp are made from those by tools/sky/make.mjs.
@@ -45,7 +45,7 @@ export function createStars(scene, U) {
   return { group, UU, seen, inSky, where, get ready() { return !!data; }, get data() { return data; },
     // P.sky = { m: catalogue to picture, hv: the heavens of orbit.js, t: second of them, r: where the ship is, seen from the Earth, body }
     step(P, dt) {
-      const k = P?.sky, h = Math.max(1, U.uH.value), up = k && (P.mars === 2 || h > 1.2e4 || P.sun.y < .16); if (up && !asked) load(); on = clamp(on + (data ? dt / 1.5 : 0), 0, 1); UU.uK.value = on * on * (3 - 2 * on); group.visible = !!up; if (!k) return; M.copy(k.m); inv.copy(M).transpose();
+      const k = P?.sky, h = Math.max(1, U.uH.value), up = k && (P.mars === 2 || h > 1.2e4 || P.sun.y < .16); if (up && !asked) load(); on = clamp(on + (data ? dt / 1.5 : 0), 0, 1); UU.uK.value = on * on * (3 - 2 * on); group.visible = !!up; if (!k) return; M.copy(k.m); square(M.elements); /* pick() compares cosines: axes shorter by 1/25000 put every star 0.009 radians beside the pointer */ inv.copy(M).transpose();
       if (up && (Math.abs(k.t - T) > 60 || k.body !== pl.body || k.t !== T && k.body)) { T = k.t; pl.body = k.body; const J = k.hv.j2000, sun = k.hv.at(3, k.t); PLANETS.forEach(([, c, m0, ph], i) => { const g = i === 6 ? k.hv.at(2, k.t) : i === 7 ? [0, 0, 0] : k.hv.wander(i, k.t), r = [0, 1, 2].map(j => g[j] - k.r[j]), l = Math.hypot(...r) || 1 /* the planet one stands on has no direction */, s = [0, 1, 2].map(j => g[j] - sun[j]), ls = Math.hypot(...s), skip = k.body === (i === 6 ? 2 : i === 7 ? 0 : -1); const AU = 1.496e11, an = Math.acos(clamp((r[0] * s[0] + r[1] * s[1] + r[2] * s[2]) / l / ls, -1, 1)) / D;
         for (let j = 0; j < 3; j++) pl.d[i * 3 + j] = (J[j][0] * r[0] + J[j][1] * r[1] + J[j][2] * r[2]) / l; pl.far[i] = l; pl.l.set([...c, skip ? 99 : m0 + 5 * Math.log10(l * ls / AU / AU) + ph * an], i * 4); }); planets.geometry.attributes.position.needsUpdate = planets.geometry.attributes.look.needsUpdate = true; }
       // the nearer planet has a disc of its own in the sky (earth.js)

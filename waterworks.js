@@ -66,7 +66,7 @@ const FULL = .97, HAZE = `
 
 export function createWaterworks(P) {
   const group = new THREE.Group(), U = { lit: { value: V(1, 1, 1) }, up: { value: 0 }, clk: { value: 0 }, run: { value: V(0, 0, 0) }, go: { value: V(0, 0, 0) }, lo: { value: V(1e9, 1e9, 1e9) }, hi: { value: V(-1, -1, -1) }, tail: { value: 0 }, hgt: { value: V(1, 1, 1) } }, LIFT = .7;      // LIFT: the ground may rise this far above y = 0 and still be seen through
-  const mat = (o, order, geo) => { const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, uniforms: U, ...o })); m.renderOrder = order; m.frustumCulled = false; m.userData.ghost = true; group.add(m); return m; };
+  const mat = (o, order, geo) => { const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, uniforms: U, ...o })); m.renderOrder = order - 3; /* before the clouds, or it shines through them */ m.frustumCulled = false; m.userData.ghost = true; group.add(m); return m; };
   const list = runs().map(r => ({ ...r, line: trace(r.p, P) })), main = list.filter(r => !r.tail), len = main.map(r => r.line[r.line.length - 1].s);
   // where the air stands while nothing runs: over the top of the weir, or in the upper part of the deck's riser
   const at = (l, y, from, dir) => { for (let i = from; i > 0 && i < l.length; i += dir) if ((l[i].v.y - y) * (l[i - dir]?.v.y - y) <= 0 && l[i].v.y !== l[i - dir].v.y) return mix(l[i - dir].s, l[i].s, (y - l[i - dir].v.y) / (l[i].v.y - l[i - dir].v.y)); return l[from].s; }, top = main.map(r => r.line.reduce((b, o, i, a) => o.v.y > a[b].v.y ? i : b, 0));
