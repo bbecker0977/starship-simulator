@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createRelief, RELIEF } from './relief.js'; import { thrift } from './phone.js';
 import { WU, WATER } from './water.js';
+// the sky as water sees it, for the painted ground here and for land.js
+export const SKYLOW = `vec3 skyLow(vec3 r){ float day=smoothstep(-.14,.16,uSun.y), low=smoothstep(.42,.02,abs(uSun.y))*day; vec2 dh=r.xz/max(length(r.xz),1e-4), sh=uSun.xz/max(length(uSun.xz),1e-4); vec3 hz=mix(vec3(.70,.80,.90),vec3(1.,.55,.24),low*(.25+.6*pow(max(dot(dh,sh),0.),3.))), lo=mix(hz,vec3(.13,.32,.66),pow(clamp(asin(clamp(r.y,0.,1.))*1.15,0.,1.),.5)); vec2 cp=r.xz/(r.y+.10)*1.15+uWo; lo=mix(lo,mix(vec3(.80,.83,.88),vec3(.20,.22,.25),uW.y),uW.x>.01?max(smoothstep(.80-.62*uW.x,.98-.50*uW.x,fbm(cp)),smoothstep(.90,1.,uW.x)):0.); lo=mix(lo,uF.rgb,clamp(uF.a*6.,0.,1.)*exp(-r.y*5.)); return lo*day+uW.z*vec3(.35,.40,.50)+vec3(.0008,.001,.002); }`;
 // The planet under the ship: a real sphere ray-traced per pixel, painted with public satellite pictures.
 // Earth: NASA GIBS (Blue Marble, Black Marble, MODIS Terra and Harmonized Landsat Sentinel-2 of 15 Jan 2026, NOAA-20 and Suomi NPP VIIRS with the real clouds of 20 Sep 2026) and USGS National Map aerials.
 // Mars: colours from the NASA/JPL/USGS Viking mosaic, detail from the Context Camera mosaic (NASA/JPL/MSSS/The Murray Lab, served by Esri; CTX1 is the later one, the first one, CTX, has many more strips without a picture).
@@ -187,7 +189,7 @@ export function createSky(renderer) {
  else g=mix(vec3(.2),lin(textureLod(tMo,u,1.5).rgb),kMo)*(max(c,0.)*1.7+.004); return mix(col,earth?g:max(g,col*(1.-day)*0.)+col*day,a); }
 #if !WORLD
   // the sky without the Sun, in one step: what a mirror on the ground sees
-  vec3 skyLow(vec3 r){ float day=smoothstep(-.14,.16,uSun.y), low=smoothstep(.42,.02,abs(uSun.y))*day; vec2 dh=r.xz/max(length(r.xz),1e-4), sh=uSun.xz/max(length(uSun.xz),1e-4); vec3 hz=mix(vec3(.70,.80,.90),vec3(1.,.55,.24),low*(.25+.6*pow(max(dot(dh,sh),0.),3.))), lo=mix(hz,vec3(.13,.32,.66),pow(clamp(asin(clamp(r.y,0.,1.))*1.15,0.,1.),.5)); vec2 cp=r.xz/(r.y+.10)*1.15+uWo; lo=mix(lo,mix(vec3(.80,.83,.88),vec3(.20,.22,.25),uW.y),uW.x>.01?max(smoothstep(.80-.62*uW.x,.98-.50*uW.x,fbm(cp)),smoothstep(.90,1.,uW.x)):0.); lo=mix(lo,uF.rgb,clamp(uF.a*6.,0.,1.)*exp(-r.y*5.)); return lo*day+uW.z*vec3(.35,.40,.50)+vec3(.0008,.001,.002); }
+  ${SKYLOW}
   ${WATER}
 #endif
   void main(){ vec3 d=normalize(uCam*vec3(vN*uR,-1.)); float R=uRad,h=max(uH,1.),b=(R+h)*d.y,c=2.*R*h+h*h,D=b*b-c; bool moon=uMars>1.5, mars=uMars>.5; float mpd=uRad*.017453293;

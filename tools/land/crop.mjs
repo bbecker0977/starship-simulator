@@ -1,0 +1,4 @@
+// node tools/crop.mjs tag E,N,h  : photo crop that covers what the view straight down from height h covers (fov 60, 1600x900)
+import fs from 'node:fs';import {png} from './png.mjs';import {B} from './fetch.mjs';
+const [,,tag,...vs]=process.argv,yr=process.env.Y||2022,W=8192,fd=fs.openSync(`data/naip${yr}.raw`);
+for(const v of vs){const [E,N,h]=v.split(',').map(Number),H=2*h*Math.tan(Math.PI/6),m=H/900,o=new Uint8Array(1600*900*3),row=Buffer.alloc(W*4);for(let y=0;y<900;y++){const r=Math.floor(B.N1-(N+H/2-(y+.5)*m));if(r<0||r>=8704)continue;fs.readSync(fd,row,0,W*4,r*W*4);for(let x=0;x<1600;x++){const c=Math.floor(E-800*m+(x+.5)*m-B.E0);if(c<0||c>=W)continue;for(let k=0;k<3;k++)o[(y*1600+x)*3+k]=row[c*4+k]}}png(`shots/photo_${v.replace(/,/g,'_')}.png`,1600,900,o,3)}

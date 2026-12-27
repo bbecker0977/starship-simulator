@@ -17,6 +17,8 @@ State worth knowing in `app.js`:
 | Files | What they do |
 |---|---|
 | `world`, `earth`, `site`, `oldpad`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
+| `land` | The land around both sites as a model: ground, water, surf, grass, brush. Where everything stands comes from `land.bin`. `world.land.at(x, z)` gives the height of the ground |
+| `grain` | The grain of all ground: two repeating pictures (close by, and patches for further off), painted once at the start. `dress(material)` gives it to a painted sheet, `land.js` uses it directly |
 | `flight`, `orbit`, `rendezvous`, `refuel`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, refueling as a film in the Orbit scene, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
 | `waterworks` | Pad 2's deluge pipes, and the X-ray view of its tanks and pipes with the water in them |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
