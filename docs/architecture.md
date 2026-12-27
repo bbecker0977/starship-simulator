@@ -35,6 +35,7 @@ State worth knowing in `app.js`:
 | `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
 | `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it near the end of `app.js` |
 | `sound`, `crackle` | Sound |
+| `nature` | The sounds round about: surf, wind, rain, birds, crickets, traffic, transporters, tornado. `outside()` in `app.js` tells it where the camera is, `hear()` decides how much of each it hears |
 | `birds` | The grackles: their color, skeleton, flying, landing and what they do while they sit. Where they can land is `ROOST` in `app.js` |
 | `fun` | The score of the landing game, and what flies about in the storm in orbit |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |

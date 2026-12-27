@@ -38,7 +38,7 @@ const shine = m => {
 const eye = m => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createRadialGradient(64, 64, 16, 64, 64, 64); d.addColorStop(0, '#ffe45e'); d.addColorStop(.6, '#f2c21c'); d.addColorStop(1, '#5a3a06'); x.fillStyle = d; x.fillRect(0, 0, 128, 128); x.fillStyle = '#050404'; x.beginPath(); x.arc(64, 64, 24, 0, 7); x.fill(); m.map = new THREE.CanvasTexture(c); m.map.colorSpace = THREE.SRGBColorSpace; };
 
 // perches: { ok(), cut?(), ball?, out? }. cut = it is left out of the picture just now, so nobody can sit there. place(p, v) = the middle of its upper side. lean(q, p) = how it lies: x along the rail, y up. out = the side (1 or -1 along z) that is free air, where birds come from and leave to. ball = a round top (the nose of the ship) instead of a rail
-export function createBirds({ scene, perches, place, lean, fixed }) {
+export function createBirds({ scene, perches, place, lean, fixed, voice }) {
   const flock = Array.from({ length: N }, () => { const o = new THREE.Group(); o.visible = false; scene.add(o); return { o, st: 'away', t: 0, at: null, p: new V3(), v: new V3(), a: new V3(), va: new V3(), was: new V3(), drift: new V3(), yaw: 0, dev: 0, slide: 0, fear: 0, seed: R(0, 100) }; });
   let ready = false;
   new GLTFLoader().load('grackle.glb', g => {
@@ -113,7 +113,7 @@ export function createBirds({ scene, perches, place, lean, fixed }) {
   // ---------- what it does while it sits
   const choose = f => {
     const r = Math.random(), rail = !f.at.ball; f.sgn = Math.random() < .5 ? -1 : 1; f.look = 0;
-    if (r < .42) { f.act_ = 'look'; f.busy = R(2, 5.5); } else if (r < .56) { f.act_ = 'preen'; f.busy = R(2.6, 5.5); } else if (r < .67) { f.act_ = 'call'; f.busy = 1.6; } else if (r < .74) { f.act_ = 'tilt'; f.busy = R(1.6, 3); } else if (r < .8) { f.act_ = 'wipe'; f.busy = 1.3; } else if (r < .85) { f.act_ = 'peck'; f.busy = 1.8; }
+    if (r < .42) { f.act_ = 'look'; f.busy = R(2, 5.5); } else if (r < .56) { f.act_ = 'preen'; f.busy = R(2.6, 5.5); } else if (r < .67) { f.act_ = 'call'; f.busy = 1.6; voice?.(f.o.position); } else if (r < .74) { f.act_ = 'tilt'; f.busy = R(1.6, 3); } else if (r < .8) { f.act_ = 'wipe'; f.busy = 1.3; } else if (r < .85) { f.act_ = 'peck'; f.busy = 1.8; }
     else if (r < .9) { f.act_ = 'shrug'; f.busy = .7; f.open.v = 14; f.tail.v -= 6; }
     else { f.act_ = 'look'; f.busy = R(1, 2); if (!rail) hop(f, f.yaw + R(.5, 1.3) * f.sgn, 0); else if (Math.random() < .45) { const d = R(-.25, .25); hop(f, f.yaw - f.dev + Math.PI + d, f.slide, d); } else { const d = R(-.25, .25); hop(f, f.yaw - f.dev + d, clamp(f.slide + R(.1, .22) * f.sgn, -.4, .4), d); } }
   };
