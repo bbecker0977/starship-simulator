@@ -1,7 +1,7 @@
 // Is this a phone or a tablet? There the page gets the layout of touch.css and touch.js and pictures small enough for the memory it has. ?phone in the address switches that on anywhere, ?desktop switches it off.
 // Asked is what the main way of pointing is, so a laptop with a touch screen keeps the desktop layout
-const q = new URLSearchParams(location.search);
-export const PHONE = q.has('phone') || !q.has('desktop') && (matchMedia('(hover: none) and (pointer: coarse)').matches || !!navigator.userAgentData?.mobile);
+const q = new URLSearchParams(globalThis.location?.search);
+export const PHONE = q.has('phone') || !q.has('desktop') && !!globalThis.matchMedia /* test.mjs has no window */ && (matchMedia('(hover: none) and (pointer: coarse)').matches || !!navigator.userAgentData?.mobile);
 if (PHONE) { document.documentElement.classList.add('phone'); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('touch.css', import.meta.url); document.head.append(l);
   const meta = (name, content) => { let m = document.querySelector(`meta[name=${name}]`); if (!m) { m = document.createElement('meta'); m.name = name; document.head.append(m); } m.content = content; };      // the picture reaches under the notch, and a page put on the home screen opens without the browser's bars
   meta('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover'); meta('mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-status-bar-style', 'black-translucent'); }
