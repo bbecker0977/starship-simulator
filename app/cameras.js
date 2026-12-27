@@ -57,13 +57,13 @@ addEventListener('dblclick', e => { const box = e.target === bvBox; if (!e.altKe
 for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (e.key === 'Alt') e.preventDefault(); }, true);      // on Windows Alt alone would jump to the menu of the browser
 const rollStep = dt => { if (!RL.ease) return; const [o, k] = RL.ease; o[k] *= Math.exp(-dt * 8); if (Math.abs(o[k]) < 5e-4) { o[k] = 0; RL.ease = null; } };
 // ---------- the free camera: flies anywhere by itself. Standing near the ground it belongs to the ground (at = 1, so a launch climbs away from it), otherwise it rides along with the ship. p = metres east, up and north, from the mount of Pad 2 on the ground or from the ship; b = the compass direction it looks away from, e = how far it looks down; sp = its speed in m/s
-const FC = { on: false, at: 0, p: new THREE.Vector3(), b: [0, 1], e: 0, r: 0, f: 60, v: new THREE.Vector3(), sp: 30, cut: 0, keys: {}, fast: false, want: false, till: 0, ask: 0, tap: null, turned: 0, was: null, wo: new THREE.Vector3(), eu: new THREE.Euler(0, 0, 0, 'YXZ') }, FK = { w: 'f', s: 'b', a: 'l', d: 'r', q: 'dn', e: 'up', c: 'dn', ' ': 'up' };
+const FC = { on: false, at: 0, p: new THREE.Vector3(), b: [0, 1], e: 0, r: 0, f: 60, v: new THREE.Vector3(), sp: 30, cut: 0, keys: {}, fast: false, want: false, left: 0, ask: 0, tap: null, turned: 0, was: null, wo: new THREE.Vector3(), eu: new THREE.Euler(0, 0, 0, 'YXZ') }, FK = { w: 'f', s: 'b', a: 'l', d: 'r', q: 'dn', e: 'up', c: 'dn', ' ': 'up' };
 const freeWhy = () => sim || fall?.game || ctl && !ctl.auto ? 'You are flying, and W A S D steer the ship. The free camera works when this flight is over.' : '';
 const freeNear = () => !!P && !P.mars && P.alt < 14000, freeZero = () => { if (!FC.at) return FC.wo.set(0, 0, 0); const [x, z] = toXZ(P.E + PAD.E, P.N + PAD.N); return FC.wo.set(-x, PAD.gy - P.alt, -z); };      // where p counts from, in the scene
 const freeHold = pos => { const o = freeZero(), [E, N] = toEN(pos.x - o.x, pos.z - o.z); FC.p.set(E, pos.y - o.y, N); }, freePos = out => { const o = freeZero(), [x, z] = toXZ(FC.p.x, FC.p.z); return out.set(x + o.x, FC.p.y + o.y, z + o.z); }, freeYaw = () => Math.atan2(...toXZ(...FC.b));
 const freeKeys = () => { FC.keys = {}; FC.fast = false; };
 function freeOn() {
-  if (FC.on || sayNo('bFree')) return; WL.sel = null; FC.was = { k: where(), i: pickAt, c: { ...CT } }; FC.at = freeNear() && P.alt < 600 && !(P.v > 20) ? 1 : 0; freeHold(cam.position); FC.eu.setFromQuaternion(cam.quaternion); FC.b = toEN(Math.sin(FC.eu.y), Math.cos(FC.eu.y)); FC.e = -FC.eu.x; FC.r = FC.eu.z; FC.f = cam.fov; FC.cut = Math.max(0, back3.dot(cam.position) - cutP[0].constant); FC.v.set(0, 0, 0); freeKeys(); for (const k in world.roll.keys) world.roll.keys[k] = 0; FC.on = true; rollLevel([FC, 'r']); setMenu(''); msg(''); refresh(); FC.want = freeCan; FC.till = performance.now() + 2500; FC.ask = 0; freeHint(); freeLook(true);
+  if (FC.on || sayNo('bFree')) return; WL.sel = null; FC.was = { k: where(), i: pickAt, c: { ...CT } }; FC.at = freeNear() && P.alt < 600 && !(P.v > 20) ? 1 : 0; freeHold(cam.position); FC.eu.setFromQuaternion(cam.quaternion); FC.b = toEN(Math.sin(FC.eu.y), Math.cos(FC.eu.y)); FC.e = -FC.eu.x; FC.r = FC.eu.z; FC.f = cam.fov; FC.cut = Math.max(0, back3.dot(cam.position) - cutP[0].constant); FC.v.set(0, 0, 0); freeKeys(); for (const k in world.roll.keys) world.roll.keys[k] = 0; FC.on = true; rollLevel([FC, 'r']); setMenu(''); msg(''); refresh(); FC.want = freeCan; FC.left = 8; FC.ask = 0; freeHint(); freeLook(true);
 }
 // back to the view it started from, or, with quiet, on to one that was just picked
 function freeOff(quiet) { if (!FC.on) return; FC.on = FC.want = false; freeLook(false); freeKeys(); cutK = 0; flag('free', false); if (P) state.dipT = .5; if (quiet) return; const w = FC.was, c = CAMS[where()][pickAt]?.[1]; useCam(w.k === where() && w.i === pickAt ? w.c : c && !viewWhy(c) ? c : null, true); refresh(); }
@@ -73,11 +73,11 @@ function freeTurn(dx, dy) { [dx, dy] = unroll(dx, dy, FC.r); const a = freeYaw()
 const freeCan = !PHONE && !!$('c').requestPointerLock && matchMedia('(any-pointer: fine)').matches, freeHeld = () => document.pointerLockElement === $('c');
 const freeHint = () => { const t = freeHeld() ? 'Move the mouse to look' : freeCan ? 'Click the picture to look around' : 'Drag to look'; if ($('freeL').textContent !== t) $('freeL').textContent = t; $('freeE').hidden = $('freeC').hidden = !freeHeld(); };
 function freeLook(on) {
-  if (!on) { if (freeHeld()) document.exitPointerLock(); return; } if (!FC.want || freeHeld() || $('c').drag) return; const n = performance.now(); if (n - FC.ask < 400) return; FC.ask = n;
-  try { $('c').requestPointerLock()?.catch?.(() => {}); } catch { /* asked again until FC.till */ }
+  if (!on) { if (freeHeld()) document.exitPointerLock(); return; } if (!FC.want || freeHeld() || $('c').drag) return; const n = performance.now(); if (n - FC.ask < 400) return; FC.ask = n; FC.left--;
+  try { $('c').requestPointerLock()?.catch?.(() => {}); } catch { /* asked again, FC.left times */ }
 }
 // an open tab or a visit needs the mouse; when it is closed the camera takes it back. Right after Esc a browser refuses for a second, so it is asked for a while
-function freeMouse() { const n = performance.now(); if (menu) { FC.till = n + 2500; freeLook(false); } else if (FC.want && !freeHeld()) { if (n > FC.till) FC.want = false; else freeLook(true); } freeHint(); }
+function freeMouse() { if (menu) { FC.left = 8; freeLook(false); } else if (FC.want && !freeHeld()) { if (FC.left < 1 && performance.now() - FC.ask > 400) FC.want = false; else freeLook(true); } freeHint(); }
 document.addEventListener('pointerlockchange', () => { FC.tap = null; if (freeHeld()) { $('c').drag = null; if (!FC.on || !FC.want || visit.busy) freeLook(false); } else if (FC.on && !menu && !visit.busy) FC.want = false; freeHint(); });
 const freeSlide = (dx, dy) => { const k = FC.sp * .004; v1.set(-dx * k, dy * k, 0).applyQuaternion(cam.quaternion); const [E, N] = toEN(v1.x, v1.z); FC.p.x += E; FC.p.z += N; FC.p.y += v1.y; };
 function freeStep(dt) {
@@ -120,7 +120,7 @@ addEventListener('mousemove', e => {
   if (t?.alt) { FC.r += dx * .005; if (!RL.told) { RL.told = true; msg('Alt and a double-click level the view again.'); } } else if (e.buttons & 2) freeSlide(dx, dy); else freeTurn(dx * .65, dy * .65);
 }, true);
 addEventListener('mouseup', e => { const t = FC.tap; if (!freeHeld() || e.button || !t) return; FC.tap = null; if (t.alt) { if (t.far && Math.abs(Math.atan2(Math.sin(FC.r), Math.cos(FC.r))) < .06) rollLevel([FC, 'r']); } else if (t.far < 8) starTip.click(); }, true);
-$('c').addEventListener('click', e => { const d = FC.dn; if (!FC.on || !freeCan || freeHeld() || visit.busy || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return; FC.want = true; FC.till = performance.now() + 2500; FC.ask = 0; freeLook(true); });
+$('c').addEventListener('click', e => { const d = FC.dn; if (!FC.on || !freeCan || freeHeld() || visit.busy || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return; FC.want = true; FC.left = 8; FC.ask = 0; freeLook(true); });
 addEventListener('wheel', e => { if (!FC.on || e.target !== $('c') || BV.r?.swap && !freeHeld()) return; e.stopImmediatePropagation(); FC.sp = clamp(FC.sp * Math.exp(-e.deltaY * .0015), 1, 1500); }, { capture: true, passive: true });
 $('bFree').onclick = freeKey; $('freeX').onclick = () => freeOff();
 function camStep(dt, t) { rollStep(dt);

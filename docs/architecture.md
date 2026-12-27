@@ -34,7 +34,9 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
 | `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
+| `ui.css` | The parts all panels are made of: cards, buttons, choices, steps, lists. The rest of the look is in `index.html` |
 | `phone`, `touch`, `touch.css` | Phones and tablets. `phone` decides whether this is one and how much smaller its pictures get, `touch` has the touch controls and `touch.css` the layout. The last two are loaded only there |
+| `osd` | The performance display, and the same numbers in the Graphics tab. With the local server it also asks `/pc` (`server.mjs`) how busy the whole PC is |
 | `gate` | Grays out options that can't be used right now and says why |
 | `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
 | `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it in `app/ready.js` |
@@ -46,6 +48,8 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew. The fun facts are in `funfacts.json`, by the name of the star, the world, or the number of the object such as "Messier 31" |
 | `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
 | `mural` | The Mars picture on the garage of the production site, painted once at the start, in metres of wall |
+| `homes` | The houses of the village: walls, hipped roofs, windows, doors, and the painted shingles, bricks and boards. Their rectangles are `HOMES` in `starbase-data.js`, fitted to the mapped outlines by `node tools/homes.mjs write` |
+| `garage` | The parking garage inside: levels, slopes, stairs, lamps. `GARAGE` is its plan for the cars: the way up (`way()`), the parking spaces (`stalls()`), heights and doors |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `picture` | Loads a picture file as a texture without stopping the film |
