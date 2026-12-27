@@ -7,6 +7,8 @@ if (PHONE) { document.documentElement.classList.add('phone'); const l = document
   meta('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover'); meta('mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-capable', 'yes'); meta('apple-mobile-web-app-status-bar-style', 'black-translucent'); }
 // A large painted picture gets half as many dots each way. A phone's graphics card reads neither of the squeezed formats a PC uses (pack.js, DXT in earth.js), so there every dot costs its full four bytes
 export const dots = n => PHONE ? n >> 1 : n;
+// Where the small extra picture may start, in dots of the screen. touch.js measures it, app.js draws there
+export const SIDE = { top: 130, wide: false };
 // The satellite pictures the same: none larger than about 2048 x 1536 dots. The launch site and the coast round it, which are looked at from nearby, keep more than the wide ones
 export const thrift = o => {
   if (!PHONE) return o; const soft = o.px === 256; if (o.url) { const k = /USGSImageryOnly/.test(o.url) ? 2 : 4, less = n => Math.round(n / k); return { ...o, url: o.url.replace(/(WIDTH|HEIGHT)=(\d+)/g, (_, a, n) => a + '=' + less(n)).replace(/size=(\d+),(\d+)/, (_, a, b) => `size=${less(a)},${less(b)}`) }; }
