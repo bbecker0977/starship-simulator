@@ -1,6 +1,6 @@
 // The start screen: the first visit begins with it, and the ? in the bar opens it again. A new picture is one entry in CARDS (file welcome/<id>.jpg, 640 x 400, also in server.mjs), what it does is act[id] in app.js
 // key = the name of its key in hotkeys.js. The key works here too
-import { keyOf, caps } from './hotkeys.js'; import { nameOf } from './tips.js';
+import { keyOf, caps } from './hotkeys.js'; import { nameOf } from './tips.js'; import { PHONE } from './phone.js';
 export const CARDS = [
   { id: 'mission', name: 'Watch a full mission', text: 'From the countdown to both catches.', key: 'Fly the full mission' },
   { id: 'booster', name: 'Catch a booster', text: 'Land it between the arms of the tower.', key: 'Booster catch' },
@@ -24,7 +24,7 @@ export function createWelcome({ tips, act }) {
     const cards = CARDS.map((c, i) => { const b = pick(el('button', {}, el('img', { src: 'welcome/' + c.id + '.jpg', alt: '' }), el('span', { className: 't' }, el('b', { textContent: c.name }), c.text)), act[c.id]); if (c.key && keyOf(c.key)) b.append(capBox(keyOf(c.key))); b.style.setProperty('--i', i); return b; });
     sw = el('button', { id: 'helloT' }, 'Tips while you explore', el('i', { className: 'sw' })); sw.onclick = () => { tips.on = !tips.on; sw.setAttribute('aria-pressed', tips.on); };
     box = el('dialog', { id: 'hello', tabIndex: -1 }, el('div', {}, el('h1', { textContent: 'Starship Simulator', id: 'helloH' }), el('p', { textContent: 'Where do you want to start?' }), el('div', { id: 'helloC' }, ...cards),
-      el('div', { id: 'helloF' }, el('span', { textContent: 'Or go to' }), ...PLACES.map(s => [s, nameOf(`[data-s=${s}]`)]).filter(p => p[1]).map(([s, n]) => pick(el('button', { textContent: n }), () => act.scene(s))), pick(el('button', { textContent: 'All keys' }), act.keys), el('div', { className: 'end' }, sw, pick(el('button', { className: 'main', textContent: 'Just look around' }))))));
+      el('div', { id: 'helloF' }, el('span', { textContent: 'Or go to' }), ...PLACES.map(s => [s, nameOf(`[data-s=${s}]`)]).filter(p => p[1]).map(([s, n]) => pick(el('button', { textContent: n }), () => act.scene(s))), pick(el('button', { textContent: PHONE ? 'Help' : 'All keys' }), act.keys), el('div', { className: 'end' }, sw, pick(el('button', { className: 'main', textContent: 'Just look around' }))))));
     box.setAttribute('aria-labelledby', 'helloH'); box.addEventListener('cancel', e => { e.preventDefault(); close(); }); box.addEventListener('click', e => { if (e.target === box) close(); }); document.body.append(box);
   };
   // no key gets through to the simulator behind it. The keys on the pictures start what they say; Enter on a button that was reached with Tab presses that button

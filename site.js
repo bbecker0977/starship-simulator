@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { dress } from './grain.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { lean, toXZ0, fray, PAD1, DECK, GY2 } from './earth.js';
+import { lean, toXZ0, fray, PAD1, DECK, GY2 } from './earth.js'; import { dots } from './phone.js';
 import { oldMount } from './oldpad.js';
 import { worn } from './surface.js';
 import { HIGHWAY } from './starbase-data.js';
@@ -292,7 +292,7 @@ export function createSite(fixed) {
   seal(bag, site); const farm = site.children.filter(o => o.material === m.farm || o.material === m.ring), wet = createWaterworks(P); site.add(wet.group);
 
   // ---------- the ground sheet: concrete, gravel, roads, scorch marks. Everything outside it is the satellite picture
-  const G = { E0: -270, E1: 490, N0: -300, N1: 262 }, W = 4096, Hh = Math.round(W * (G.N1 - G.N0) / (G.E1 - G.E0)), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const c = cv.getContext('2d'), k = W / (G.E1 - G.E0); c.setTransform(k, 0, 0, -k, -G.E0 * k, G.N1 * k);
+  const G = { E0: -270, E1: 490, N0: -300, N1: 262 }, W = dots(4096), Hh = Math.round(W * (G.N1 - G.N0) / (G.E1 - G.E0)), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const c = cv.getContext('2d'), k = W / (G.E1 - G.E0); c.setTransform(k, 0, 0, -k, -G.E0 * k, G.N1 * k);
   const path = (p, close = true) => { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); if (close) c.closePath(); }, area = (p, f) => { path(p); c.fillStyle = f; c.fill(); }, road = (p, w, f) => { path(p, false); c.lineWidth = w; c.strokeStyle = f; c.lineJoin = c.lineCap = 'round'; c.stroke(); };
   const HW = []; for (let i = 0; i < HIGHWAY.length; i += 2) if (HIGHWAY[i] > -400) HW.push([HIGHWAY[i], HIGHWAY[i + 1]]); HW.push([438, 75]);          // the same mapped line the long ribbon of the road follows, so the two lie on top of each other exactly
   const LOT = [[-109, -51], [-60, -62], [-15, -55], [30, -22], [95, 4], [160, 8], [205, -12], [226, -52], [236, -90], [285, -104], [330, -78], [352, -30], [401, -28], [430, 24], [408, 62], [396, 78], [149, 134], [-2, 168], [-35, 173], [-92, 174], [-160, 164], [-132, 45], [-114, -24]];

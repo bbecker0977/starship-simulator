@@ -1,7 +1,7 @@
 // Quick checks, without a browser: node test.mjs
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { execFile } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), read = f => fs.readFileSync(path.join(here, f), 'utf8'); let bad = 0; const check = (name, ok, more = '') => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'FAIL  ') + name + (ok ? '' : ' ' + more)); };
-const names = s => s.match(/\['app',[^\]]*\]/)[0].match(/[\w-]+/g), served = names(read('server.mjs'));
+const names = s => s.match(/\['(?:app|phone)',[^\]]*\]/g).join().match(/[\w-]+/g), served = names(read('server.mjs'));
 const missing = []; for (const n of served) { const s = read(n + '.js'); for (const [, f] of s.matchAll(/(?:from|import) '\.\/([\w-]+)\.js'/g)) if (!served.includes(f)) missing.push(n + ' needs ' + f); } check('every imported file is served', !missing.length, missing.join(', '));
 // the guide for new sessions stays complete
 const guide = read('CLAUDE.md'), gone = [...guide.matchAll(/docs\/[\w-]+\.md/g)].map(m => m[0]).filter(f => !fs.existsSync(path.join(here, f))), arch = read('docs/architecture.md'), untold = served.filter(n => !arch.includes('`' + n + '`') && !arch.includes('`' + n + '.js`')); check('the guide names every document and every file', !gone.length && !untold.length, [...gone, ...untold].join(', '));
