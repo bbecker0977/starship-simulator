@@ -25,6 +25,7 @@ State worth knowing in `app.js`:
 | `waterworks` | Pad 2's deluge pipes, and the X-ray view of its tanks and pipes with the water in them |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam`, `starlink` | Other vehicles and models |
+| `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |

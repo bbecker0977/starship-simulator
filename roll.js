@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PAD as AT, PAD1, fromSite, toSite, toEN, toXZ0 } from './earth.js';
 import { createSpmt, createStand, SEAT, DECK } from './spmt.js';
 import { RIG, STAND, CRASH, HULL, touch, knock, nearest } from './ram.js';
+import { createCars } from './cars.js';
 import { production, blocked, smoothWay, ROUTE } from './starbase.js';
 // Two transporters that really drive: one under the ship, one under the booster. All places are in the launch site's own frame (y = 0 is the ground, headings turn local +z).
 const P = (E, N) => toXZ0(E + 74.5, N - 18.5), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near0 = (v, t, d) => v + clamp(t - v, -d, d);
@@ -31,17 +32,17 @@ export function createRoll({ pad, booster, fixed, depth }) {
   const LAST = new Set([0x9a958b, 0x756f66, 0x33373d, 0x18191c, 0x8e9092, 0x7f8387]), FIRST = new Set([0xdfe1e2, 0xb59a77, 0xb6babf, 0x24262a, 0xc6c8cb, 0xb4c3cb, 0xb3331f]), settle = g => g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (!m.color || m.transparent || m.polygonOffset) continue; const c = m.color.getHex(), k = LAST.has(c) ? 0 : FIRST.has(c) ? 4 : 2; if (k) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -k; } } }); settle(pad);
   const add = g => { settle(g); g.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; }); g.visible = false; pad.add(g); return g; }, once = function () { this.array = null; };      // the graphics card has its own copy: the page doesn't keep a second one
   const light = g => g.traverse(o => { const q = o.geometry; if (!q || q.userData.lean) return; q.userData.lean = 1; q.computeBoundingSphere(); for (const k in q.attributes) q.attributes[k].onUpload(once); if (q.index) q.index.onUpload(once); });
-  const unit = kind => U[kind] = { kind, rig: { x: 0, z: 0, yaw: 0 }, load: { x: 0, z: 0, yaw: 0 }, on: true, h: DECK, v: { x: 0, z: 0, om: 0 }, auto: null, km: 0, stuck: 0, fx: 0, fz: 0, wx: 0, wz: 0, ax: 0, az: 0, air: null };
+  const cars = createCars({ fixed, depth }), unit = kind => U[kind] = { kind, rig: { x: 0, z: 0, yaw: 0 }, load: { x: 0, z: 0, yaw: 0 }, on: true, h: DECK, v: { x: 0, z: 0, om: 0 }, auto: null, km: 0, stuck: 0, fx: 0, fz: 0, wx: 0, wz: 0, ax: 0, az: 0, air: null };
   function* build() {
     const solidSite = pad.children[0]; for (const k of ['ship', 'booster']) { rigs[k] = createSpmt(fixed); add(rigs[k].group); yield; stands[k] = createStand(k, fixed); add(stands[k]); yield; unit(k); }
-    const it = production(fixed); let r; do { r = it.next(); if (!r.done) yield; } while (!r.done); prod = r.value; add(prod.group); yield; if (R.garden) for (const g of R.garden(prod, stands)) { if (g) { prod.group.add(add(g)); g.visible = true; } yield; }
+    const it = production(fixed); let r; do { r = it.next(); if (!r.done) yield; } while (!r.done); prod = r.value; add(prod.group); yield; const near = solidSite.userData.cars.map(([e, n, a]) => [e, n, a]); cars.park(prod.spots, .2); cars.park(near, .3, 1); pad.add(cars.group); yield; if (R.garden) for (const g of R.garden(prod, stands)) { if (g) { prod.group.add(add(g)); g.visible = true; } yield; }
     waysB = ROADS.map(q => smoothWay([...ROUTE, ...prod.HWY.filter(p => p[0] > -2989 && p[0] < -80), ...q])); waysG = ROADS.map(q => smoothWay([prod.giga.en(33, prod.giga.D - 9), prod.giga.en(33, 0), prod.giga.en(33, -19), ...prod.HWY.filter(p => p[0] > -2945 && p[0] < -80), ...q])); /* out of the Gigabay: down the aisle, through the south-eastern door, onto the highway */ sides = SPURS.map(q => smoothWay(q)); pick(); way = wayB; yield;
-    cells = blocked(solidSite, pad); yield; blocked(prod.group, pad, cells); yield;
+    cells = blocked(solidSite, pad); for (const c of cars.all) if (c.g === 1) for (const i of [-2, 0, 2]) cells.add(Math.round((c.x + Math.sin(c.yaw) * i) / 2) + ',' + Math.round((c.z + Math.cos(c.yaw) * i) / 2)); yield; blocked(prod.group, pad, cells); yield;
     for (const w of [...waysB, ...waysG, ...sides]) for (let d = 0; d <= w.len; d += 1.5) { const a = w.at(d); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) cells.delete((Math.round(a.x / 2) + i) + ',' + (Math.round(a.z / 2) + j)); }
     for (const k in rigs) { light(rigs[k].group); light(stands[k]); } light(prod.group); prod.group.visible = true; reset(); done = true;
   }
   const bite = () => { if (done) return false; job ??= build(); job.next(); return !done; }, need = () => { while (bite()); };
-  const R = { on: false, sel: 'ship', cargo: 'ship2', speed: 1, note: '', off: new THREE.Vector3(), yaw: 0, keys: { f: 0, b: 0, l: 0, r: 0, cl: 0, cr: 0, up: 0, dn: 0 }, U };
+  const R = { cars, on: false, sel: 'ship', cargo: 'ship2', speed: 1, note: '', off: new THREE.Vector3(), yaw: 0, keys: { f: 0, b: 0, l: 0, r: 0, cl: 0, cr: 0, up: 0, dn: 0 }, U };
   const two = () => R.cargo !== 'ship', list = () => two() ? [U.ship, U.booster] : [U.ship];
   const place = (u, d) => { const a = way.at(d); Object.assign(u.rig, { x: a.x, z: a.z, yaw: a.yaw }); Object.assign(u.load, u.rig); u.on = true; u.h = DECK; u.v.x = u.v.z = u.v.om = 0; u.auto = null; u.km = 0; calm(u); u.air = null; }, calm = u => { u.fx = u.fz = u.wx = u.wz = u.ax = u.az = 0; u.px = null; u.fell = false; u.slide = null; u.skid = false; };
   function reset(where = 'bay') { if (wayG && (where === 'giga' || where === 'bay')) way = where === 'giga' ? wayG : wayB; R.st = null; R.then = 0; R.gone = ''; R.fallen = ''; R.why = ''; R.thump = 0; R.pose = { h: HI, g: 0, o: .72, qd: 0, hold: R.done ? 1 : 0 }; const s = R.cargo === 'booster2', d = where === 'bay' || where === 'giga' ? [two() ? GAP : 0, 0] : where === 'road' ? [1700, 1700 - GAP] : [way.len, way.len - GAP]; place(U.ship, s ? d[1] : d[0]); place(U.booster, s ? d[0] : d[1]); if (!two()) R.sel = 'ship'; R.off.set(0, 0, 0); R.yaw = U[R.sel].rig.yaw; R.jump = true; }

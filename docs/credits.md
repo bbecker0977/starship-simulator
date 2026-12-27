@@ -1,0 +1,15 @@
+# Work by others
+
+## Car models
+All four are published under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), which allows changes and use on a public page as long as the author is named. Checked on their pages in December 2026.
+
+| In the simulator | Original | Author |
+|---|---|---|
+| Cybertruck, police Cybertruck | [Tesla Cybertruck Low Poly](https://sketchfab.com/3d-models/a686ae619cc342879d45c2021aa2e303) | rifdanzz |
+| Pickup | [2019 Ford Ranger Raptor CIVIL (Cities Skylines)](https://sketchfab.com/3d-models/c2d4113e6acd401cb1999f81bb318325) | TSB3DMODELS |
+| SUV | [Urban '10 - Low poly model](https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky |
+| Sedan | [Kiri '10 - Low poly model](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky |
+
+Changed for the simulator: parts nobody can see removed, colours put into the corners instead of pictures, fewer triangles for further away, mirrors added, a light bar and black and white paint for the police car. The names of the makes belong to their owners, who have nothing to do with this project.
+
+A model may only be added if its license allows a public page. Write it down here.
