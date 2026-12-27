@@ -22,6 +22,7 @@ State worth knowing in `app.js`:
 | `flight`, `orbit`, `rendezvous`, `refuel`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, refueling as a film in the Orbit scene, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam` | Other vehicles and models |
+| `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |

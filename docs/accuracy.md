@@ -134,6 +134,12 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - Less certain: the Starfactory's roof steps in between (18, 24 and 28.5 m; the photos differ by up to 4 m), its slopes, the depth of the wells in the Gigabay's roof (2.4 m here so that they clear the cranes; deeper in reality), the back doors of the Gigabay, and the places of rings, containers and roof coolers, which are read off roughly.
 - The picture on the garage is a free drawing of the real one, not a copy.
 
+## Cars and the roadblock
+- Known: the Cybertrucks stand in long rows in the lot right beside Highway 4 in front of the large bays (visitors' photos of November 2025 and June 2026). Reports count from "over 250" to "nearly 1,000". Estimated: three rows with about 290 trucks, and their share of the other lots and of the traffic.
+- Known: before a launch the city closes Highway 4 at its "All Hard Checkpoint", at the edge of the village about 2.6 km from the pad, where the danger area begins (closure orders of the City of Starbase and the map in the FAA's environmental assessment). Read off that map, so about 100 m exact. Nobody may be inside, so the cars at the pad are gone while a launch runs.
+- Known: the city has black and white police Cybertrucks. Estimated: which cars stand at the block, how they stand, the cones and barriers.
+- Estimated: how many cars drive, and where to. The ways follow mapped roads; only the turning places at both ends of the highway are made up. During a rollout only the village has traffic.
+
 ## Orbit scene and refueling
 - The Orbit scene is a hand-flown flight (`flight.js`) that starts in orbit: Earth 210 km, Moon 100 km, Mars 250 km, all chosen by us, with 260, 700 and 900 t of propellant. Orbit, Sun, stars, thrusters and tank pressure are worked out as in any other flight. Left alone at normal speed it vented after 35 minutes at the Earth and 1.8 hours at the Moon, then every 2 to 2.6 hours, and not once in 8 hours at Mars. Small things shift this by hours: how the ship stands to the Sun, how often the thrusters fire, and how fast time runs.
 - `refuel.js` is the refueling film. The ship goes to the tanker, as in NASA's plan for the Moon lander: a tanker that other flights have filled waits in low Earth orbit, and the lander docks with it and fills up. No published plan was found that puts a tanker round the Moon or Mars, so there the action is grayed out.

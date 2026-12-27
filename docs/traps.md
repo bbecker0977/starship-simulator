@@ -28,6 +28,7 @@
 - The shrubs of `land.js` are drawn in three rings round the camera. Each ring must start exactly where the one inside it ends, at every quality setting, or shrubs vanish in between. Only the outermost ring may let them shrink away.
 - `dress` in `grain.js` reads from the colour what a sheet is made of (tan = soil, green = grass, grey = concrete). A new yard colour can therefore turn into the wrong ground.
 - `land.js` repeats the light, haze and fog of the painted ground in `earth.js` (`LIGHT`). Change both together, or the edge of the model shows. Its pieces are chosen anew for every camera in `world.aim`.
+- After a road or building at the production site moves, look at the ways of the traffic (`WAYS` in `cars.js`) too: they are written down by hand.
 - After a building, yard or road moves, make `land.bin` anew (`tools/land`), or grass grows through it.
 - **The sky has two layers.** `earth.js` paints air, ground, Sun, Moon and black space; `stars.js` adds the stars over it, in a group of its own (`stars.group`) because the sky shader has no picture slots left. Where the pad is drawn separately (`paint` in `app.js`) that group belongs to the first pass only, or every star is added twice. `seen` stands there twice, for the graphics card and for the names: change both.
 - **Rust on the heat shield** needs each part to know its place in the flow: the attribute `aFl` (`flows()` in `app.js`). A new part on the shield side without it shows a hard edge in every rust streak that crosses it.
