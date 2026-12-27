@@ -27,7 +27,7 @@ export function createOsd({ gl, note, noteOn, on, local, limit }) {
     if (noteOn()) note.textContent = Math.round(f) + ' FPS' + (gpu ? ', ' + gpu.toFixed(1) + ' ms per frame, ' + part(gpu) + ' GPU' : '');
     if (!was) return; ask(now); const heap = performance.memory?.usedJSHeapSize, g = pc?.gpu;
     put('fps', Math.round(f) + ' FPS'); put('slow', Math.round(worst) + ' ms');
-    put('gpu', g ? g.load + '%' : gpu ? gpu.toFixed(1) + ' ms' : X ? '…' : '–', g ? `, ${g.temp} °C` + (gpu ? `, ${gpu.toFixed(1)} ms per frame` : '') + `, ${MB(g.used)} of ${MB(g.all)}` : gpu ? ` per frame, ${part(gpu)} busy with this` : X ? '' : ' (this browser does not tell)');
+    put('gpu', g ? `${g.load}%, ${g.temp} °C` : gpu ? gpu.toFixed(1) + ' ms' : X ? '…' : '–', g ? (gpu ? `, ${gpu.toFixed(1)} ms per frame` : '') + `, ${MB(g.used)} of ${MB(g.all)}` : gpu ? ` per frame, ${part(gpu)} busy with this` : X ? '' : ' (this browser does not tell)');
     put('cpu', pc ? pc.cpu + '%' : each.toFixed(1) + ' ms', pc ? `, ${each.toFixed(1)} ms per frame` : ` per frame, ${part(each)} of one core` + (press ? `. Whole CPU: ${press}` : ''));
     put('ram', pc ? MB(pc.used) : heap ? MB(heap) : '', pc ? ' of ' + MB(pc.all) : ' used by the program');
   }
