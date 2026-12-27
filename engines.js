@@ -70,6 +70,14 @@ export function buildEngines({ part, std, R }) {
   build(b, g); part(g, .8, 0, V(0, 1, 0)); return { engines, m };
 }
 const lerp = (a, b, t) => a + (b - a) * t;
-// the bell used on Super Heavy: Raptor 3, seen from outside mostly as a dark ring of 33
-export const boosterBell = () => { const c = curve([[.65, 0], [.625, .2], [.555, .5], [.45, .82], [.315, 1.1], [.20, 1.28], [.135, 1.36]], 14); return { out: lathe(c.map(([r, y]) => [r + .04, y]).concat([[.24, 1.5], [.3, 1.7], [.3, 2.2], [0, 2.3]]), 28), inn: lathe(c, 28) }; };
+// the bell used on Super Heavy: Raptor 3, with fewer corners than the ship's because there are 33 of it. 1.3 m wide inside at the lip (published), and closed all round: the lip joins the two walls, or one looks between them into whatever stands behind. The wall is thin at the lip, where neighbours nearly touch.
+// The inside goes on past the throat into the chamber, up to the injector plate, and gets black on the way. Colors: the lip and the coolant ring are lighter than the bell
+const tint = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(f(p.getY(i)), i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
+const LIP = .668;
+export const boosterBell = () => {
+  const c = curve([[.65, 0], [.625, .2], [.555, .5], [.45, .82], [.315, 1.1], [.20, 1.28], [.135, 1.36]], 20), N = 56, wall = c.filter(p => p[1] > .06).map(([r, y]) => [r + .018 + .022 * Math.min(1, y / .3), y]);
+  const out = mergeGeometries([tint(lathe([[.65, 0], [LIP, 0], [LIP, .05]], N), () => 9), tint(lathe([[LIP, .05], ...wall, [.24, 1.5], [.3, 1.7], [.3, 2.2], [0, 2.3]], N), () => 1), tint(new THREE.TorusGeometry(.35, .055, 8, 40).rotateX(Math.PI / 2).translate(0, 1.16, 0), () => 2.2)]);
+  const room = lathe([[.135, 1.36], [.15, 1.45], [.21, 1.56], [.23, 1.7], [.23, 1.9], [0, 1.9]], 32), uv = room.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1);
+  return { out, inn: mergeGeometries([tint(lathe(c, N), y => 1 - .75 * Math.max(0, (y - .8) / .56)), tint(room, y => y > 1.4 ? .02 : .25)]) };
+};
 export { channels, soot };

@@ -22,6 +22,9 @@
 ## Engines
 - The start clip is timed so that its bang (`BANG` in `sound.js`) falls together with the flame.
 - Staging runs 33, 5, 33, 13, 3 as in `raptor.js`. A shutdown ends in an orange flame-out in the bell, as in SpaceX's film of Flight 5.
+- The 33 on the booster (`RINGS` in `raptor.js`, `boosterBell` in `engines.js`): bells 1.3 m wide at the lip (Wikipedia), rings of 3, 10 and 20 at 1.1, 2.5 and 4.4 m from the middle. The radii are not published by SpaceX: they are estimates from photos of booster 20, give or take 0.1 m (`dimensions.md` of github.com/spacecraft-models/starship; only the figures are used). 20 bells of that size need a ring of more than 4.2 m, or they cut into each other. For V1 and V2 nothing was found, so the same is assumed.
+- Not shown, from the same estimates for V3: the lips of the middle ring hang about 0.2 m and those of the centre three 0.5 m lower than the outer ones, and the centre three are not evenly spaced (108, 108 and 144 degrees).
+- With 15 degrees of steering the engines keep at least 4 cm from each other; `test.mjs` checks the bells.
 
 ## Gas in the tanks, thrusters, boil-off
 All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
