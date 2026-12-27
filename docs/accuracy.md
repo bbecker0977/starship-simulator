@@ -22,6 +22,9 @@
 ## Engines
 - The start clip is timed so that its bang (`BANG` in `sound.js`) falls together with the flame.
 - Staging runs 33, 5, 33, 13, 3 as in `raptor.js`. A shutdown ends in an orange flame-out in the bell, as in SpaceX's film of Flight 5.
+- The 33 on the booster (`RINGS` in `raptor.js`, `boosterBell` in `engines.js`): bells 1.3 m wide at the lip (Wikipedia), rings of 3, 10 and 20 at 1.1, 2.5 and 4.4 m from the middle. The radii are not published by SpaceX: they are estimates from photos of booster 20, give or take 0.1 m (`dimensions.md` of github.com/spacecraft-models/starship; only the figures are used). 20 bells of that size need a ring of more than 4.2 m, or they cut into each other. For V1 and V2 nothing was found, so the same is assumed.
+- Not shown, from the same estimates for V3: the lips of the middle ring hang about 0.2 m and those of the centre three 0.5 m lower than the outer ones, and the centre three are not evenly spaced (108, 108 and 144 degrees).
+- With 15 degrees of steering the engines keep at least 4 cm from each other; `test.mjs` checks the bells.
 
 ## Gas in the tanks, thrusters, boil-off
 All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
@@ -71,6 +74,8 @@ All in `rcs.js`; `flight.js` and `gasStep` in `app.js` call it.
 - Space is pure black. A real camera set for a sunlit ship would show hardly any stars; they are shown anyway, brighter than they would be, because the owner wants to see them.
 - Visiting a star (`visit.js`, data from `tools/sky/visit.mjs`): 544 sizes are measured (JMMC catalogue, Duvert 2016); the rest are worked out from brightness, distance, color and dust. Against the measured ones two thirds are within about 15%, nine tenths within 0.69 to 1.41 times. Sizes that come out above 1,200 Suns are left out and shown as "Not known". Color follows the temperature; spin (Bright Star Catalogue) is a minimum, and the bulge follows from it with a mass guessed from the star's light.
 - The worlds of the solar system (`worlds.js`): size, flattening, axis and turning after the IAU, light from where the Sun stands on the day of the flight. Saturn's rings have their real radii. Maps are photos (sources at the top of the file), Mercury's in its gray tone, Neptune's made paler, because the Voyager pictures were too blue. Saturn, Uranus and the clouds of Venus and the Earth are drawn, and the panel says so.
+- Fun facts (`funfacts.json`): each was checked on 26 December 2026 against the English Wikipedia article of its star, world or object, and is told in our own words. Where astronomers disagree, the fact says "may" or "probably".
+- Imagined in a visit: the surface of every star (bubbles of gas, large on giants and small on stars like ours, spots on the cooler ones, the glowing edge), the fine dust that streaks past on the way, and the speed of the trip, far faster than light.
 - Made up there, and said so on the page: the pattern on a star's surface, how close its companions stand, which way it leans. Not said: planets' orbits are drawn as circles, all in one plane, with planets at any place on them. Planets come from the NASA Exoplanet Archive (December 2026).
 - The sky from another star has every star at its catalogued distance, so only stars visible from Earth are in it. The 206 without a distance stand at 5,000 light-years. The Milky Way behind them doesn't change.
 - Photos: Digitized Sky Survey, colored by CDS, fetched from their server when asked for; nothing of it is stored here.
@@ -207,3 +212,8 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - The floor on top of the towers is worked out in the shader (`WORN` 3 in `surface.js`), so it stays sharp from close up. So are the welds and seams on Pad 2's deck (`WORN` 4). The size of its plates and the rust are estimates.
 - Shade is lit by the sky and the ground only, so it is clearly darker than sunlight. Corners get less of that light (`createAO` in `surface.js`), and concrete and painted steel show joints, streaks and dirt (`worn`). The strength of the ageing is judged by eye, not measured.
 - Waves are a sum of many small ones that come in groups. Those too small to see make the water rougher instead, which stretches reflections downwards. The slopes grow with the wind.
+
+## The grackles
+- Great-tailed Grackles (`birds.js`), adult males: black, with violet on head and back, blue below and blue-green on wings and tail (All About Birds, USGS, Audubon). The color sits only in what the feathers mirror. Bronze belongs to the Common Grackle. How strong each color is, is an estimate. They are drawn about four times their real size, or nobody would see them.
+- Each landing spot (`ROOST` in `app.js`) is the middle of the upper side of a rail 5 cm thick, with the way it runs and its open side. The toes are bent round such a rail (`curl`); one of another thickness needs another bend. The crown of Pad 1 is lower than that of Pad 2, so its height comes from the tower itself (`userData.rail` in `site.js`). After a rail moves, look at the feet up close on both pads.
+- The model only moves wings and legs. The rest is added in `dress`: the head stops and jumps from one spot to the next and stays level while the body moves, the tail follows late, and `plant` bends the legs so that the feet stay where they stand.

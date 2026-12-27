@@ -77,6 +77,7 @@ export function createTouch(app) {
     if (d !== two.d) { two.el.dispatchEvent(new WheelEvent('wheel', { deltaY: Math.log(two.d / d) * 1000, clientX: x, clientY: y, bubbles: true, cancelable: true })); two.d = d; }
     { const w = Math.atan2(Math.sin(a - two.a), Math.cos(a - two.a)); two.a = a; two.sum += w; if (two.roll) turn(two.el, w); else if (Math.abs(two.sum) > .16) two.roll = true; }      // a few degrees come with every pinch: only a real twist rolls
     if (two.el === mapC) { app.map.pan(x - two.x, y - two.y); two.x = x; two.y = y; }
+    if (two.el === vis) { const X = ship.visit.X; if (X) { X.px = Math.max(-1.4, Math.min(1.4, X.px + (x - two.x) * 2 / innerWidth)); X.py = Math.max(-1.2, Math.min(1.2, X.py - (y - two.y) * 2 / innerHeight)); } two.x = x; two.y = y; }
     if (two.el === cv && cv.drag) cv.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true, pointerId: e.pointerId, pointerType: 'touch' }));
   }, true);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {

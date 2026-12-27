@@ -14,8 +14,8 @@ const SPANS = Array.from({ length: 33 }, (_, i) => span(i));
 export const boosterOn = (i, T) => SPANS[i].some(([a, b]) => T >= a && T < b);
 // seconds after the word is given until each one lights, when it is not the film that says so
 export const LAG = { boost: Array.from({ length: 33 }, (_, i) => i < 3 ? 0 : i < 13 ? i & 1 ? .23 : .13 : step3(i) + .1), six: [.13, .47, .47, 0, .27, 0], three: [1, .6, 0], five: i => i < 3 || KEEP.includes(i) };
-// where the rings stand to each other: each engine of the middle ring looks out between two of the outer ones [how many, metres from the middle, turned by]
-export const RINGS = [[3, .85, .8901], [10, 2.45, .15708], [20, 4.2, 0]];
+// where the rings stand to each other: each engine of the middle ring looks out between two of the outer ones [how many, metres from the middle, turned by]. Bells are 1.3 m wide, so 20 of them need a ring of more than 4.2 m. Where the figures come from: docs/accuracy.md
+export const RINGS = [[3, 1.1, .8901], [10, 2.5, .15708], [20, 4.4, 0]];
 // the ship: all six out at once at the end of the climb; one to brake out of orbit; three to land, lit .4 to .6 s apart, and out again in the opposite order (Flight 15's catch)
 export const shipOn = (i, T) => T < 520 ? T >= STAGE + LIT + LAG.six[i] && T < 488.1 : T < 80000 ? i === 0 : i < 3 && T >= 81106.5 + LAG.three[i] && T < [81121.9, 81128.2, 81129.6][i];
 // How much is left at any moment of the filmed flight, added up engine by engine from the flow of the Raptors that burn (see flight.js), for whichever versions are fitted. The burn times are SpaceX's; how far they are throttled down is not published.
