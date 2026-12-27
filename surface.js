@@ -18,7 +18,14 @@ ${NOISE3}
 void wornOn(inout vec3 c, inout float rough){ vec3 p=vWp, n=normalize(vWn+1e-5); float fp=length(fwidth(p)), up=max(n.y,0.), side=1.-abs(n.y); vec2 al=normalize(vec2(-n.z,n.x)+1e-4); float u=dot(p.xz,al);
   float f1=smoothstep(.9,.25,fp*1.3), f2=smoothstep(.9,.25,fp*8.), big=wn(p*.21+7.), mid=mix(.5,wn(p*1.3),f1), tiny=f2>0.?mix(.5,wn(p*8.),f2):.5;
   float run=mix(.5,wn(vec3(u*2.3,p.y*.13,dot(n.xz,vec2(3.,7.)))),smoothstep(.9,.25,fp*2.3))*side, stain=smoothstep(.55,.85,run*.75+big*.25);
-#if WORN==2
+#if WORN==3
+  /* the floor on top of the towers: plates of 6.1 by 1.83 m, laid like bricks along ROOF, with a weld in short beads beside every joint. All of it is worked out, so it stays sharp however near one gets */
+  { vec2 q=vec2(dot(p.xz,ROOF),dot(p.xz,vec2(-ROOF.y,ROOF.x))); float row=floor(q.y/1.83), x=q.x/6.1+.5*mod(row,2.); vec2 id=vec2(floor(x),row), d=vec2(3.05-abs(fract(x)-.5)*6.1,.915-abs(fract(q.y/1.83)-.5)*1.83); float e=min(d.x,d.y), al2=d.x<d.y?q.y:q.x, w=max(.010,fp*.8);
+    float seam=smoothstep(w*1.6,w*.5,e)*min(.010/w,1.), bead=smoothstep(w,0.,abs(e-.035)-.010)*min(.02/w,1.)*smoothstep(.0,.1,.22-abs(fract(al2/.62)-.5)), f3=smoothstep(.9,.25,fp*42.), grain=mix(.5,wn(p*42.),f3), scr=smoothstep(.86,.93,wn(vec3(q.x*.9,q.y*46.,row)))*smoothstep(.9,.25,fp*30.), edge=mix(.5,wn(p*5.),f1);
+    float pool=wn(p*.62+3.)+.12*(edge-.5), tide=smoothstep(.03+fp,.0,abs(pool-.60))*.5+smoothstep(.60,.63,pool)*.35, rust=smoothstep(.26,.0,e)*smoothstep(.48,.72,edge*.6+wn(p*.9+11.)*.4);
+    c*=(.84+.30*wh(vec3(id,5.)))*(.93+.14*grain)*(1.-.16*tide); c=mix(c,vec3(.23,.105,.045),rust*.55); c=mix(c,c*1.5+.03,max(bead*.6,scr*.35)); c*=1.-.7*seam;
+    rough=clamp(rough+(grain-.5)*.18+tide*.10+rust*.2-scr*.15-bead*.1,.3,1.); wornH=grain*.0015*f3-seam*.010+bead*.008; }
+#elif WORN==2
   float seam=0.; if(side>.5){ vec2 q=vec2(u/2.44,p.y/1.22); vec2 d=abs(fract(q)-.5), w=max(vec2(.012,.02),fp*vec2(.41,.82)); vec2 s=smoothstep(.5-w*1.5,vec2(.5),d)*clamp(vec2(.015,.025)/w,0.,1.); seam=max(s.x,s.y); c*=1.+.10*(wh(vec3(floor(q),3.))-.5)*smoothstep(1.2,.3,fp); }
   c*=mix(.74,1.16,big*.45+mid*.35+tiny*.20)*(1.-.45*seam); c=mix(c,c*vec3(.50,.47,.43),stain*.65); rough=clamp(rough+(mid-.5)*.12,.4,1.); wornH=(tiny*.012+mid*.02-seam*.02);
 #else

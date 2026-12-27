@@ -147,5 +147,7 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app.js`, both through 
 - Assumed: a lens 100 degrees wide without the bulge of the real fisheye lenses (the rear flap needs 134 degrees to show the whole flap).
 
 ## Light and water
+- Ship and booster have the same satin steel: roughness about .30 for both, equally bright. A close-up of the joint between them ("Space X booster Full Stack", Wikimedia Commons) shows no difference in finish. The number itself is judged by eye from how wide the Sun's streak is on the booster in "Starship full stack with Jeep" there; SpaceX has published no figure.
+- The floor on top of the towers is worked out in the shader (`WORN` 3 in `surface.js`), so it stays sharp from close up. The size of its plates and the rust are estimates.
 - Shade is lit by the sky and the ground only, so it is clearly darker than sunlight. Corners get less of that light (`createAO` in `surface.js`), and concrete and painted steel show joints, streaks and dirt (`worn`). The strength of the ageing is judged by eye, not measured.
 - Waves are a sum of many small ones that come in groups. Those too small to see make the water rougher instead, which stretches reflections downwards. The slopes grow with the wind.

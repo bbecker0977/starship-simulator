@@ -121,8 +121,8 @@ function steelTex(z0, z1) {
   b.fillStyle = '#808080'; b.fillRect(L, z0, X, z1 - z0);
   const mark = (x, z, w, h, col = 'rgba(50,48,52,.55)', hi = '#b8b8b8') => { c.fillStyle = col; c.fillRect(x, z, w, h); b.fillStyle = hi; b.fillRect(x, z, w, h); };
   const bands = []; for (let z = 0; z < NOSE - .1; z += RING) bands.push([z, z + RING]); bands.push([NOSE, 45.6], [45.6, H]);
-  for (const [a, e] of bands) { const l = rr(196, 216) | 0; c.fillStyle = `rgb(${l},${l + 1},${l + 4})`; c.fillRect(L, a, X, e - a + .02); r.fillStyle = `rgb(0,${rr(44, 62) | 0},255)`; r.fillRect(L, a, X, e - a + .02); }
-  for (let i = 0; i < 9000; i++) { const x = L + rnd() * X, z = rr(z0, z1); c.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(30,40,55,.05)'; c.fillRect(x, z, rr(.1, 1.2), .008); r.fillStyle = `rgba(0,${rnd() < .5 ? 40 : 130},255,.09)`; r.fillRect(x, z, rr(.2, 1.4), .014); }
+  for (const [a, e] of bands) { const l = rr(196, 216) | 0; c.fillStyle = `rgb(${l},${l + 1},${l + 4})`; c.fillRect(L, a, X, e - a + .02); r.fillStyle = `rgb(0,${rr(70, 88) | 0},255)`; r.fillRect(L, a, X, e - a + .02); }
+  for (let i = 0; i < 9000; i++) { const x = L + rnd() * X, z = rr(z0, z1); c.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(30,40,55,.05)'; c.fillRect(x, z, rr(.1, 1.2), .008); r.fillStyle = `rgba(0,${rnd() < .5 ? 60 : 140},255,.09)`; r.fillRect(x, z, rr(.2, 1.4), .014); }
   for (let i = 0; i < 260; i++) { const x = L + rnd() * X, z = rr(z0, z1), q = rr(.3, 1.1), g = b.createRadialGradient(x, z, 0, x, z, q), v = rnd() < .5 ? '255,255,255' : '0,0,0'; g.addColorStop(0, `rgba(${v},.09)`); g.addColorStop(1, `rgba(${v},0)`); b.fillStyle = g; b.fillRect(x - q, z - q, 2 * q, 2 * q); }
   // ring welds and staggered vertical welds
   bands.forEach(([a, e], i) => { c.fillStyle = 'rgba(150,115,75,.12)'; c.fillRect(L, a - .06, X, .12); mark(L, a - .012, X, .024); if (a < NOSE) mark((i % 2 ? 1.3 : -2.6), a, .016, e - a, 'rgba(50,48,52,.35)'); });
@@ -1903,6 +1903,7 @@ function applyGfx() {
 const gSel = {}; let gPre; { const row = (name, opts, on) => { const l = document.createElement('label'), s = document.createElement('select'); l.className = 'row'; for (const [v, t] of opts) s.add(new Option(t, v)); let byKey = false; s.onkeydown = () => { byKey = true; }; s.onpointerdown = () => { byKey = false; }; s.onchange = () => { on(s.value); save(); applyGfx(); if (!byKey) s.blur(); }; /* chosen with the arrow keys it keeps the focus, or the next arrow would steer the ship */ l.append(name, s); (/^Camera window/.test(name) ? $('wallS') : $('gfx')).append(l); return s; };
   gPre = row('Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra'], ['custom', 'Custom']], v => { if (GFX[v]) Object.assign(G, GFX[v]); });
   // every row: setting, name, levels, how much it asks of the graphics card (0 to 3), what it does. A name alone starts a group
+  { const p = document.createElement('p'); p.className = 'costs'; p.textContent = 'Light, moderate and heavy say how much a setting slows the picture down. If it stutters, turn down the heavy ones first.'; $('gfx').append(p); }
   const LMH = [[0, 'Off'], [1, 'Low'], [2, 'Medium'], [3, 'High']], GROWS = [['Picture'],
     ['res', 'Resolution', [[.5, '50%'], [.75, '75%'], [1, '100%'], [1.5, '150% (extra sharp)']], 3, 'How many dots are drawn. The strongest lever of all when it runs slowly.'],
     ['fps', 'Frame rate', [[30, '30 FPS'], [60, '60 FPS'], [90, '90 FPS'], [120, '120 FPS'], [0, 'Match display']], 3, 'The most pictures drawn in a second.'],
@@ -1924,7 +1925,7 @@ const gSel = {}; let gPre; { const row = (name, opts, on) => { const l = documen
     ['plasma', 'Re-entry plasma', [[0, 'Low'], [1, 'Medium'], [2, 'High']], 2, 'How sharp the glow round the ship is.'],
     ['liq', 'Propellant in the tanks', [[0, 'Low'], [1, 'Medium'], [2, 'High'], [3, 'Ultra']], 2, 'How finely the liquid moves. Only counts while you look into a tank.'],
     ['wall', 'Camera window: frame rate limit', [[10, '10 FPS'], [15, '15 FPS'], [30, '30 FPS'], [60, '60 FPS']], 2, ''], ['wallr', 'Camera window: resolution limit', [[180, '180p'], [270, '270p'], [360, '360p'], [540, '540p'], [720, '720p']], 1, '']];
-  for (const [k, n, o, cost, tip] of GROWS) { if (!n) { const h = document.createElement('h4'); h.textContent = k; $('gfx').append(h); continue; } const s = gSel[k] = row(n, o, v => { G[k] = +v; }), l = s.parentNode; if (tip) l.title = tip; if (cost && l.parentNode === $('gfx')) { const i = document.createElement('i'); i.className = 'cost'; i.textContent = '●'.repeat(cost) + '○'.repeat(3 - cost); i.title = 'How much it asks of the graphics card'; i.setAttribute('aria-hidden', 'true'); s.before(i); } } }
+  for (const [k, n, o, cost, tip] of GROWS) { if (!n) { const h = document.createElement('h4'); h.textContent = k; $('gfx').append(h); continue; } const s = gSel[k] = row(n, o, v => { G[k] = +v; }), l = s.parentNode; if (tip) l.title = tip; if (cost && l.parentNode === $('gfx')) { const i = document.createElement('i'); i.className = 'cost'; i.textContent = ['', 'light', 'moderate', 'heavy'][cost]; i.dataset.c = cost; i.title = 'How much this setting slows the picture down'; s.before(i); } } }
 $('gRe').onclick = () => location.reload();
 const BG = { night: 'radial-gradient(circle at 50% 42%,#33415a,#10151f 75%)', green: '#00ff00', magenta: '#ff00ff', clear: 'transparent' };
 // ---------- the menus along the bottom. One is open at a time; asking for the open one closes it
