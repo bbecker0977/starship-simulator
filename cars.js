@@ -94,8 +94,8 @@ void main(){ float r=length(gl_PointCoord-.5)*2.; vec3 c=vG*(exp(-r*r*5.)-.0067)
   const all = [], Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), q = new THREE.Quaternion();
   const put = (k, x, z, yaw, g, y = .05) => { const p = PAINT[Math.floor(rnd() * PAINT.length)], c = { k, x, y, z, yaw, g, p, lit: 0, m: new THREE.Matrix4() }; place(c); all.push(c); return c; }, place = c => c.m.compose(v.set(c.x, c.y, c.z), q.setFromAxisAngle(Y, c.yaw), one);
   const some = cyber => rnd() < cyber ? CYBER : [1, 1, 1, 2, 2, 2, 3, 3][Math.floor(rnd() * 8)];
-  // list = [east, north, heading, height, 1 = only Cybertrucks]
-  const park = (list, cyber, g = 0) => { for (const [e, n, yaw, y, only] of list) { const [x, z] = P(e, n); put(only ? CYBER : some(cyber), x, z, yaw + (rnd() - .5) * .05, g, (y || 0) + .05); } seen = ''; };
+  // list = [east, north, heading, height, 1 = only Cybertrucks, 1 = inside the garage, seen only from nearby]
+  const park = (list, cyber, g = 0) => { for (const [e, n, yaw, y, only, roofed] of list) { const [x, z] = P(e, n); put(only ? CYBER : some(cyber), x, z, yaw + (rnd() - .5) * .05, g, (y || 0) + .05).roofed = roofed; } seen = ''; };
   // the roadblock: two police Cybertrucks across the lanes, two more cars beside the road, cones in front
   { const i = near(...BLOCK), A = HW[i - 2], B = HW[i + 2], [ux, uz] = toXZ0(B[0] - A[0], B[1] - A[1]), h = Math.atan2(ux, uz), [x, z] = P(...BLOCK), s = Math.sin(h), c = Math.cos(h), spot = (a, b) => [x + a * s - b * c, z + a * c + b * s];      // a = towards the pad, b = to the right
     for (const [k, a, b, t] of [[POLICE, 0, 2.5, 1.15], [POLICE, 3.2, -2.6, -1.2], [CYBER, 13, 6.6, .06], [2, 21, 6.4, 0]]) { const [X, Z] = spot(a, b); put(k, X, Z, h + Math.PI + t, 2).lit = 1; } all[all.length - 1].p = PAINT[0];
@@ -121,8 +121,8 @@ void main(){ float r=length(gl_PointCoord-.5)*2.; vec3 c=vG*(exp(-r*r*5.)-.0067)
     inv.copy(b).invert(); eye.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv); fr.setFromProjectionMatrix(pm); for (const s of sets) for (const l of s) l.n = 0; let nd = 0, np = 0, ng = 0; const fine = [.6, .8, 1, 1.3][amount], dark = U.uDark.value > .01, k = 1080 / Math.max(300, H);
     for (const c of all) { const f = gone[c.g]; if (f <= 0) continue; const d = Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z), s = d * tf * k / fine; 
       if (dark && c.lit && d < 9000 && ng < GN - 1) { const S = Math.sin(c.yaw), C = Math.cos(c.yaw); for (const e of [1, -1]) { const i = ng++; gp[i * 3] = c.x + S * 2.8 * e; gp[i * 3 + 1] = c.y + .85; gp[i * 3 + 2] = c.z + C * 2.8 * e; gd[i * 4] = S * e; gd[i * 4 + 1] = 0; gd[i * 4 + 2] = C * e; gd[i * 4 + 3] = e * f; } }
-      if (s > 1700) continue; ball.center.set(c.x, c.y + .8, c.z); if (!fr.intersectsSphere(ball)) continue;
-      const far = f * (1 - smooth(s, 1200, 1700)), e = c.m.elements, p = c.p, add = (l, a) => { while (l < FAR && sets[c.k][l].n >= sets[c.k][l].cap) l++; const o = sets[c.k][l]; if (o.n >= o.cap) return; const i = o.n++; o.m.instanceMatrix.array.set(e, i * 16); const A = o.I.array, j = i * 4; A[j] = p.r + (c.lit ? 2 : 0); A[j + 1] = p.g; A[j + 2] = p.b; A[j + 3] = a; };
+      if (s > (c.roofed ? 260 : 1700)) continue; ball.center.set(c.x, c.y + .8, c.z); if (!fr.intersectsSphere(ball)) continue;
+      const far = f * (1 - (c.roofed ? smooth(s, 200, 260) : smooth(s, 1200, 1700))), e = c.m.elements, p = c.p, add = (l, a) => { while (l < FAR && sets[c.k][l].n >= sets[c.k][l].cap) l++; const o = sets[c.k][l]; if (o.n >= o.cap) return; const i = o.n++; o.m.instanceMatrix.array.set(e, i * 16); const A = o.I.array, j = i * 4; A[j] = p.r + (c.lit ? 2 : 0); A[j + 1] = p.g; A[j + 2] = p.b; A[j + 3] = a; };
       // from one amount of detail to the next both are drawn for a while, each with the dots the other leaves out
       let l = 0; while (l < FAR && s >= LIM[l]) l++; const lim = LIM[l], x = l < FAR && far === 1 ? smooth(s, lim * .85, lim) : 0; if (x > 0 && x < 1) { add(l, 1 - x); add(l + 1, -x); } else add(x >= 1 ? l + 1 : l, far);
       if (s < 170 && f > .5 && nd < 500) { m4.copy(c.m); const z = m4.elements; for (let i = 0; i < 3; i++) { z[i] *= 2.9; z[i + 8] *= 6.8; } z[13] += .02; dirt.instanceMatrix.array.set(z, nd++ * 16); }

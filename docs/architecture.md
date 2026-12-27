@@ -47,6 +47,8 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew. The fun facts are in `funfacts.json`, by the name of the star, the world, or the number of the object such as "Messier 31" |
 | `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
 | `mural` | The Mars picture on the garage of the production site, painted once at the start, in metres of wall |
+| `homes` | The houses of the village: walls, hipped roofs, windows, doors, and the painted shingles, bricks and boards. Their rectangles are `HOMES` in `starbase-data.js`, fitted to the mapped outlines by `node tools/homes.mjs write` |
+| `garage` | The parking garage inside: levels, slopes, stairs, lamps. `GARAGE` is its plan for the cars: the way up (`way()`), the parking spaces (`stalls()`), heights and doors |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
 | `picture` | Loads a picture file as a texture without stopping the film |
