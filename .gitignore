@@ -1,0 +1,4 @@
+# one-off edit scripts, and tools
+/e4*.mjs
+node_modules/
+*.log

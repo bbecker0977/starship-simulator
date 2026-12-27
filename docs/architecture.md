@@ -1,0 +1,51 @@
+# How it is put together
+
+`app.js` is the heart: it builds the ship, reads the controls and draws. `step(now, dt)` runs once a frame and calls everything else in a fixed order. The sections are marked `// ---------- name`; search for those.
+
+State worth knowing in `app.js`:
+| Name | Meaning |
+|---|---|
+| `S` | Saved settings (`localStorage.starship3`); `S.gfx`, also called `G`, holds the graphics settings |
+| `fly` | Second of the mission film, −1 when it isn't running. `after` = it has ended |
+| `sim` | The hand-flown flight; `sim.s` is its state. The Orbit scene is one too, with `sim.calm` set until somebody takes control |
+| `fall.game` | The landing game |
+| `ctl` | Manual control taken during the film |
+| `P` | What the main vehicle does right now: `alt` in m, `v` in **km/h**, `flow` = where the air blows to, `boost` = the full stack, `heavy` = the booster alone, `mars` = 1 for Mars and 2 for the Moon |
+| `world.B.pose` | The booster after staging, a state of its own like `P` |
+
+## Files
+| Files | What they do |
+|---|---|
+| `clouds` | The clouds as volumes, their shadows, and how they look to other cameras. What the weather is right now is worked out in `createWeather` (`fx.js`) |
+| `tornado` | The tornado of the absurd sideways storm |
+| `world`, `earth`, `site`, `oldpad`, `starbase`, `relief`, `maplod` | Sky, planets, launch site, production site, Moon and Mars terrain, map tiles |
+| `land` | The land around both sites as a model: ground, water, surf, grass, brush. Where everything stands comes from `land.bin`. `world.land.at(x, z)` gives the height of the ground |
+| `grain` | The grain of all ground: two repeating pictures (close by, and patches for further off), painted once at the start. `dress(material)` gives it to a painted sheet, `land.js` uses it directly |
+| `flight`, `orbit`, `rendezvous`, `refuel`, `landing`, `solid`, `flaps`, `rcs`, `filmland`, `homecoming` | Physics: free flight, orbits, docking, refueling as a film in the Orbit scene, landing rules, collisions (Rapier), flaps, thrusters, the ship's landing in the film (a recorded flight), the booster's last 50 seconds (worked out when first needed) |
+| `waterworks` | Pad 2's deluge pipes, and the X-ray view of its tanks and pipes with the water in them |
+| `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
+| `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam`, `starlink` | Other vehicles and models |
+| `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
+| `ram` | Collisions between the two transporters on the road |
+| `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
+| `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |
+| `surface`, `water` | Wear and shaded corners on every surface; how water looks, with the mirrored picture |
+| `gate` | Grays out options that can't be used right now and says why |
+| `welcome`, `tips` | For people who are new here: the start screen and the tips. Its pictures are in `welcome/` |
+| `awards` | Achievements: the list, noticing them, the pop-up with its sound, the panel. It only looks at the simulator, through the object handed to it near the end of `app.js` |
+| `sound`, `crackle` | Sound |
+| `fun` | The grackles and the score of the landing game |
+| `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
+| `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew |
+| `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
+| `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
+| `pack` | Squeezes large painted pictures on the graphics card |
+| `worker`, `tongue` | Face tracking |
+| `lib/` | Third-party code, kept here so it also works offline. Don't edit |
+| `*-backup.js`, `app-v1-cartoon.js`, `ui-options.html` | Old versions, not used |
+
+## Good next steps for the structure
+1. One shared helper for "draw from another camera, then put everything back". It is written by hand in about eleven places.
+2. Move the building of the ship (the first 400 lines or so) out of `app.js`.
+
+Leave `step()`, `world.update`, the landing game and the manual flight as they are unless there is a reason: splitting them brings no speed.
