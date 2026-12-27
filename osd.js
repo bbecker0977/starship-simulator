@@ -1,12 +1,12 @@
 // How fast the simulator runs: measures it, writes it under the graphics settings and, when switched on, on a thin line along the top.
 // A web page may not read temperatures or how busy the whole graphics card or processor is. What it can measure is how long each works on one picture.
 // Started from the own PC (server.mjs) there is more: the server asks Windows and the driver of an NVIDIA card (/pc)
-const LOAD = { nominal: 'light load', fair: 'some load', serious: 'heavy load', critical: 'overloaded' }, SPAN = 1000, GAP = 400 /* a longer pause was a hidden page, not a slow picture */;
+const LOAD = { nominal: 'light load', fair: 'some load', serious: 'heavy load', critical: 'overloaded' }, SPAN = 1000, GAP = 3000 /* a longer pause was the PC asleep or the page loading, not a slow picture */;
 const MB = b => b < 2 ** 30 ? Math.round(b / 2 ** 20) + ' MB' : (b / 2 ** 30).toFixed(1) + ' GB';
 
 // gl: the drawing context. note: the line of text in the settings, asked for by noteOn(). on(): is the display wanted. local: is there a server on this PC. limit(): most pictures a second, 0 = as many as the screen shows
 export function createOsd({ gl, note, noteOn, on, local, limit }) {
-  const X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), last = [], gaps = []; let q = null, open = false, n = 0, t0 = 0, prev = 0, start = 0, cpu = 0, worst = 0, gpu = 0, was = false;
+  const X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), last = [], gaps = []; let q = null, open = false, n = 0, t0 = 0, prev = 0, start = 0, cpu = 0, worst = 0, gpu = 0, was = false, away = false; document.addEventListener('visibilitychange', () => { away = true; });      // the pause of a hidden page doesn't count
   let el = null, cells = null, ctx = null, W = 0, H = 0, dot = 1, press = '', watch = null, pc = null, asked = 0, noPc = !local;
   function build() {
     el = document.createElement('div'); el.id = 'osd'; el.setAttribute('aria-hidden', 'true'); const c = document.createElement('canvas'); el.append(c); cells = {};
@@ -36,7 +36,7 @@ export function createOsd({ gl, note, noteOn, on, local, limit }) {
     end(now) {
       if (open) { gl.endQuery(X.TIME_ELAPSED_EXT); open = false; }
       else if (q && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) { if (!gl.getParameter(X.GPU_DISJOINT_EXT)) { last.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); if (last.length > 30) last.shift(); gpu = [...last].sort((a, b) => a - b)[last.length >> 3]; /* a slow one was mostly waiting behind another program, so the quick ones tell what the picture itself costs */ } gl.deleteQuery(q); q = null; }
-      const gap = now - prev; prev = now; if (!was && !noteOn() || gap > GAP && !(gaps.length && gap < SPAN)) { n = cpu = worst = 0; t0 = now; if (!was && !noteOn()) { gpu = 0; last.length = 0; } return; }
+      const gap = now - prev; prev = now; if (!was && !noteOn() || away || gap > GAP) { away = false; n = cpu = worst = 0; t0 = now; if (!was && !noteOn()) { gpu = 0; last.length = 0; } return; }
       n++; cpu += performance.now() - start; worst = Math.max(worst, gap); if (was) { gaps.push(gap); if (gaps.length > W / 2) gaps.shift(); graph(); }
       if (now - t0 < SPAN) return; show(now, n * 1000 / (now - t0)); n = cpu = worst = 0; t0 = now;
     }
