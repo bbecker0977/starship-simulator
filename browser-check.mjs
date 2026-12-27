@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), START = 300e3;
 const down = (where, id, body) => [`landing on ${where}, on autopilot`, `async () => {
   click('${id}'); go(.3); const s = ship.sim.s; ok('it starts there', s.body === ${body}, s.body); click('simQ'); fast(400, () => s.mode === 'down'); ok('it stands on the ground', s.mode === 'down' && ship.boomAt < 0, s.mode + ' at ' + ship.sim.alt() + ' m ' + s.why); go(1); }`];
 const PARTS = {
-  // every scene and every version, real pictures of some of them, and Mars
+  // every scene and every version, and real pictures of some of them
   scenes: [
     ['every scene', async () => {
       const all = [...document.querySelectorAll('#scene [data-s]')]; ok('there are scenes to choose from', all.length > 8, all.length);
@@ -21,7 +21,6 @@ const PARTS = {
     ['pictures', async () => {
       for (const s of ['pad', 'orbit']) { ship.scene = s; go(.5); await picture(s); }
     }],
-    down('Mars', 'bMars', 2),
   ],
   mission: [['the full mission', async () => {
     ship.scene = 'pad'; click('fAll'); go(1); ok('the countdown runs', ship.pre < 0, ship.pre); click('gFuel');
@@ -34,13 +33,16 @@ const PARTS = {
     ok('it is caught', ship.fall?.game?.done && ship.boomAt < 0, 'height ' + ship.fall?.p?.y + ' m, exploded: ' + (ship.boomAt >= 0)); go(3); }`])],
   flights: [['by hand from the pad to orbit, on autopilot', async () => {
     click('fHand'); go(.3); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);
-  }], down('the Moon', 'bMoon', 1)],
+  }], down('the Moon', 'bMoon', 1), down('Mars', 'bMars', 2)],
   // the layout for phones: the page is opened anew with it, upright
   phone: [['the phone layout', async () => {
     ok('it is there', document.documentElement.classList.contains('phone') && !!document.getElementById('touch')); for (const b of document.querySelectorAll('#scene [data-s]')) { b.click(); go(.5); ok('scene ' + b.dataset.s + ' opens', ship.S.scene === b.dataset.s); }
     click('fHand'); go(.5); ok('a flight by hand begins', !!ship.sim); ship.scene = 'pad'; click('fAll'); go(3); ok('the countdown runs', ship.pre < 0, ship.pre); ship.scene = 'pad'; await picture('pad');
   }]],
 };
+
+// These two run with low graphics, which is quicker to start. The others have what a first visit gets
+const LOW = ['catches', 'flights'], low = { res: .5, fps: 30, aa: 0, cars: 1, shadow: 0, ao: 0, worn: 0, refl: 1, water: 1, smoke: 0, plasma: 0, liq: 0, land: 0, sky: 0, clouds: 1, cloudsh: 0, wall: 15, wallr: 180 };
 
 const args = process.argv.slice(2), part = args.find(a => a in PARTS), other = args.find(a => /^https?:/.test(a)); if (args.some(a => a !== part && a !== other)) { console.log('Parts: ' + Object.keys(PARTS).join(', ')); process.exit(1); }
 // The files here, answered as GitHub Pages would: from another address than localhost, in a subfolder, and upper and lower case count. server.mjs is no stand-in: it hands out a fixed list from the root, and on localhost the page looks for OBS
@@ -78,6 +80,7 @@ const errors = new Set(), t0 = Date.now(), log = s => console.log(((Date.now() -
 const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try { for (const phone of part ? [part === 'phone'] : [false, true]) {
   if (errors.size) break; const page = await browser.newPage({ viewport: phone ? { width: 206, height: 440 } : { width: 320, height: 180 } }), parts = part ? PARTS[part] : phone ? PARTS.phone : Object.keys(PARTS).filter(k => k !== 'phone').flatMap(k => PARTS[k]); await page.addInitScript(prepare);
+  if (LOW.includes(part)) await page.addInitScript(gfx => { localStorage.starship3 = JSON.stringify({ v: 5, gfx }); }, low);
   // the map servers are left out: whether they answer says nothing about this project
   await page.context().route(/^https?:/, r => !mine(r.request().url()) ? r.abort() : url === PAGE ? local(r) : r.continue());
   page.on('pageerror', e => errors.add('Uncaught: ' + (e.stack || e.message)));
@@ -94,7 +97,8 @@ try { for (const phone of part ? [part === 'phone'] : [false, true]) {
   })().catch(e => { if (!page.isClosed()) errors.add(e.message); });
   const failed = (async () => { while (!errors.size && !page.isClosed()) await new Promise(ok => setTimeout(ok, 500)); })();
   await Promise.race([work, failed]); await new Promise(ok => setTimeout(ok, 500));       // a moment more, for errors that come in a row
-  await page.close();
-} } finally { await browser.close(); }
+  if (!part) await page.close();
+} } catch (e) { errors.add(e.stack || e.message); }
+// the browser is not closed but ended together with this program: closing it takes seconds
 for (const e of errors) console.log('FAIL  ' + e);
 console.log(errors.size ? errors.size + ' problem(s).' : 'Everything works.'); process.exit(errors.size ? 1 : 0);
