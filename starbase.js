@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toXZ0, lean, fray } from './earth.js'; import { dots } from './phone.js';
+import { worn } from './surface.js';
 import { HIGHWAY, ROADS, HOUSES, PARKING, GRASS, CARAVANS } from './starbase-data.js';
 // The production site at Starbase, 3.3 km up the highway from the pads, and the road between them. Outlines and roads: © OpenStreetMap contributors.
 // Heights of the big buildings: Gigabay 116 m, both Mega Bays 100 m. The other heights (window bands, steel rings, the steps in the Starfactory's roof, garage) are measured in two aerial photos of November and December 2026, whose cameras were worked out from known corners: good to about 1 to 2 m (docs/accuracy.md). What no photo shows is estimated.
@@ -23,7 +24,7 @@ const bag = () => { const p = [], u = [], q = { tri(a, b, c, ua = [0, 0], ub = u
 const ccw = l => { const q = pairs(l); return area(q) < 0 ? q.reverse() : q; };
 
 export function* production(fixed) {
-  const group = new THREE.Group(), M = (color, metalness, roughness, o = {}) => fixed(new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity: .55, ...o }));
+  const group = new THREE.Group(), M = (color, metalness, roughness, o = {}) => { const m = fixed(new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity: .55, ...o })); return o.map || o.transparent || o.emissive || o.polygonOffset ? m : worn(m); };
   const put = (b, m, sh = true) => { if (!b.n) return; const o = new THREE.Mesh(b.geo(), m); o.castShadow = o.receiveShadow = sh; group.add(o); return o; };
   // ---------- facades, one picture per building. Width 10 m, height the whole wall
   const facade = (H, base, f) => paint(256, 1024, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); const y = m => h - m / H * h; for (let i = 0; i < w; i += 8) { c.fillStyle = i % 16 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; c.fillRect(i, 0, 4, h); } for (let i = 0; i < 500; i++) { c.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.02)' : 'rgba(0,0,0,.03)'; c.fillRect(rr(0, w), rr(0, h), rr(4, 60), rr(4, 90)); } f(c, y, w, h); });
