@@ -42,6 +42,7 @@ State worth knowing in `app.js`:
 | `mural` | The Mars picture on the garage of the production site, painted once at the start, in metres of wall |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
+| `picture` | Loads a picture file as a texture without stopping the film |
 | `worker`, `tongue` | Face tracking |
 | `lib/` | Third-party code, kept here so it also works offline. Don't edit |
 | `*-backup.js`, `app-v1-cartoon.js`, `ui-options.html` | Old versions, not used |

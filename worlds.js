@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { picture } from './picture.js';
 // The Sun, the planets and the Moon up close, for visit.js. Lengths are in widths of the Earth (its radius at the equator = 1), directions are those of the star catalogues.
 // Maps: Mercury (NASA/JHUAPL, MESSENGER), Venus (NASA/JPL, Magellan's radar), Jupiter (NASA/JPL/SSI, Cassini) and Neptune (Voyager 2, Bjorn Jonsson) come with the page, made from the archive of the CDS in Strasbourg (licenses in docs/accuracy.md), as do the Moon and Mars; the Earth from NASA GIBS. Saturn, Uranus and the clouds of Venus and the Earth are drawn here.
 export const EARTH = 6378137, AU = 149597870700 / EARTH, LY = 9.4607304725808e15 / EARTH;      // metres; the distance Earth-Sun and a light-year in radii of the Earth
@@ -23,8 +24,8 @@ export function stand(q, days) { const [a, d] = q.pole.map(x => x * D), z = new 
 const maps = new Map(), none = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); none.needsUpdate = true;
 // the map of a world, asked for as soon as the pointer rests on it: { t: the picture once it is there }
 export function chart(id) {
-  const q = WORLDS[id]; if (!q?.map) return null; let m = maps.get(id); if (m) return m; maps.set(id, m = { t: null }); const L = new THREE.TextureLoader();
-  L.load(q.map[0], t => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; m.t = t; }, undefined, () => maps.delete(id)); return m;
+  const q = WORLDS[id]; if (!q?.map) return null; let m = maps.get(id); if (m) return m; maps.set(id, m = { t: null }); 
+  picture(q.map[0]).then(t => { t.anisotropy = 8; m.t = t; }, () => maps.delete(id)); return m;
 }
 
 // one square over the whole picture that draws a globe with its rings, as ball() in visit.js does for stars. All of it is worked out in the directions of the sky, not of the camera, so that nothing swims when the view turns
