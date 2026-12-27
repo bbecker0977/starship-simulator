@@ -39,7 +39,7 @@ export function createTips({ look, why, act, changed }) {
   box.onpointerenter = () => { over = true; }; box.onpointerleave = () => { over = false; };
   // the lowest free place at the left edge, else in the middle, else at the right; null = there is none
   const spot = () => { const W = box.offsetWidth, H = box.offsetHeight, m = innerWidth < 700 ? 24 : 40, bar = document.getElementById('ui').getBoundingClientRect().bottom + 16, no = [...document.querySelectorAll(BUSY)].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(e => e.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1);
-    for (const x of [m, (innerWidth - W) / 2, innerWidth - W - m]) for (let y = innerHeight - H - 24; y > Math.max(bar, innerHeight * .3); y -= 12) if (!no.some(r => r.left < x + W + 12 && r.right > x - 12 && r.top < y + H + 12 && r.bottom > y - 12)) return [x, y]; return null; };
+    for (const x of [...(PHONE ? [] : [m]), (innerWidth - W) / 2, innerWidth - W - m]) for (let y = innerHeight - H - 24; y > Math.max(bar, innerHeight * .3); y -= 12) if (!no.some(r => r.left < x + W + 12 && r.right > x - 12 && r.top < y + H + 12 && r.bottom > y - 12)) return [x, y]; return null; };
   const put = s => { box.style.left = Math.round(s[0]) + 'px'; box.style.top = Math.round(s[1]) + 'px'; };
   const show = n => { write(p, PHONE && n.touch || n.text); go.hidden = !n.go; go.textContent = n.say || ''; const s = spot(); if (!s) return false; box.style.transition = 'none'; put(s); void box.offsetWidth; box.style.transition = ''; now = n; age = 0; over = false; box.inert = false; box.classList.add('on'); return true; };
   // what somebody does with the picture
