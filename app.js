@@ -35,6 +35,7 @@ export * from './app/perches.js';       // The sneeze, and where the grackles si
 export * from './app/sidepicture.js';   // The extra picture (booster, tank, satellite), and putting the whole picture together
 export * from './app/wall.js';          // The camera window, and the window with the keys
 export * from './app/sky.js';           // The real sky, the names of stars, and visits to them
+export * from './app/encounters.js';    // What the ship meets in orbit: the space station, telescopes, the Roadster with Starman
 export * from './app/instruments.js';   // The round instruments of the webcast, and the tracker
 export * from './app/window.js';        // The mouse on the picture, OBS, the size of the picture and the clock that draws it
 export * from './app/graphics.js';      // The Graphics tab

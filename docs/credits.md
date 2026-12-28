@@ -12,6 +12,9 @@ All four are published under Creative Commons Attribution 4.0 (https://creativec
 
 Changed for the simulator: parts nobody can see removed, colours put into the corners instead of pictures, fewer triangles for further away, mirrors added, a light bar and black and white paint for the police car. The names of the makes belong to their owners, who have nothing to do with this project.
 
+## Spacecraft models
+The space station, Hubble, Webb, Chandra, Landsat 8, LRO and MRO in `space/` are made from [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), which NASA gives away "free and without copyright" (checked in December 2026). Made smaller and changed for the simulator (`tools/space`, docs/accuracy.md). NASA doesn't endorse this project. All other spacecraft are our own models.
+
 ## Pictures
 The small globes in the Orbit panel (`ui.css`) are drawn from NASA's Blue Marble, the Moon map of LRO (NASA/GSFC/ASU) and the Viking map of Mars (NASA/JPL/USGS), all free to use.
 

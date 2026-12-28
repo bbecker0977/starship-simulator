@@ -29,6 +29,7 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `waterworks` | Pad 2's deluge pipes, and the X-ray view of its tanks and pipes with the water in them |
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam`, `starlink` | Other vehicles and models |
+| `orbiters`, `space/` | What the ship meets in orbit: models built here, and NASA's (made with `tools/space`). They are loaded when their turn comes. When and how they fly by is in `app/encounters.js`; `ship.meet('iss')` calls one for a test |
 | `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
 | `propellant` | Propellant on the launch pad: loading, draining, firing the booster there. Ship and booster each on its own. Knows nothing of the screen; `frostStep` in `app/scenes.js` moves it on, and the frost, the liquid and the loading graphic take their levels from it (`LV`) |
 | `ram` | Collisions between the two transporters on the road |
@@ -44,7 +45,7 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `sound`, `crackle` | Sound |
 | `nature` | The sounds round about: surf, wind, rain, birds, crickets, traffic, transporters, tornado. `outside()` in `app/hearing.js` tells it where the camera is, `hear()` decides how much of each it hears |
 | `birds` | The grackles: their color, skeleton, flying, landing and what they do while they sit. Where they can land is `ROOST` in `app/perches.js` |
-| `fun` | The score of the landing game, and models of things in orbit |
+| `fun` | The score of the landing game |
 | `stars` | Stars, planets, galaxies and Milky Way in the sky, and what the pointer is on. Its data, `stars.json` and `milkyway.webp`, come from `tools/sky/make.mjs` |
 | `visit` | Flying to a star that was clicked, and photos of galaxies and nebulae. Its data, `visit.json`, comes from `tools/sky/visit.mjs`; run that again whenever `stars.json` is made anew. The fun facts are in `funfacts.json`, by the name of the star, the world, or the number of the object such as "Messier 31" |
 | `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |

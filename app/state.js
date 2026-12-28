@@ -46,7 +46,6 @@ export let queue = 0;             // asked for and not yet out
 export let holdDeploy = false;    // the button is held down
 export let paidN = 0;             // how many the film has put out
 export let late = 0;              // put out by hand after that
-export let debris = null;         // models of things in orbit (createDebris in fun.js)
 
 // The landing game
 export let landHv = false;        // the booster lands, not the ship
@@ -105,7 +104,6 @@ export const state = {
   get holdDeploy() { return holdDeploy; }, set holdDeploy(v) { holdDeploy = v; },
   get paidN() { return paidN; }, set paidN(v) { paidN = v; },
   get late() { return late; }, set late(v) { late = v; },
-  get debris() { return debris; }, set debris(v) { debris = v; },
   get landHv() { return landHv; }, set landHv(v) { landHv = v; },
   get landDue() { return landDue; }, set landDue(v) { landDue = v; },
   get landMsg() { return landMsg; }, set landMsg(v) { landMsg = v; },

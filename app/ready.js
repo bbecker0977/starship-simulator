@@ -1,13 +1,12 @@
 // Achievements, and getting everything ready behind the opening picture
 import * as THREE from 'three';
-import { createDebris } from '../fun.js';
 import { strips, PAD } from '../earth.js';
 import { createOverlay } from '../overlay.js';
 import { squeeze } from '../pack.js';
 import { PHONE } from '../phone.js';
 import { createAwards } from '../awards.js';
 import { readyB, END } from '../world.js';
-import { debris, fall, sim, fly, P, after, lostAt, menu, booting, ghost0, state, $, clamp, S, gate, msgT, msg, renderer, scene, cam, body, matA, matB,
+import { fall, sim, fly, P, after, lostAt, menu, booting, ghost0, state, $, clamp, S, gate, msgT, msg, renderer, scene, cam, body, matA, matB,
   matHole, matDoor, boomAt, sats, world, solid, wxNow, shadows, around, LE, snd, frames, CT, film1, pick0, useCam, FC, wreck, inner, roomNow, bare,
   birds, BV, satCam, AOC, wallSel, selLook, went, aScene, aCam, eScene, eCam, fScene, applyGfx, setMenu, refresh } from '../app.js';
 export { awards, warmed };
@@ -63,7 +62,7 @@ let warmed = false; {
   };
   let chore = () => { if (!passed) { passed = 1; flat(); return true; } return world.roll.bite() || pictures() || supply() || measure() || faint() || shade() || grade() || finish() || solid.prepare() || world.prepare() || !wreck.ready(renderer, [['ship', S.ship], ['boost', S.boost]]) || !inner.ready(!roomNow() && !(BV.r && BV.kind === 'tank'), o => { const f0 = scene.fog; for (const f of f0 ? [null, f0] : [fogT, null]) { scene.fog = f; renderer.compile(o, cam, scene); } scene.fog = f0; }); };
   const go = d => {
-    if (renderer.getContext().isContextLost()) return; if (first) state.debris ??= createDebris(scene); if (!todo.length) scan(); const f0 = scene.fog, t = performance.now();
+    if (renderer.getContext().isContextLost()) return; if (!todo.length) scan(); const f0 = scene.fog, t = performance.now();
     try { const kind = todo.length ? cuts(todo[0][2]) : ''; if (todo.length) cut(todo[0][2]); while (todo.length && cuts(todo[0][2]) === kind && performance.now() - t < Math.min(6, Math.max(2, d.timeRemaining()))) { const [o, fog] = todo.shift(); const all = { traverse: f => f(o), traverseVisible() {} }; scene.fog = fog ? f0 || fogT : null; renderer.compile(all, cam, scene); if (!!f0 !== fog) { scene.fog = f0; renderer.compile(all, cam, scene); } /* back to the one in use: a material that ignores fog would keep the new one and wait for it */ }
       if (!todo.length && first) { first = false; cut({}); for (const [s, c] of [[aScene, aCam], [eScene, eCam], [fScene, eCam]]) renderer.compile(s, c); satCam.warm(renderer, scene.environment); } } catch (e) { console.warn('Preparing stopped:', e.message); return; } finally { scene.fog = f0; }
     let more = true; try { const t1 = performance.now(); do more = !todo.length && chore(); while (more && booting === true && !ghost0() && performance.now() - t1 < 24); } catch (e) { console.warn('Preparing stopped:', e.message); more = false; chore = () => false; }

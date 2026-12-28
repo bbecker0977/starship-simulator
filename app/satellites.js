@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { PAD } from '../earth.js';
 import { fixed } from '../world.js';
 import { makeSat } from '../starlink.js';
-import { fall, sim, fly, P, paidN, refuel, boost, queue, late, holdDeploy, debris, state, clamp, lerp, smooth, rnd, rr, S, v1, scene, cam, body,
+import { fall, sim, fly, P, paidN, refuel, boost, queue, late, holdDeploy, state, clamp, lerp, smooth, rnd, rr, S, v1, scene, cam, body,
   bendPt, H, NOSE, radius, PITCH, SLOT, rack, inside, flaps, aft, boomAt, world, solid, Qi, open, view, tgt3, film1, bayCam, sayNo, BV } from '../app.js';
 export { sats, hot, popT, taken, Q1, deploy, clearSats, spine, nn, vv, t1, t2, walls, TX, TZ, roasted, flySats };
 
