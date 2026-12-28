@@ -23,6 +23,10 @@ const PARTS = {
       ship.engines(true); go(3); const l = f.level.boost.O; ok('it burns propellant', l < .995 && l > .96 && f.isFull('ship'), l); f.level.boost.O = f.level.boost.M = .005; go(3); ok('it runs dry and goes out', f.dry('boost') && ship.boost < .01 && f.isFull('ship'), ship.boost); ship.engines(true); go(.5); ok('it stays out', ship.boost < .01);
       click('bFuel'); go(4); ok('only the booster is loaded', !f.dry('boost') && !f.isFull('boost') && f.isFull('ship')); ship.scene = 'roll'; go(.5); ship.engines(true); go(1); ok('no fire on the road', !ship.P.en && document.getElementById('msg').textContent.includes('launch pad'));
     }],
+    ['the see-through view of the water farm', async () => {
+      const { site } = ship.world, tanks = () => site.site.children.filter(o => [site.mats.farm, site.mats.ring].includes(o.material)), was = ship.S.xray; ship.scene = 'pad'; ship.S.xray = true; go(.5); ok('the tanks open', tanks().length === 2 && tanks().every(o => !o.visible) && site.wet.group.visible, tanks().map(o => o.visible));
+      ship.S.xray = false; go(.5); ok('and close again', tanks().length === 2 && tanks().every(o => o.visible) && !site.wet.group.visible, tanks().map(o => o.visible)); ship.S.xray = was;
+    }],
     ['pictures', async () => {
       for (const s of ['pad', 'orbit']) { ship.scene = s; go(.5); await picture(s); }
     }],
@@ -34,7 +38,7 @@ const PARTS = {
     ok('it reaches space', top > 1.5e5, top); ok('the booster separates', apart); ok('every height and speed is a number', !bad); ok('the ship ends up caught by the tower', ship.S.scene === 'caught' && ship.fly < 0, ship.S.scene + ', film second ' + ship.fly + ', before lift-off ' + ship.pre);
   }]],
   catches: [['the physics engine', async () => { await ship.solid.load(); ok('it loads', !!ship.solid.ready); }], ...[['the ship', 'fShip'], ['the booster', 'fBoost']].map(([who, id]) => [`the autopilot lands ${who} in the arms${id === 'fBoost' ? ', in a storm' : ''}`, `async () => {
-    ship.setWx('${id === 'fBoost' ? 'storm' : 'clear'}'); /* its wind pushes the booster about */ click('${id}'); go(.5); ok('the landing begins', !!ship.fall?.game); if (!ship.fall.game.auto) click('landQ'); go(150, 1 / 20, () => ship.fall?.game?.done || ship.boomAt >= 0);
+    ship.setWx('${id === 'fBoost' ? 'storm' : 'clear'}'); ship.S.wind = ${id === 'fBoost'}; /* its wind pushes the booster about */ click('${id}'); go(.5); ok('the landing begins', !!ship.fall?.game); if (!ship.fall.game.auto) click('landQ'); go(150, 1 / 20, () => ship.fall?.game?.done || ship.boomAt >= 0);
     ok('it is caught', ship.fall?.game?.done && ship.boomAt < 0, 'height ' + ship.fall?.p?.y + ' m, exploded: ' + (ship.boomAt >= 0)); go(3); }`])],
   flights: [['by hand from the pad to orbit, on autopilot', async () => {
     click('fHand'); go(.3); click('bMap'); go(.5); ok('the orbit map opens on the pad', !document.getElementById('mapB').hidden); click('bMap'); click('simQ'); const s = ship.sim.s; fast(400, () => s.stage && s.pilot === false); const o = ship.sim.orbit(); ok('it reaches orbit', s.stage && !o.open && o.pe > 1e5, `lowest point ${o.pe} m, ${s.mode} ${s.why}`);
