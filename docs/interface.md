@@ -43,6 +43,7 @@
 - Next to a star stands what suits its size: Earth beside the tiny ones (under 0.1 Suns), the Sun and Earth from 0.1 to 2 Suns, the Sun beside bigger ones. Next to a world smaller than 2 Earths, and next to the Sun, stands Earth.
 - Fun facts (`funfacts.json`) show in the panel only where there are some. A new one needs a source (`docs/accuracy.md`), and must not repeat what a row of the panel says.
 - The Sun, the Moon and the planets can be visited the same way (`worlds.js`). It is only a look, the panel says so. In a visit everything drawn on a body must be worked out in the directions of the sky (`uV`), not of the camera, or it swims when the view turns; bodies are painted from the farthest to the nearest.
+- On the launch pad the engines light only with propellant in the booster, and a press says so when there is none (`padWhy` in `app/reasons.js`; an open mouth lights nothing either). L loads whatever isn't full, so after a burn it fills the booster and leaves the full ship alone; with everything full it drains. The Actions tab loads or drains one of the two alone. Nothing is loaded while the engines burn, and in a countdown they can't be lit by hand.
 - 6 tests the water deluge at the launch pad: the key presses the button, so `gate.js` answers when it can't be used.
 - The see-through hull (9) also opens the water tanks and the buried water pipes of Pad 2.
 - The see-through hull key (9) in a tank camera colors only the liquid (blue oxygen, orange methane) and leaves the picture as it is (`inner.color`). Pressed again, the liquid looks real.

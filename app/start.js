@@ -18,7 +18,7 @@ const TALK = [[24, 54], [78, 90], [113, 155]];      // seconds of the film in wh
 const tips = createTips({
   why: gate.why, changed: on => opt('bTips', 'Tips while you explore', on),
   look: () => ({ quiet: !tense() && !visit.busy && !menu && !bare() && !mapOn() && !paused && !wallSel() && !welcome.open, scene: S.scene, fly, after, sim: !!sim, stand: fly < 0 && !after && (!sim || !!sim.calm) && !fall, near: film1() ? CT.h < .7 : CT.h < 40, ship: body.visible, xray: !!S.xray, inside: !!roomNow(), free: FC.on, fuel: fuel.on || fuel.t > 0, wx: S.wx, wall: !!wallWin(), caught: !!fall?.game?.done && !fall.game.heavy, sats: sats.length > 0, slowable: gPre.value !== 'low', frames }),
-  act: { inside: insideKey, fuel: doFuel, booster: leave(() => land0(true)), weather: () => setMenu('wx'), graphics: () => { setMenu('set'); setTab('dGfx'); }, scenes: () => setMenu('scenes') }
+  act: { inside: insideKey, fuel: () => doFuel(), booster: leave(() => land0(true)), weather: () => setMenu('wx'), graphics: () => { setMenu('set'); setTab('dGfx'); }, scenes: () => setMenu('scenes') }
 });
 const welcome = createWelcome({
   tips, act: { mission: leave(mission0), booster: leave(() => land0(true)), hand: leave(() => hand0('pad')), orbit: leave(() => { S.orb = 'earth'; setScene('orbit'); if (!S.cams.orbit) { state.pickAt = 1; useCam(CAMS.orbit[1][1], true); refresh(); } /* the whole ship with the Earth */ save(); }), keys: () => { setMenu('set'); setTab('dKeys'); }, scene: v => { setMenu(''); setScene(v); save(); },

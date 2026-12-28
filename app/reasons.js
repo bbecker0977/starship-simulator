@@ -1,8 +1,18 @@
 // Why an option can't be used right now (gate.js)
 import { ASSIST } from '../fun.js';
 import { fall, sim, ctl, fly, P, arr, after, refuel, engineKey, $, S, G, gate, body, boomAt, refuelWhy, where, FC, freeWhy, canFly, popT2, birdSpot,
-  wallSel, trackIn, gSel, engOn } from '../app.js';
+  wallSel, trackIn, gSel, engOn, fuel, pre, boost, cleared } from '../app.js';
 
+export { padWhy, fuelWhy };
+
+// why the engines can't be lit on the ground: they need propellant, and that is only loaded on the launch pad
+function padWhy() {
+  if (sim || fall || refuel) return ''; if (pre != null) return 'The engines light by themselves at the end of the countdown.'; if (fly >= 0) return '';
+  if (S.scene === 'roll' || S.scene === 'hangar') return 'There is no propellant in the tanks. It is only loaded on the launch pad.';
+  return S.scene !== 'pad' ? '' : arr ? 'Wait until the new stack stands on the pad.' : fuel.dry('boost') ? 'There is no propellant in the booster. Load it first (L).' : '';
+}
+// why propellant can't be loaded or drained right now
+const fuelWhy = () => arr ? 'Wait until the new stack stands on the pad.' : pre != null ? cleared ? 'The countdown is running. The tanks stay full.' : '' : fly >= 0 || sim || S.scene !== 'pad' ? 'Propellant is loaded on the launch pad. Choose Launch pad under Scenes.' : engineKey || boost > .05 ? 'Switch the engines off first (X).' : '';
 // ---------- what can't be used right now, and why (gate.js). A new option that only works at times gets a line here
 const gone = () => boomAt >= 0 ? 'It has just exploded. This works again in a moment.' : '';
 function engineWhy(on) {
@@ -10,10 +20,12 @@ function engineWhy(on) {
   if (sim && !fall) { const s = sim.s; if (sim.calm && !on) return already; return s.mode === 'pad' ? s.count ? 'The engines light by themselves at the end of the countdown.' : 'Start the countdown first, with Space.' : on && (s.stage ? s.fS : s.fB) <= 0 ? 'The tanks are empty.' : !s.pilot && (on ? s.lever >= 1 : s.lever <= 0) ? on ? 'The engines are already at full power.' : already : ''; }
   if (g) return g.done ? 'This landing is over.' : g.fuel <= 0 ? 'The tanks are empty.' : g.intro != null ? 'Wait until the landing has begun.' : g.cat && g.auto ? 'The autopilot works the engines. T gives you the controls.' : g.cat && S.assist < 2 ? 'With the help on ' + ASSIST[S.assist][0] + ' the throttle is automatic. Hard and No help leave it to you.' : (on ? engineKey || g.lever >= 1 : !engineKey && !(g.lever > 0)) ? already : '';
   if (ctl && !ctl.auto) return on ? 'You are flying: ↑ and ↓ are the throttle.' : ctl.lever > 0 || engineKey ? '' : already;
+  if (on && !engineKey && padWhy()) return padWhy();
   return on === engineKey ? !on && fly >= 0 ? 'The flight plan works the engines.' + (canFly() ? ' W, A, S or D takes over the controls.' : '') : already : '';
 }
 for (const [id, f] of Object.entries({
   fEnd: () => fly >= 0 || sim && !sim.calm || fall?.game || after ? '' : 'No flight is running.',
+  ...Object.fromEntries(['bFuelB', 'bFuelS'].map(id => [id, () => gone() || fuelWhy()])),
   bFire: () => engineWhy(!engOn()),
   bSat: () => !S.sat ? 'Starlinks are switched off. Turn them on in Settings, under Flight.' : gone() || (refuel ? 'The payload door stays shut while the tanker is near.' : fall ? 'The payload door stays shut while the ship comes down to land.' : ''),
   bAchoo: () => gone() || (popT2 >= 0 ? 'It is still sneezing.' : !body.visible ? 'The ship is not in this scene.' : ''),

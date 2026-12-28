@@ -9,7 +9,7 @@ import { FIRST, HOLD_F, LAST, T2F } from '../overlay.js';
 import { STOP } from '../rcs.js';
 import { mission, still, SEP, END, boosterClock, boosterFire, fixed } from '../world.js';
 import { queue, fall, shake, refuel, thrust, boost, landDue, landMsg, sim, ctl, fly, P, sceneT, paidN, lost, pre, held, cleared, loadAt, arr, after,
-  paused, grabbing, seekTo, roll, state, $, clamp, lerp, rad, smooth, rr, S, save, msg, cam, body, fuel, LOAD, plumeMat, plumes, ENG, boomAt, pv0,
+  paused, grabbing, seekTo, roll, state, $, clamp, lerp, rad, smooth, rr, S, save, msg, cam, body, fuel, plumeMat, plumes, ENG, boomAt, pv0,
   endBoom, popT, deploy, clearSats, t1, t2, world, wind, fuelPct, refuelPose, keyDir, CT, view, YA, tgt3, film1, pick0, useCam, inner, againHv,
   highStep, flyStep, handover, orbitIn, simNow, hangCam, rollQ, refresh } from '../app.js';
 export { wxNow, setWx, weatherStep, paceSet, paceHud, boostMat, bankB, bankS, eta, bp, spot33, jet33, SI, jet6, engineStep, gimbal, Q2, finStep, simN,
@@ -83,11 +83,11 @@ let bpw = 1; const bpW = (dt = 0) => bpw = lerp(bpw, bankB.n > 13 ? 1 : bankB.n 
 const LOAD_F = -102;
 const flying = () => fly >= 0 || after, film = () => pre ?? (after ? END : Math.max(0, fly)), counting = () => pre != null;
 const seek = (f, go) => { if (!flying()) return; state.seekTo = f; if (go) state.roll = true; };
-const clearHold = () => { if (held && fuel.t >= LOAD && !arr) { state.held = false; state.cleared = true; msg('Hold cleared. Lift-off in one minute.'); } };
+const clearHold = () => { if (held && fuel.full && !arr) { state.held = false; state.cleared = true; msg('Hold cleared. Lift-off in one minute.'); } };
 function applySeek() {
   let f = clamp(seekTo, FIRST, LAST - .5); const was = film(), fromFlight = pre == null; state.seekTo = null; if (boomAt >= 0) endBoom(); state.arr = null; state.fall = null; state.ctl = null; state.shake = 0;
   if (fly < 0) { state.after = false; state.fly = 0; state.pickAt = pick0(); useCam(null, true); refresh(); } state.after = false; clearSats(); if (Math.abs(f - was) > 1) { for (const k in inner.T) { const s = inner.T[k]; s.hold = .2; for (const n in s.K) s.K[n].late = true; } /* the liquid lies at once as it lies at that moment */ world.puffs.clear(); world.vapor.clear(); world.deluge.clear(); state.lift = f > 11 && f < SEP ? 1 : 0; }
-  if (f < 0) { state.cleared = f > HOLD_F + .3; if (!cleared) f = Math.min(f, HOLD_F); state.fly = 0; state.pre = f; state.held = false; if (fromFlight || cleared) state.loadAt = LOAD_F; if (loadAt != null) { fuel.t = clamp(f - loadAt, 0, LOAD); fuel.on = f >= loadAt; if (cleared) { fuel.t = LOAD; fuel.on = true; } if (f < loadAt) state.loadAt = null; } }
+  if (f < 0) { state.cleared = f > HOLD_F + .3; if (!cleared) f = Math.min(f, HOLD_F); state.fly = 0; state.pre = f; state.held = false; if (fromFlight || cleared) state.loadAt = LOAD_F; if (loadAt != null) { if (fromFlight || cleared) { fuel.on = true; fuel.forget(); } if (f < loadAt) { fuel.clear(); state.loadAt = null; } else fuel.seek(f - loadAt); if (cleared) fuel.fill(); } }
   else { state.pre = null; state.fly = f; state.loadAt ??= LOAD_F; }
   if (f >= SEP) world.rebuild(f); else world.B.on = false;
 }
@@ -110,10 +110,10 @@ function sceneNow(dt) {
   if (fly >= END) { const c = { ...CT }; state.fly = -1; state.after = true; S.scene = 'caught'; state.sceneT = 0; state.pickAt = 3; useCam({ a: c.a + rad(o.a), e: c.e + rad(o.e), r: c.r, h: o.h * c.h, x: c.x, y: o.y + c.y, z: c.z, f: c.f }, 'keep'); msg('Mission complete.'); refresh(); } return o;    // same place, same view: the flight simply becomes the "caught" scene
 }
 // line under the clock, and the two buttons that matter before launch
-const note = () => pre == null ? 'STARSHIP FLIGHT TEST' : arr ? 'NEW STACK INBOUND' : held ? 'HOLDING AT T-1:00 · ' + (fuel.t >= LOAD ? 'READY FOR LAUNCH' : fuel.on ? 'LOADING ' + fuelPct + '%' : 'TANKS EMPTY') : fuel.on && fuel.t < LOAD ? 'PROPELLANT LOAD ' + fuelPct + '%' : 'STARSHIP FLIGHT TEST';
+const note = () => pre == null ? 'STARSHIP FLIGHT TEST' : arr ? 'NEW STACK INBOUND' : held ? 'HOLDING AT T-1:00 · ' + (fuel.full ? 'READY FOR LAUNCH' : fuel.filling ? 'LOADING ' + fuelPct + '%' : fuel.any ? 'TANKS NOT FULL' : 'TANKS EMPTY') : fuel.filling ? 'PROPELLANT LOAD ' + fuelPct + '%' : 'STARSHIP FLIGHT TEST';
 const flag = (id, v) => { const e = $(id); if (e.hidden === v) e.hidden = !v; }, off = (id, v) => { const e = $(id); if (e.disabled !== v) e.disabled = v; };
 function launchPanel() {
   
-  const c = counting() && boomAt < 0; flag('go', c); if (c) { off('gFuel', !!arr || cleared); off('gGo', !held || fuel.t < LOAD || !!arr); $('gGo').classList.toggle('main', held && fuel.t >= LOAD); const s = arr ? 'A new stack is on its way down.' : cleared ? 'Hold cleared. Counting down to lift-off.' : held ? fuel.t >= LOAD ? 'Fully fuelled and holding. Clear the hold when you are ready.' : fuel.on ? 'Holding while the tanks fill: ' + fuelPct + '%' : 'Holding. The tanks are empty: load propellant first.' : 'The clock stops by itself at T-1:00.'; if ($('gTxt').textContent !== s) $('gTxt').textContent = s; }
+  const c = counting() && boomAt < 0; flag('go', c); if (c) { off('gFuel', !!arr || cleared); off('gGo', !held || !fuel.full || !!arr); $('gGo').classList.toggle('main', held && fuel.full); const s = arr ? 'A new stack is on its way down.' : cleared ? 'Hold cleared. Counting down to lift-off.' : held ? fuel.full ? 'Fully fuelled and holding. Clear the hold when you are ready.' : fuel.filling ? 'Holding while the tanks fill: ' + fuelPct + '%' : 'Holding. The tanks are ' + (fuel.any ? 'not full' : 'empty') + ': load propellant first.' : 'The clock stops by itself at T-1:00.'; if ($('gTxt').textContent !== s) $('gTxt').textContent = s; }
   const pad = fly < 0 && S.scene === 'pad' && !sim, got = fly < 0 && S.scene === 'caught'; flag('bFuel', pad); { const n = world.wet > 0 ? 'Shut the water off (6)' : 'Test the water deluge (6)'; if ($('bWater').textContent !== n) $('bWater').textContent = n; } flag('bLand', fly < 0 && S.scene === 'flop'); flag('bLandB', fly < 0 && S.scene === 'flop'); { const g = fall?.game, on = !!g?.cat || !!landMsg, hv = againHv(), a = hv ? 'Fly the ship catch' : (on ? 'Start again' : 'Fly the ship catch') + ' (J)', b = hv ? 'Start again (J)' : 'Fly the booster catch (Shift+J)'; if ($('bLand').textContent !== a) $('bLand').textContent = a; if ($('bLandB').textContent !== b) $('bLandB').textContent = b; } off('bLand', landDue); off('bLandB', landDue); if ($('bSlipNow').dataset.f !== String(got && !!fall)) { $('bSlipNow').dataset.f = got && !!fall; $('bSlipNow').innerHTML = got && fall ? 'Put it back in the arms' : 'Slip off the pins <kbd>Shift+S</kbd>'; } flag('slipm', got && shake > .06 && !fall && boomAt < 0); if (!$('slipm').hidden) $('slipb').style.width = Math.min(100, shake * 100).toFixed(0) + '%';
 }

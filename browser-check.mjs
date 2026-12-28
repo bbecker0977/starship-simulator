@@ -18,6 +18,11 @@ const PARTS = {
     ['every version', async () => {
       for (const [s, b] of [[1, 1], [2, 2], [3, 3]]) for (const scene of ['pad', 'caught']) { ship.ver(s, b); ship.scene = scene; go(1); ok('ship and booster ' + s + ' in scene ' + scene, ship.S.ship === s && ship.S.boost === b && ship.S.scene === scene); }
     }],
+    ['firing the booster on the pad', async () => {
+      const f = ship.fuel; ship.scene = 'pad'; go(.5); ship.engines(true); go(1); ok('empty tanks, no fire', ship.boost < .01); click('bFuel'); f.t = 7; go(4); ok('both load', f.has('ship') && f.has('boost'), JSON.stringify(f.level)); f.fill();
+      ship.engines(true); go(3); const l = f.level.boost.O; ok('it burns propellant', l < .995 && l > .96 && f.isFull('ship'), l); f.level.boost.O = f.level.boost.M = .005; go(3); ok('it runs dry and goes out', f.dry('boost') && ship.boost < .01 && f.isFull('ship'), ship.boost); ship.engines(true); go(.5); ok('it stays out', ship.boost < .01);
+      click('bFuel'); go(4); ok('only the booster is loaded', !f.dry('boost') && !f.isFull('boost') && f.isFull('ship')); ship.scene = 'roll'; go(.5); ship.engines(true); go(1); ok('no fire on the road', !ship.P.en && document.getElementById('msg').textContent.includes('launch pad'));
+    }],
     ['pictures', async () => {
       for (const s of ['pad', 'orbit']) { ship.scene = s; go(.5); await picture(s); }
     }],

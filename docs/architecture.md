@@ -30,6 +30,7 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `engines`, `raptor`, `jets`, `fx`, `shock`, `wreck` | Engines, which of them burn, plumes, smoke, shock waves, explosions |
 | `booster`, `tanker`, `spmt`, `roll`, `garden`, `satcam`, `starlink` | Other vehicles and models |
 | `cars` | Every car: parked, driving, at the roadblock. The shapes are in `cars.bin`, made with `tools/cars`; whose models they are is in `docs/credits.md` |
+| `propellant` | Propellant on the launch pad: loading, draining, firing the booster there. Ship and booster each on its own. Knows nothing of the screen; `frostStep` in `app/scenes.js` moves it on, and the frost, the liquid and the loading graphic take their levels from it (`LV`) |
 | `ram` | Collisions between the two transporters on the road |
 | `fluid`, `gpufluid`, `inside`, `innerview`, `tankview` | Propellant in the tanks and the see-through hull |
 | `map`, `overlay`, `hotkeys`, `output`, `wall.html`, `keys.html`, `obs.html` | Orbit map, webcast graphics, key list, OBS output, camera window, hotkey window |

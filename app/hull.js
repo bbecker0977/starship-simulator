@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { shapes } from '../inside.js';
 import { PHONE, dots as dotsOf } from '../phone.js';
+import { createFuel } from '../propellant.js';
 import { satStack } from '../starlink.js';
 import { fall, sim, fly, sceneT, after, tileCount, state, clamp, lerp, rad, smooth, rnd, rr, S, body, BEND, CUTZ, RINGH } from '../app.js';
 export { R, H, NOSE, radius, FACE, at, SPLIT, std, steel, black, dark, bronze, uSlot, parts, part, matA, matB, matHole, matDoor, hat, HATY, lids,
-  tallAt, frostS, frostB, frostK, frostLine, fuel, LOAD, frosty, uBurn, uWear, uStk, uHol, LOST, rollWear, scarred, flows, burnt, burnStep, bay,
+  tallAt, frostS, frostB, frostK, frostLine, fuel, frosty, uBurn, uWear, uStk, uHol, LOST, rollWear, scarred, flows, burnt, burnStep, bay,
   liner, door, PITCH, SLOT, rack, uHeat, TW, tileMat, tileMesh };
 
 // Starship V3 (Block 3) upper stage, in metres. z in the comments = height above the aft skirt's bottom edge.
@@ -96,7 +97,7 @@ const HATY = hat.position.y, lids = [-.06, .02].map((d, i) => { const m = new TH
 // How high the liquid stands comes from the volume of the real tank shapes (fluid.js), the same for the frost, the loading graphic and the see-through hull. The booster's methane comes in at the foot of the wide tube through the oxygen tank: that fills first, unseen from outside
 const UPW = new THREE.Vector3(0, 1, 0), tallAt = (kind, n, f) => { const s = shapes(kind, S[kind])[n], t = s.tall ??= Array.from({ length: 41 }, (_, i) => i ? s.wide(UPW, i / 40) : s.ymin), k = clamp(s.big(clamp(f, 0, 1)), 0, 1) * 40, i = Math.min(39, Math.floor(k)); return lerp(t[i], t[i + 1], k - i); };
 const frostS = { value: new THREE.Vector4() }, frostB = { value: new THREE.Vector4() }, frostK = { value: new THREE.Vector2(0, 0) }, frostLine = { value: new THREE.Vector4(-1, -1, 0, -1) };
-const fuel = { on: false, t: 0 }, LOAD = 52;
+const fuel = createFuel();
 function frosty(m, height, lv, k, attr = '') {
   const prev = m.onBeforeCompile; m.onBeforeCompile = function (s) { prev.call(this, s); Object.assign(s.uniforms, { uFrost: lv, uFrostK: frostK }); s.vertexShader = attr + 'varying vec2 vFr;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFr=vec2(atan(position.x,position.z)*4.5,' + height + ');');
     s.fragmentShader = `varying vec2 vFr; uniform vec4 uFrost; uniform vec2 uFrostK; float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float fz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
