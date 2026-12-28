@@ -1,7 +1,7 @@
 // The mouse on the picture, OBS, the size of the picture and the clock that draws it
 import { createOutput, LOCAL } from '../output.js';
 import { createOsd } from '../osd.js';
-import { P, prev, booting, ghost0, camPump, state, $, clamp, rad, S, G, msg, v1, renderer, cam, body, hat, eyeP, mouthP, cheeks, step, CT, view, Lq,
+import { lostAt, P, prev, booting, ghost0, camPump, state, $, clamp, rad, S, G, msg, v1, renderer, cam, body, hat, eyeP, mouthP, cheeks, step, CT, view, Lq,
   film1, unroll, FC, freeTurn, roomNow, gfxOpen, jetFx, BV, bvTurn, WL, wallSel, selLook, visit } from '../app.js';
 export { spin, hideInMask, VW, VH, resize, pumpGo, output, tick, idleTab };
 
@@ -18,6 +18,6 @@ const output = createOutput({ changed: o => { const k = o.live + '' + o.size; if
 // A fast screen asks for up to 165 pictures a second or more, and drawing them all kept the graphics card busy for nothing. This lets through only as many as the settings say, evenly spread
 // While the opening picture is up nobody sees the scene: it is drawn ten times a second only, and all the time goes into getting everything ready
 // blind: until the first programs are ready nothing is painted at all. A picture would wait for each of them, one after the other, while the graphics card's driver can prepare many side by side
-let due = 0; state.booting = !!$('boot'); const tick = () => { const n = performance.now(); if (booting === true && n - prev < (ghost0() ? 0 : 100)) return; if (G.fps) { const gap = 1000 / G.fps; if (n < due - 4) return; due = n - due > 100 ? n + gap : due + gap; } const dt = Math.min(.05, (n - prev) / 1000); state.lost = Math.min(.5, (n - prev) / 1000 - dt); state.prev = n; meter.begin(); if (visit.on) visit.step(dt); else step(n, dt); state.lost = 0; meter.end(n); }; renderer.setAnimationLoop(() => { try { tick(); } catch (e) { reportError(e); } });      // one bad picture must not end the loop for good
+let due = 0; state.booting = !!$('boot'); const tick = () => { if (lostAt) return; /* without the graphics card there is nothing to draw with */ const n = performance.now(); if (booting === true && n - prev < (ghost0() ? 0 : 100)) return; if (G.fps) { const gap = 1000 / G.fps; if (n < due - 4) return; due = n - due > 100 ? n + gap : due + gap; } const dt = Math.min(.05, (n - prev) / 1000); state.lost = Math.min(.5, (n - prev) / 1000 - dt); state.prev = n; meter.begin(); if (visit.on) visit.step(dt); else step(n, dt); state.lost = 0; meter.end(n); }; renderer.setAnimationLoop(() => { try { tick(); } catch (e) { reportError(e); } });      // one bad picture must not end the loop for good
 // a covered or hidden window gets no drawing time from the browser. While OBS is watching, a clock outside the page keeps the picture and the face tracking going
 { let run = false; const f = () => { lastRaf = performance.now(); if (output.live || WL.win) requestAnimationFrame(f); else run = false; }; pump.onmessage = () => { if (!output.live && !WL.win) return; if (!run) { run = true; requestAnimationFrame(f); } if (performance.now() - prev > 60) idleTab = true; else if (!document.hidden && performance.now() - lastRaf < 60) idleTab = false; if (idleTab) { tick(); camPump?.(); } }; } let idleTab = false, lastRaf = 0;

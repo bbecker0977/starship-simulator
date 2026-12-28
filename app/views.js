@@ -1,6 +1,7 @@
 // The Views tab with its small pictures, and hiding what can be seen up the skirt
 import * as THREE from 'three';
 import { ROOMS } from '../innerview.js';
+import { PHONE } from '../phone.js';
 import { P, boost, menu, tab, pickAt, viewK, state, $, clamp, smooth, S, gate, msg, renderer, scene, cam, body, CUTZ, RINGH, bendPt, R, H, NOSE,
   radius, boomAt, hot, spine, nn, vv, t1, t2, walls, world, jet33, mate, frames, paint, C0, CAMS, where, view, base, padCam, useCam, placeCam, under33, inner,
   hasBoost, WL, gFlat, hideInMask, VW, VH, refresh } from '../app.js';
@@ -29,7 +30,7 @@ function roomPic(x, w, h, i) {
 function preview(t) {
   if (menu !== 'views' || $('ui').classList.contains('off')) return; { const w = !!WL.win && !WL.win.closed; if ($('views').hidden !== w) $('views').hidden = w; if (w) return; } /* the camera window shows them all already */ const l = CAMS[where()], mine = S.cams[where()], k = [where(), S.scene, !!mine].join();
   if (k !== viewK) { state.viewK = k; $('views').replaceChildren(...[...(mine ? [['mine', 'My saved view']] : []), ...l.map(([n, c], i) => [i, n, c])].map(([i, n, w], j) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 240; c.height = 174; b.dataset.i = i; b.pic = c.cloneNode(); b.style.setProperty('--i', j + 1); b.append(c, n); if (w) gate.add(b, () => viewWhy(w)); return b; })); viewNew(); refresh(); }
-  if (frames % (viewSlow ? 15 : 2)) return; const all = [...$('views').children], camOf = b => b.dataset.i === 'mine' ? mine : l[b.dataset.i][1]; viewQ = viewQ.filter(b => !camOf(b).in && !gate.why(b)); const btn = viewQ.shift(); if (btn) viewPic(t, btn.pic, camOf(btn)); if (viewQ.length) return;
+  if (frames % (PHONE ? viewSlow ? 60 : 8 : viewSlow ? 15 : 2)) return; /* each one costs as much as a whole picture */ const all = [...$('views').children], camOf = b => b.dataset.i === 'mine' ? mine : l[b.dataset.i][1]; viewQ = viewQ.filter(b => !camOf(b).in && !gate.why(b)); const btn = viewQ.shift(); if (btn) viewPic(t, btn.pic, camOf(btn)); if (viewQ.length) return;
   for (const b of all) { const c = b.firstChild, i = camOf(b).in; if (i) roomPic(c.getContext('2d'), c.width, c.height, i); else if (!gate.why(b)) c.getContext('2d').drawImage(b.pic, 0, 0); } viewQ = all; viewSlow = true;
 }
 function viewPic(t, c, v) {

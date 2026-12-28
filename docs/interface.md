@@ -60,3 +60,4 @@
 - In the film, and while the autopilot flies, the controls fade after a few seconds and a touch brings them back. The numbers stay.
 - The extra picture is only a small window or changed over on a phone, never half the screen.
 - Left out on phones: camera window, OBS, key list, face tracking.
+- **The Back button of a phone** closes what is open: start screen, star visit, map, tab, opened panel. In a flight it asks first, and a second time within 4 seconds ends the flight. With nothing open it leaves the page. The code is in `touch.js` (`popstate`); a new thing that covers the picture gets a place in `shut` there.
