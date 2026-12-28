@@ -5,7 +5,7 @@ import { trace, stopIn } from '../landing.js';
 import { PAD } from '../earth.js';
 import { PHONE } from '../phone.js';
 import { fall, sim, ctl, fly, refuel, landHv, landDue, landMsg, state, $, clamp, lerp, smooth, S, save, cam, boomAt, Q1, t1, world, wind, solid,
-  flying, flag, frames, tgt3, back3, rollCam, TWZ, BAND, swingP, gameG, ring, here, land0, catch0, setAssist, gVel, goodSpot, bigAim, dropAim, ctlHud,
+  flying, flag, frames, tgt3, back3, rollCam, TWZ, BAND, FRAMED, swingP, gameG, ring, here, land0, catch0, setAssist, gVel, goodSpot, bigAim, dropAim, ctlHud,
   autoBtn, bare, simHud, BV, VW, VH } from '../app.js';
 export { landSay, landHud, helpTxt, setCue, cuePaint, cc, catchCam };
 
@@ -76,6 +76,6 @@ function catchCam(view, f, narrow, pic) {      // pic = only a small picture: it
   dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); if (d > 1) dir.addScaledVector(to, .18 * far / d); dir.normalize(); cam.position.copy(c).addScaledVector(dir, D); aim.set(0, 30, 10); if (f.game.off) aim.sub(f.game.off); aim.sub(cam.position).normalize(); dir.negate(); const gap = Math.acos(clamp(aim.dot(dir), -1, 1)); aim.add(dir).normalize();
   cam.fov = clamp(gap * 57.3 + 26, 40, 78) * (PHONE && cam.aspect < 1 ? 1.25 : 1); /* on a phone held upright the ship and the arms have to stay clear of the cards above and the thumbs below */ cam.up.set(-Math.sin(a), .35, -Math.cos(a)); cam.lookAt(aim.add(cam.position)); cam.up.set(0, 1, 0); tgt3.copy(c); let far2 = D;
   // caught: round to the side of the tower, where the vent and the ship arm can be seen. Dragging still turns the view
-  const g = f.game; if (g.done && boomAt < 0) { if (!pic) { g.va ??= view.a; g.ve ??= view.e; } const u = smooth(g.after, 1.2, 5.5), a2 = .95 + view.a - (g.va ?? view.a), e2 = clamp(.07 + view.e - (g.ve ?? view.e), -.3, 1.4), d2 = 150 * view.h / 60 * narrow; c.set(f.p.x, g.heavy ? 8 : 19, f.p.z); dir.set(Math.sin(a2) * Math.cos(e2), Math.sin(e2), Math.cos(a2) * Math.cos(e2)).multiplyScalar(d2).add(c); Q1.copy(cam.quaternion); cam.position.lerp(dir, u); to.copy(cam.position); cam.position.copy(dir); cam.lookAt(c); cam.quaternion.copy(Q1.slerp(cam.quaternion, u)); cam.position.copy(to); cam.fov = lerp(cam.fov, 34, u); tgt3.lerp(c, u); far2 = lerp(D, d2, u); }
+  const g = f.game; if (g.done && boomAt < 0) { if (!pic) { g.va ??= view.a; g.ve ??= view.e; } const u = smooth(g.after, 1.2, 5.5), a2 = .95 + view.a - (g.va ?? view.a), e2 = clamp(.07 + view.e - (g.ve ?? view.e), -.3, 1.4), d2 = 150 * view.h / 60 * narrow; c.set(f.p.x, g.heavy ? 8 : 19, f.p.z); if (!pic) c.y += (FRAMED.m - .5) * 2 * d2 * .306; /* above the scorecard of a phone */ dir.set(Math.sin(a2) * Math.cos(e2), Math.sin(e2), Math.cos(a2) * Math.cos(e2)).multiplyScalar(d2).add(c); Q1.copy(cam.quaternion); cam.position.lerp(dir, u); to.copy(cam.position); cam.position.copy(dir); cam.lookAt(c); cam.quaternion.copy(Q1.slerp(cam.quaternion, u)); cam.position.copy(to); cam.fov = lerp(cam.fov, 34, u); tgt3.lerp(c, u); far2 = lerp(D, d2, u); }
   rollCam(view.r); back3.set(0, 0, 1).applyQuaternion(cam.quaternion); return far2;
 }
