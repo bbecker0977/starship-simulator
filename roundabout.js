@@ -14,7 +14,7 @@ export function paved(a, b) {
   return a > ring.end && y <= 3.8;
 }
 // the middle of the way round, from the highway back to the highway; the cars keep 1.45 m to the right of it
-export const roundWay = () => { const o = [[25, .1], [21.5, .6], [18, 1.8]]; for (let d = 35; d <= 326; d += 12.125) o.push([12.3 * Math.cos(d * Math.PI / 180), 12.3 * Math.sin(d * Math.PI / 180)]); o.push([18, -2.4], [21.5, -1.1], [25, -.1]); return o.map(p => ring.place(...p)); };
+export const roundWay = () => { const o = [[25, .1], [21.5, .6], [18, 1.8]]; for (let d = 35; d <= 326; d += 12.125) o.push([12.3 * Math.cos(d * Math.PI / 180), 12.3 * Math.sin(d * Math.PI / 180)]); o.push([18, -1.8], [21.5, -.6], [25, -.1]); return o.map(p => ring.place(...p)); };
 // its picture, k dots to the metre
 export function drawRing(c, w, h) {
   const k = w / (ring.A1 - ring.A0), TAU = Math.PI * 2; let s = 5; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; c.setTransform(k, 0, 0, k, -ring.A0 * k, ring.B1 * k);
