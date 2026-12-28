@@ -28,6 +28,14 @@
 - Not shown, from the same estimates for V3: the lips of the middle ring hang about 0.2 m and those of the centre three 0.5 m lower than the outer ones, and the centre three are not evenly spaced (108, 108 and 144 degrees).
 - With 15 degrees of steering the engines keep at least 4 cm from each other; `test.mjs` checks the bells.
 
+## Raptor 3 on the test stand
+`raptor3.js`. The simple engines under the ship and the booster are others (`engines.js`).
+- **Outside, from photos.** Four pictures by SpaceX of the first Raptor 3 (August 2024: beside Raptor 1 and 2, on the stand at McGregor, outside a building, from below in a hall) were fitted together: where each camera stood, and from that where each pipe runs. They agree within 1 to 2 cm at a bell of 1.3 m (Wikipedia). It comes out 2.95 m tall to the open end of the oxygen inlet; Wikipedia has 3.1 m. No photo of the side opposite the valves was found: that side has only what must be there.
+- **Published:** 280 tf at sea level, 350 s in vacuum, 1,525 kg (SpaceX, August 2024), mixture 3.6 to 1, thrust down to 40 %. The chamber pressure of 350 bar is the one SpaceX reported for a test of a Raptor at 269 tf in May 2023. Two pumps, each with a preburner and turbine of its own, one rich in oxygen, one rich in fuel; all the propellant goes through the turbines (full-flow staged combustion).
+- **Inside: estimates.** SpaceX has shown nothing. The order of the flow, two wheels and two turbine rows per pump, shafts turning against each other, 843 kg/s, 850 bar at most, film cooling, no igniter in the main chamber and nitrogen for starting follow the diagram by @mcrs987 (January 2025), itself worked out from photos and calculation. The sizes of pumps, turbines, injector and channels are set to fit the housings in the photos. Speeds of the shafts are uncertain: that diagram has about 26,000 (oxygen) and 14,000 rpm, others 20,000 and 30,000.
+- Start and stop (`fire`, `stop`, 2.3 s to full thrust) are estimates from films and from how other staged combustion engines start.
+- The X-ray slows the flow, and the pumps about 300 times, or nothing could be seen. The panel says so. Channels in the wall are drawn fewer and wider than they can be.
+
 ## Sounds round about
 - `nature.js` makes them at run time, from noise and tones. Nobody has compared them with recordings: pitch, rhythm and loudness are estimates from descriptions, set by measuring the mix, not by ear.
 - They depend on the place of the camera: surf by its distance from the waterline (`COAST`, read off `land.bin`), breaking every 7.7 s like the drawn waves; tyre noise of the four nearest cars, higher as they come and lower as they go; the transporters' diesels; the tornado's roar. All of it fades out between 200 and 1,500 m of height.

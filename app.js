@@ -31,6 +31,7 @@ export * from './app/orbitmap.js';      // The orbit map with its burns and jour
 export * from './app/coach.js';         // The landing game on the screen: scorecard, steps, countdown, guide and small map
 export * from './app/hangar.js';        // The hangar: which ship and which booster fly
 export * from './app/road.js';          // The rollout, the panels of Studio and Orbit, and the keys that steer
+export * from './app/testfire.js';      // The test fire of one Raptor at McGregor: panel, labels, sound
 export * from './app/perches.js';       // The sneeze, and where the grackles sit
 export * from './app/hidden.js';        // What is left out of a picture because its camera can't see it
 export * from './app/sidepicture.js';   // The extra picture (booster, tank, satellite), and putting the whole picture together
