@@ -49,6 +49,7 @@ State worth knowing. What several parts change is in `app/state.js`, all with a 
 | `worlds` | The Sun, the planets and the Moon for `visit`: their facts, maps, how they stand, and the drawing of a globe with rings |
 | `mural` | The Mars picture on the garage of the production site, painted once at the start, in metres of wall |
 | `homes` | The houses of the village: walls, hipped roofs, windows, doors, and the painted shingles, bricks and boards. Their rectangles are `HOMES` in `starbase-data.js`, fitted to the mapped outlines by `node tools/homes.mjs write` |
+| `roundabout` | The roundabout at the end of Highway 4 between the pads and the beach: shape, picture, and the way of the cars round it |
 | `garage` | The parking garage inside: levels, slopes, stairs, lamps. `GARAGE` is its plan for the cars: the way up (`way()`), the parking spaces (`stalls()`), heights and doors |
 | `starbase-data` | Outlines of the production site and the road (OpenStreetMap) |
 | `pack` | Squeezes large painted pictures on the graphics card |
