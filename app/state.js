@@ -46,7 +46,7 @@ export let queue = 0;             // asked for and not yet out
 export let holdDeploy = false;    // the button is held down
 export let paidN = 0;             // how many the film has put out
 export let late = 0;              // put out by hand after that
-export let debris = null;         // what flies about in the storm in orbit
+export let debris = null;         // models of things in orbit (createDebris in fun.js)
 
 // The landing game
 export let landHv = false;        // the booster lands, not the ship

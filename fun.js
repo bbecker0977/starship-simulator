@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-// The silly extras: the score of the landing game, and what flies about in the storm in orbit.
+// The score of the landing game, and models of things that people have left in orbit.
 
 // ---------- the score of a catch. Best = slow, upright and in the middle, with fuel to spare
 export const LIMIT = { v: 8, side: 4.5, tilt: .2, off: 5.5 };
@@ -17,7 +17,7 @@ export function judge({ v, side, tilt, off, fuel, extra }) {
 // how much the game does for you: [name, one line about it, steering, flip or lighting the engines, throttle]
 export const ASSIST = [['Easy', 'It lines itself up. You nudge it.', 'Lines itself up', 'Automatic', 'Automatic'], ['Normal', 'You steer and time the flip. It stops when you let go.', 'Stops when you let go', 'You time it', 'Automatic'], ['Hard', 'It keeps drifting until you stop it. The throttle is yours too.', 'Keeps drifting', 'You time it', 'Yours, with a guide'], ['No help', 'All yours. Even the lean stays until you take it out.', 'Keeps leaning and drifting', 'You fly it', 'Yours, with a guide']];
 
-// ---------- the storm in orbit: what people have left up there, and the space station
+// ---------- what people have left up there, and the space station. Nothing shows them now: the storm no longer reaches into space
 export function createDebris(scene) {
   const mat = (color, metalness = .1, roughness = .6) => { const m = new THREE.MeshStandardMaterial({ color, metalness, roughness }); m.defines = { ...m.defines, NOBEND: '' }; return m; };
   const bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cy = (a, b, h, x = 0, y = 0, z = 0, n = 20) => new THREE.CylinderGeometry(a, b, h, n).translate(x, y, z), cz = (a, b, h, x = 0, y = 0, z = 0, n = 20) => new THREE.CylinderGeometry(a, b, h, n).rotateX(Math.PI / 2).translate(x, y, z), cx = (a, b, h, x = 0, y = 0, z = 0, n = 20) => new THREE.CylinderGeometry(a, b, h, n).rotateZ(Math.PI / 2).translate(x, y, z), ball = (r, x = 0, y = 0, z = 0) => new THREE.SphereGeometry(r, 20, 14).translate(x, y, z), rod = (r, h, x, y, z, rx, rz) => new THREE.CylinderGeometry(r, r, h, 6).translate(0, h / 2, 0).rotateX(rx).rotateZ(rz).translate(x, y, z);

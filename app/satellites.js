@@ -1,6 +1,5 @@
-// Starlink satellites as solid bodies, and the debris that flies about in space
+// Starlink satellites as solid bodies, and what flies about in the storm
 import * as THREE from 'three';
-import { createDebris } from '../fun.js';
 import { PAD } from '../earth.js';
 import { fixed } from '../world.js';
 import { makeSat } from '../starlink.js';
@@ -65,20 +64,20 @@ const SJ = new THREE.Vector3();
 const NEARBY = 95, junkGone = o => { o.visible = false; solid.dropJunk(o); const u = o.userData; o.scale.setScalar(u.size ?? o.scale.x); u.out = 0; }, inPic = o => { const c = t1.copy(o.position).project(cam); return c.z < 1 && Math.abs(c.x) < 1.06 && Math.abs(c.y) < 1.06; };
 function fadeOut(o, dt) { const u = o.userData; u.out = (u.out || 0) + dt / 1.4; if (u.out >= 1 || !inPic(o)) junkGone(o); }
 function junkStep(dt, SL) {
-  const W = world.weather, on = W.now.x > .5, up = !!P && P.alt > 8.5e3; if (up) state.debris ??= createDebris(scene); const J = up ? debris.list : W.junk, K = up ? W.junk : debris?.list; if (debris && !(up && on)) debris.leave(dt);
-  for (const o of K || []) if (o.visible) { o.userData.size ??= o.scale.x; fadeOut(o, dt); if (o.visible) { o.position.addScaledVector(o.userData.v, dt); o.scale.setScalar(o.userData.size * (1 - o.userData.out)); } }
-  if (!on && !J.some(o => o.visible)) return;
-  const h = view.h * (film1() ? P?.h || 60 : 1), site0 = SL && P, reach = clamp(h * 2.2, site0 ? 130 : 45, 750), sp = Math.max(site0 ? 42 : clamp(h * .62, 22, 85), reach * .16), gy = P && P.alt < 6e3 ? (P.mars ? 0 : PAD.gy) - P.alt : -1e9, many = up ? J.length : reach > 260 ? J.length : 15; SJ.copy(W.dir).multiplyScalar(sp * (1 + .25 * W.gust));
-  J.forEach((o, i) => { if (up && on && i === 0) debris.station(dt, cam, tgt3, W.dir, h); const u = o.userData; u.size ??= o.scale.x; u.t += dt; const along = o.visible ? t1.copy(o.position).setY(0).dot(W.dir) : 0;
+  const W = world.weather, up = !!P && P.alt > 8.5e3, on = W.now.x > .5 && !up, J = W.junk;
+  if (up) for (const o of J) if (o.visible) { o.userData.size ??= o.scale.x; fadeOut(o, dt); if (o.visible) { o.position.addScaledVector(o.userData.v, dt); o.scale.setScalar(o.userData.size * (1 - o.userData.out)); } }
+  if (up || !on && !J.some(o => o.visible)) return;
+  const h = view.h * (film1() ? P?.h || 60 : 1), site0 = SL && P, reach = clamp(h * 2.2, site0 ? 130 : 45, 750), sp = Math.max(site0 ? 42 : clamp(h * .62, 22, 85), reach * .16), gy = P && P.alt < 6e3 ? (P.mars ? 0 : PAD.gy) - P.alt : -1e9, many = reach > 260 ? J.length : 15; SJ.copy(W.dir).multiplyScalar(sp * (1 + .25 * W.gust));
+  J.forEach((o, i) => { const u = o.userData; u.size ??= o.scale.x; u.t += dt; const along = o.visible ? t1.copy(o.position).setY(0).dot(W.dir) : 0;
     if (u.body && (u.set !== SL || along > NEARBY)) solid.dropJunk(o);
-    if (!o.visible) { if (!on || i >= many) { u.t = Math.min(u.t, -rr(.1, 1)); return; } if (u.t < 0) return; const wide = site0 ? 17 + reach * .12 : 8 + reach * .1, hy = Math.min(h, 130); o.position.copy(W.dir).multiplyScalar(-reach * rr(.85, 1.1)).add(t1.set(W.dir.z, 0, -W.dir.x).multiplyScalar(rr(-wide, wide) + (site0 && i % 3 === 0 ? 26 : 0))); o.position.y = Math.max(gy + 3, clamp(tgt3.y, -60, 45) + rr(-.5, .5) * hy + (site0 ? 5 : 0)); u.v.copy(SJ).add(t1.set(rr(-5, 5), rr(-1, 7), rr(-5, 5))); u.w.set(rr(-5, 5), rr(-5, 5), rr(-5, 5)).multiplyScalar(up ? .22 : 1); u.t = 0; u.fry = 0; u.out = 0; u.free = 0; o.quaternion.setFromAxisAngle(t1.set(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize(), rr(0, 6)); o.scale.setScalar(1e-3); o.visible = true; return; }
+    if (!o.visible) { if (!on || i >= many) { u.t = Math.min(u.t, -rr(.1, 1)); return; } if (u.t < 0) return; const wide = site0 ? 17 + reach * .12 : 8 + reach * .1, hy = Math.min(h, 130); o.position.copy(W.dir).multiplyScalar(-reach * rr(.85, 1.1)).add(t1.set(W.dir.z, 0, -W.dir.x).multiplyScalar(rr(-wide, wide) + (site0 && i % 3 === 0 ? 26 : 0))); o.position.y = Math.max(gy + 3, clamp(tgt3.y, -60, 45) + rr(-.5, .5) * hy + (site0 ? 5 : 0)); u.v.copy(SJ).add(t1.set(rr(-5, 5), rr(-1, 7), rr(-5, 5))); u.w.set(rr(-5, 5), rr(-5, 5), rr(-5, 5)); u.t = 0; u.fry = 0; u.out = 0; u.free = 0; o.quaternion.setFromAxisAngle(t1.set(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize(), rr(0, 6)); o.scale.setScalar(1e-3); o.visible = true; return; }
     if (site0 && !u.body && Math.abs(along) < NEARBY - 5) solid.addJunk(SL, o);
     // caught on something for a long time: the wind tears it loose again
     if (u.t - u.free > 9 && along < NEARBY && u.v.length() < 9) { u.free = u.t; u.v.copy(SJ).multiplyScalar(.7).add(t1.set(rr(-8, 8), rr(12, 20), rr(-8, 8))); if (u.body) solid.push(u.body, u.v); }
     if (u.out > 0 || along > reach || u.t > 2.6 * reach / sp + 25 || o.position.y < gy - 6 || o.position.y > 400) { fadeOut(o, dt); if (!o.visible) { u.t = -rr(.1, 2.2); return; } }
     o.scale.setScalar(u.size * Math.max(1e-3, smooth(u.t, 0, 1.6) * (1 - u.out)));
     if (u.body) solid.readJunk(o, SJ, dt); else {
-      u.v.lerp(SJ, 1 - Math.exp(-dt * .9)); if (!up) u.v.y += Math.sin(u.t * 4 + i) * dt * 12; o.position.addScaledVector(u.v, dt); const w = u.w.length(); if (w > .01) o.quaternion.premultiply(Q1.setFromAxisAngle(t1.copy(u.w).divideScalar(w), w * dt)); if (o.position.y < gy + 1) { o.position.y = gy + 1; u.v.y = Math.abs(u.v.y) * .5; }
+      u.v.lerp(SJ, 1 - Math.exp(-dt * .9)); u.v.y += Math.sin(u.t * 4 + i) * dt * 12; o.position.addScaledVector(u.v, dt); const w = u.w.length(); if (w > .01) o.quaternion.premultiply(Q1.setFromAxisAngle(t1.copy(u.w).divideScalar(w), w * dt)); if (o.position.y < gy + 1) { o.position.y = gy + 1; u.v.y = Math.abs(u.v.y) * .5; }
       const r = Math.max(u.half.x, u.half.y, u.half.z) * .8; if (boomAt < 0 && body.visible) { t2.copy(o.position).addScaledVector(t1.copy(u.v).normalize(), r); let d = hullHit(t2); if (d > 0) { for (let j = 0; j < 4 && d > 0; j++) { o.position.addScaledVector(nn, d + .05); t2.addScaledVector(nn, d + .05); d = hullHit(t2) ; } const vn = u.v.dot(nn); if (vn < 0) { u.v.addScaledVector(nn, -1.55 * vn); u.v.addScaledVector(t1.set(rr(-1, 1), rr(-1, 1), rr(-1, 1)), 4); u.w.set(rr(-9, 9), rr(-9, 9), rr(-9, 9)); u.hits = (u.hits || 0) + 1; } } } }
     if (P?.site && P.boost && !P.mars && boost > .3 && P.alt < 130 && flameAt(o.position)) { u.fry += dt; flameWind(o.position, t2); u.v.lerp(t2, 1 - Math.exp(-dt * 9)); if (u.body) solid.push(u.body, u.v); if (u.fry > .3) { shatter({ o, v: u.v, run: 0 }, 8, 20, 0, true); vaporize(o.position, u.v, .7); junkGone(o); u.t = -rr(1, 4); } } });
 }
@@ -90,7 +89,7 @@ function physics(dt) {
     else if (P && (P.alt > 1.2e5 || P.space) && (fly < 0 || sim)) { if (s.t < 6) acc.set(s.side * .03, (s.n % 6) * .05, 0).applyQuaternion(P.q); }      /* the real ones go straight out, one after another */ else if (s.t < 9) acc.set(s.side * 3.2, s.up, -2.3).applyQuaternion(P ? P.q : Qi);            // in orbit each one eases off to its own side and falls behind
     s.v.addScaledVector(acc, dt); if (P && !pinned && P.alt < 9e4) { s.v.multiplyScalar(1 - .12 * dt); s.w.add(t1.set(Math.sin(s.t * 3 + s.up * 9), Math.sin(s.t * 2.3 + s.side), Math.cos(s.t * 2.7)).multiplyScalar(dt * (.5 + P.pl * 2.5))); }
     if (fly >= 0 && s.t > 9 && S.drift !== 'straight') s.v.multiplyScalar(1 + 1.1 * dt);
-    { const W = world.weather, k = (!P || P.alt > 6e4 && !(P.pl > .1)) ? smooth(W.now.wind, 8, 60) : 0;                          // a storm blows in space too, why not: the satellites go with the wind, the faster the more array is out
+    { const W = world.weather, k = P ? 0 : smooth(W.now.wind, 8, 60);                          // in front of a plain background they go with the wind, the faster the more array is out. In orbit nothing blows
       if (k > 0) { const c = (.25 + 1.1 * k) * (1 + 1.2 * s.run) * Math.min(1, s.t * .8), e = 1 - Math.exp(-dt * c); s.v.addScaledVector(t1.copy(W.wind).addScaledVector(s.v, -1), e); s.v.y += Math.sin(s.t * 2.1 + s.up * 9) * k * 14 * dt; s.w.add(t1.set(Math.sin(s.t * 2.7 + s.up * 9), Math.sin(s.t * 1.9 + s.side * 2), Math.cos(s.t * 3.1 + s.up * 5)).multiplyScalar(dt * k * 6)); } }
     s.w.clampLength(0, 5); o.position.addScaledVector(s.v, dt); const w = s.w.length(); if (w > 1e-4) o.quaternion.premultiply(Q1.setFromAxisAngle(t1.copy(s.w).divideScalar(w), w * dt)).normalize();
     if (world.pad.visible && P.alt < 200) {                              // the tower is solid too

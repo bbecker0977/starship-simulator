@@ -233,7 +233,8 @@ Placed by `mountCam()` (ship) and `bvCam()` (booster) in `app/cameras.js` and `a
 - The full mission's film is a fixed flight and does not feel the wind. Whoever takes over in it does. There is no wind on the Moon, on Mars, or in space.
 - The rain of that storm falls at least 8 degrees below level.
 - A change of weather takes 40 seconds of real time (`CHANGE` in `fx.js`): real weather needs far longer. Clouds come first, then wind and darkness, rain last; clearing up runs the other way round.
-- From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud.
+- From 45 to 75 km up the volumes fade into the painted clouds and the satellite picture of the day, which don't match them cloud for cloud. Beyond some 100 km they do so from 10 to 30 km up.
+- No weather reaches space: rain, wind and flying things end between 8 and 16 km. The weather chosen then only decides how the Earth looks (`tops` in `earth.js`), all of it at once, which no real day does. The patterns are made up, by eye. Clear takes most clouds out of the satellite picture. A thunderstorm has broken fields of towers, with lightning that shows best at night. The absurd storm has cyclones 700 to 1,100 km across with an eye, turning the right way on each half of the Earth; one always lies near the Orbit scene, and there are far more of them than there could ever be.
 
 ## Light and water
 - Ship and booster have the same satin steel: roughness about .30 for both, equally bright. A close-up of the joint between them ("Space X booster Full Stack", Wikimedia Commons) shows no difference in finish. The number itself is judged by eye from how wide the Sun's streak is on the booster in "Starship full stack with Jeep" there; SpaceX has published no figure.
