@@ -16,6 +16,7 @@ Changed for the simulator: parts nobody can see removed, colours put into the co
 The space station, Hubble, Webb, Chandra, Landsat 8, LRO and MRO in `space/` are made from [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), which NASA gives away "free and without copyright" (checked in December 2026). Made smaller and changed for the simulator (`tools/space`, docs/accuracy.md). NASA doesn't endorse this project. All other spacecraft are our own models.
 
 ## Pictures
+- The land at the engine test site (`mcgregor.webp`, `mcgregor-wide.webp`): NAIP aerial photo of 2022, U.S. Department of Agriculture, by way of USGS The National Map. Public domain. Roads and pads built since are painted over it; where the roads and buildings run comes from OpenStreetMap (© OpenStreetMap contributors) and from looking at satellite pictures, none of which is stored here. The photos by NASASpaceflight and SpaceX were only looked at.
 The small globes in the Orbit panel (`ui.css`) are drawn from NASA's Blue Marble, the Moon map of LRO (NASA/GSFC/ASU) and the Viking map of Mars (NASA/JPL/USGS), all free to use.
 
 A model may only be added if its license allows a public page. Write it down here.
