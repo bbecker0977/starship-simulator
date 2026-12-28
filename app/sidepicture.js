@@ -81,7 +81,7 @@ function bvAir() {
   const r0 = around.rt, a = LE.on && LE.rt ? LE.rt : r0; if (!G.refl || !a) return () => {}; const k0 = around.key, t0 = around.at, e0 = scene.environment; around.key = BV.key; around.at = BV.at; around.rt = BV.rt; const vp = renderer.getScissorTest(); renderer.setScissorTest(false); mirror(true); renderer.setScissorTest(vp); BV.rt = around.rt; BV.key = around.key; BV.at = around.at; around.rt = r0; around.key = k0; around.at = t0; scene.environment = e0;
   const p = renderer.properties.get(a.texture), q = renderer.properties.get(BV.rt.texture), x = p.__webglTexture; p.__webglTexture = q.__webglTexture; renderer.state.unbindTexture?.(); return () => { p.__webglTexture = x; renderer.state.unbindTexture?.(); };
 }
-const AOC = createAO(renderer, scene, cam, { groups: () => [body, world.pad, world.booster], skip: () => false, clip: cutP }), pool = createMirror(renderer, scene, cam); let poolOn = false;
+const AOC = createAO(renderer, scene, cam, { groups: () => world.test?.group.visible ? [world.test.group] : [body, world.pad, world.booster], skip: () => false, clip: cutP }), pool = createMirror(renderer, scene, cam); let poolOn = false;
 // what the main picture needs from others: the surroundings for the steel, and the mirrored picture for the water
 function before() { surround(); dip(); }
 function dip() {
