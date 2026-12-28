@@ -1,35 +1,34 @@
 // How fast the simulator runs: measures it, writes it under the graphics settings and, when switched on, on a thin line along the top.
 // A web page may not read temperatures or how busy the whole graphics card or processor is. What it can measure is how long each works on one picture.
 // Started from the own PC (server.mjs) there is more: the server asks Windows and the driver of an NVIDIA card (/pc)
-const LOAD = { nominal: 'light load', fair: 'some load', serious: 'heavy load', critical: 'overloaded' }, SPAN = 1000, GAP = 3000 /* a longer pause was the PC asleep or the page loading, not a slow picture */;
+const SPAN = 1000, GAP = 3000 /* a longer pause was the PC asleep or the page loading, not a slow picture */;
 const MB = b => b < 2 ** 30 ? Math.round(b / 2 ** 20) + ' MB' : (b / 2 ** 30).toFixed(1) + ' GB';
-
-// gl: the drawing context. note: the line of text in the settings, asked for by noteOn(). on(): is the display wanted. local: is there a server on this PC. limit(): most pictures a second, 0 = as many as the screen shows
-export function createOsd({ gl, note, noteOn, on, local, limit }) {
+// What can be shown: id, name in the settings, what it is, 1 = only with the local server. S.osdx holds the ids that are ticked
+export const SHOWS = [['graph', 'Graph', 'One bar for each frame, as high as the time it took. Orange ones came too late'], ['fps', 'FPS', 'Frames per second'], ['ms', 'Frame time', 'Time from one frame to the next, on average'], ['max', 'Slowest', 'The longest frame of the last second: stutters show here'],
+  ['gpu', 'GPU', 'On the web page: how busy the simulator keeps the graphics card. Started from the PC: its whole load'], ['temp', 'GPU temp', 'Temperature of the graphics card. NVIDIA cards only', 1], ['vram', 'VRAM', 'Memory in use on the graphics card. NVIDIA cards only', 1], ['cpu', 'CPU', 'On the web page: how busy the simulator keeps one core. Started from the PC: the load of the whole processor'], ['ram', 'RAM', 'On the web page: what the program uses. Started from the PC: all that is in use']];
+// gl: the drawing context. note: the line of text in the settings, asked for by noteOn(). on(): is the display wanted. shows(): the ids of what it shows. local: is there a server on this PC. limit(): most pictures a second, 0 = as many as the screen shows
+export function createOsd({ gl, note, noteOn, on, shows, local, limit }) {
   const X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), last = [], gaps = []; let q = null, open = false, n = 0, t0 = 0, prev = 0, start = 0, cpu = 0, worst = 0, gpu = 0, was = false, away = false; document.addEventListener('visibilitychange', () => { away = true; });      // the pause of a hidden page doesn't count
-  let el = null, cells = null, ctx = null, W = 0, H = 0, dot = 1, press = '', watch = null, pc = null, asked = 0, noPc = !local;
+  let el = null, cells = null, ctx = null, W = 0, H = 0, dot = 1, pc = null, asked = 0, noPc = !local;
   function build() {
     el = document.createElement('div'); el.id = 'osd'; el.setAttribute('aria-hidden', 'true'); const c = document.createElement('canvas'); el.append(c); cells = {};
-    for (const k of ['fps', 'slow', 'gpu', 'cpu', 'ram']) { const s = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'); s.append(k === 'gpu' || k === 'cpu' ? k.toUpperCase() + ' ' : k === 'ram' ? 'Memory ' : k === 'slow' ? 'Slowest frame ' : '', b, i); if (k === 'slow') s.className = 'more'; el.append(s); cells[k] = [s, b, i]; }
+    for (const [k, tag] of [['fps', ''], ['gpu', 'GPU'], ['vram', 'VRAM'], ['cpu', 'CPU'], ['ram', 'RAM']]) { const e = document.createElement('span'), b = document.createElement('b'); e.append(tag && tag + ' ', b); el.append(e); cells[k] = [e, b]; }
     document.body.append(el); dot = Math.min(devicePixelRatio || 1, 2); W = 90; H = 16; c.width = W * dot; c.height = H * dot; ctx = c.getContext('2d');
   }
-  const put = (k, main, more = '') => { const [s, b, i] = cells[k]; s.hidden = !main; if (b.textContent !== main) b.textContent = main; if (i.textContent !== more) i.textContent = more; };
+  const put = (k, ...t) => { const [e, b] = cells[k], l = t.filter(Boolean).join('  '); e.hidden = !l; if (b.textContent !== l) b.textContent = l; };
   function flip(v) {
-    was = v; if (v && !el) build(); document.documentElement.classList.toggle('osd', v); if (!el) return; el.hidden = !v; gaps.length = 0; press = ''; pc = null;
-    if (v) { put('fps', '…'); for (const k of ['slow', 'gpu', 'cpu', 'ram']) put(k, ''); }
-    watch?.disconnect(); watch = null; if (v && window.PressureObserver) try { const w = watch = new PressureObserver(l => { if (watch === w) press = LOAD[l.at(-1).state] || ''; }); w.observe('cpu', { sampleInterval: 2000 }).catch(() => {}); } catch {}
+    was = v; if (v && !el) build(); document.documentElement.classList.toggle('osd', v); if (!el) return; el.hidden = !v; gaps.length = 0; pc = null; if (v) for (const k in cells) put(k);
   }
   const ask = now => { if (noPc || now - asked < 1900) return; asked = now; fetch('pc').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (was) pc = d; }, () => { noPc = true; pc = null; }); };
   // one bar for each picture, as high as the time it took; the line is the time it may take
   function graph() { const want = 1000 / (limit() || 60), k = H / (want * 3); ctx.setTransform(dot, 0, 0, dot, 0, 0); ctx.clearRect(0, 0, W, H); gaps.forEach((g, i) => { ctx.fillStyle = g > want * 1.6 ? '#ffb45e' : '#ffffffb0'; const h = Math.max(1, Math.min(H, g * k)); ctx.fillRect(W - (gaps.length - i) * 2, H - h, 1.5, h); }); ctx.fillStyle = '#ffffff50'; ctx.fillRect(0, H - want * k, W, .5); }
   function show(now, f) {
-    const each = cpu / n, part = v => 'about ' + Math.max(1, Math.min(100, Math.round(v * f / 10))) + '%';
-    if (noteOn()) note.textContent = Math.round(f) + ' FPS' + (gpu ? ', ' + gpu.toFixed(1) + ' ms per frame, ' + part(gpu) + ' GPU' : '');
-    if (!was) return; ask(now); const heap = performance.memory?.usedJSHeapSize, g = pc?.gpu;
-    put('fps', Math.round(f) + ' FPS'); put('slow', Math.round(worst) + ' ms');
-    put('gpu', g ? `${g.load}%, ${g.temp} °C` : gpu ? gpu.toFixed(1) + ' ms' : X ? '…' : '–', g ? (gpu ? `, ${gpu.toFixed(1)} ms per frame` : '') + `, ${MB(g.used)} of ${MB(g.all)}` : gpu ? ` per frame, ${part(gpu)} busy with this` : X ? '' : ' (this browser does not tell)');
-    put('cpu', pc ? pc.cpu + '%' : each.toFixed(1) + ' ms', pc ? `, ${each.toFixed(1)} ms per frame` : ` per frame, ${part(each)} of one core` + (press ? `. Whole CPU: ${press}` : ''));
-    put('ram', pc ? MB(pc.used) : heap ? MB(heap) : '', pc ? ' of ' + MB(pc.all) : ' used by the program');
+    const part = v => Math.max(1, Math.min(100, Math.round(v * f / 10))) + '%', ms = v => v.toFixed(1) + ' ms';
+    if (noteOn()) note.textContent = Math.round(f) + ' FPS' + (gpu ? ', ' + ms(gpu) + ' per frame, about ' + part(gpu) + ' GPU' : '');
+    if (!was) return; ask(now); const has = shows().split(' '), heap = performance.memory?.usedJSHeapSize, g = pc?.gpu, on = (k, v) => has.includes(k) && v; ctx.canvas.hidden = !has.includes('graph');
+    put('fps', on('fps', Math.round(f) + ' FPS'), on('ms', ms(1000 / f)), on('max', 'max ' + ms(worst)));
+    put('gpu', on('gpu', g ? g.load + '%' : gpu ? part(gpu) : '–'), on('temp', g && g.temp + ' °C')); put('vram', on('vram', g && MB(g.used)));
+    put('cpu', on('cpu', pc ? pc.cpu + '%' : part(cpu / n))); put('ram', on('ram', pc ? MB(pc.used) : heap ? MB(heap) : '–'));
   }
   return {
     begin() { start = performance.now(); if (!!on() !== was) flip(!!on()); if (!X || q || !was && !noteOn()) return; q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); open = true; },

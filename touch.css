@@ -1,7 +1,7 @@
 /* The layout for phones and tablets. phone.js loads this file only there, so nothing in it can change the desktop page. The controls it places are those of index.html; what is new (#touch) is built by touch.js */
 html.phone{overscroll-behavior:none;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:calc(env(safe-area-inset-top,0px) + var(--osd,0px));--sb:env(safe-area-inset-bottom,0px);--nav:58px;--rail:0px;-webkit-text-size-adjust:100%}
 html.phone body{--dy:calc(var(--st) + 52px);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html.phone.osd{--osd:22px} html.phone #osd{height:22px;top:env(safe-area-inset-top,0px);padding:0 calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);gap:14px;font-size:12px;justify-content:space-between} html.phone #osd canvas{width:60px;object-fit:cover;object-position:right} html.phone #osd :is(i,.more){display:none} /* only the numbers fit */ @media (max-width:420px){html.phone #osd canvas{display:none}}
+html.phone.osd{--osd:22px} html.phone #osd{height:22px;top:env(safe-area-inset-top,0px);padding:0 calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);gap:14px;font-size:12px} html.phone #osd canvas{width:60px;flex:0 1 60px;min-width:0;object-fit:cover;object-position:right} html.phone #osdI button{min-height:40px;padding:4px 14px} @media (max-width:420px){html.phone :is(#osd canvas,#osdI button:first-child){display:none}} /* no room for the graph */
 html.phone :is(button,label,select){touch-action:manipulation} html.phone kbd{display:none}
 html.phone #cue{width:100%;height:100%}
 /* The screen is shared out once, and every part keeps to its place, so that nothing can lie on anything else:

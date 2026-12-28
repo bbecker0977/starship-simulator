@@ -28,5 +28,6 @@ for (const [id, f] of Object.entries({
   ...Object.fromEntries(['bBvc', 'bTankW'].map(id => [id, () => S.bv === 'off' ? 'The booster picture is switched off, at the top of this tab.' : ''])),
   bVac: () => S.vol > 0 ? '' : 'The sound is switched off.', bAmb: () => S.vol > 0 ? '' : 'The sound is switched off.'
 })) gate.add(id, f);
+for (const b of $('osdI').children) gate.add(b, () => S.osd ? '' : 'The performance display is off.');
 gate.add(gSel.cloudsh.parentElement, () => G.clouds ? '' : 'The clouds are off.');
 for (const b of $('m_wx').children) if (b.dataset.w && b.dataset.w !== 'clear') gate.add(b, () => P?.mars === 2 ? 'The Moon has no air, so it has no weather.' : (P?.alt || 0) > (/light|heavy/.test(b.dataset.w) ? 1.6e4 : 1e4) && !['extreme', 'random'].includes(b.dataset.w) ? 'There is no weather this high up, only near the ground.' : '');

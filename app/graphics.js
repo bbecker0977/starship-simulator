@@ -1,7 +1,9 @@
 // The Graphics tab
 import { SURF } from '../surface.js';
 import { WU } from '../water.js';
-import { $, GFX, G, AA, save, renderer, rim, world, LE, inner, pool, resize } from '../app.js';
+import { SHOWS } from '../osd.js';
+import { LOCAL } from '../output.js';
+import { $, S, GFX, G, AA, save, renderer, rim, world, LE, inner, pool, resize } from '../app.js';
 export { applyGfx, gSel, gPre, BG };
 
 // ---------- controls
@@ -36,5 +38,7 @@ const gSel = {}; let gPre; { const row = (name, opts, on) => { const l = documen
     ['liq', 'Propellant in the tanks', [[0, 'Low'], [1, 'Medium'], [2, 'High'], [3, 'Ultra']], 2, 'How finely the liquid moves. Only counts while you look into a tank.'],
     ['wall', 'Camera window: frame rate limit', [[10, '10 FPS'], [15, '15 FPS'], [30, '30 FPS'], [60, '60 FPS']], 2, ''], ['wallr', 'Camera window: resolution limit', [[180, '180p'], [270, '270p'], [360, '360p'], [540, '540p'], [720, '720p']], 1, '']];
   for (const [k, n, o, cost, tip] of GROWS) { if (!n) { const h = document.createElement('h4'); h.textContent = k; { const q = document.createElement('i'); q.textContent = 'Speed cost'; h.append(q); } $('gfx').append(h); continue; } const s = gSel[k] = row(n, o, v => { G[k] = +v; }), l = s.parentNode; if (tip) l.title = tip; if (cost && l.parentNode === $('gfx')) { const i = document.createElement('i'); i.className = 'cost'; i.textContent = ['', 'light', 'moderate', 'heavy'][cost]; i.dataset.c = cost; i.title = 'How much this setting slows the picture down'; s.before(i); } } }
+// what the performance display shows, one button to tick for each
+for (const [k, name, tip, own] of SHOWS) { if (own && !LOCAL) continue; const b = document.createElement('button'), has = () => S.osdx.split(' ').includes(k), mark = () => b.setAttribute('aria-pressed', has()); b.textContent = name; b.title = tip; b.onclick = () => { S.osdx = SHOWS.map(s => s[0]).filter(i => i === k ? !has() : S.osdx.split(' ').includes(i)).join(' '); save(); mark(); }; mark(); $('osdI').append(b); }
 $('gRe').onclick = () => location.reload();
 const BG = { night: 'radial-gradient(circle at 50% 42%,#33415a,#10151f 75%)', green: '#00ff00', magenta: '#ff00ff', clear: 'transparent' };
