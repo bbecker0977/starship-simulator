@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createRelief, RELIEF } from './relief.js';
 import { picture as unpack } from './picture.js';
 import { WU, WATER, CLOUDS_LOW } from './water.js'; import { thrift } from './phone.js';
+import { press } from './pack.js';
 // how much of something the fog hides, 0 to 1, as a piece of shader: t = how far away it is, k = how thick the fog is. The same for the ground (here and in land.js), for everything built on it (world.js) and for the shadows of the clouds (clouds.js), or things far away stand out from the ground they are on.
 // Some kilometres away the last fifth still shows, so that the production site is a faint grey shape in the rain and doesn't vanish; nearer the horizon it goes too
 export const foggy = (t, k) => `((1.-exp(-${t}*${t}*${k}*${k}))*mix(.8,1.,smoothstep(4500.,12000.,${t})))`;
@@ -148,7 +149,7 @@ export function* strips(renderer, t) {
   const c = t.image, gl = renderer.getContext(), pr = renderer.properties, st = renderer.state; if (!c?.getContext || !t.flipY || t.premultiplyAlpha || pr.get(t).__version === t.version) return; const w = c.width, h = c.height, N = 128, k = document.createElement('canvas'); k.width = w; k.height = N; const g = k.getContext('2d', { willReadFrequently: true }), thin = !!t.onUpdate; t.onUpdate = null;
   t.source.dataReady = false; renderer.initTexture(t); t.source.dataReady = true; const id = pr.get(t).__webglTexture; yield;
   for (let y = 0; y < h; y += N) { const n = Math.min(N, h - y); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, N); g.setTransform(1, 0, 0, -1, 0, n); g.drawImage(c, 0, h - y - n, w, n, 0, 0, w, n); const d = g.getImageData(0, 0, w, n).data; st.activeTexture(gl.TEXTURE0); st.bindTexture(gl.TEXTURE_2D, id); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, n, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); st.unbindTexture(); yield; }
-  if (t.generateMipmaps) { st.activeTexture(gl.TEXTURE0); st.bindTexture(gl.TEXTURE_2D, id); gl.generateMipmap(gl.TEXTURE_2D); st.unbindTexture(); } k.width = k.height = 1; if (thin) c.width = c.height = 1;
+  if (t.generateMipmaps) { st.activeTexture(gl.TEXTURE0); st.bindTexture(gl.TEXTURE_2D, id); gl.generateMipmap(gl.TEXTURE_2D); st.unbindTexture(); } k.width = k.height = 1; if (!thin) return; c.width = c.height = 1; t.pressed = { width: w, height: h }; yield; yield* press(renderer, t);       // its canvas is gone, so nobody paints it again
 }
 // the edge of a painted piece of ground: ragged and soft, so that it runs out into the satellite picture
 export const fray = (c, W, H, G, shapes, own, w = 7) => { const q = 4, m = document.createElement('canvas'); m.width = W / q | 0; m.height = H / q | 0; const g = m.getContext('2d'), s = m.width / (G.E1 - G.E0), X = e => (e - G.E0) * s, Y = n => (G.N1 - n) * s; g.fillStyle = '#000'; const P2 = shapes.map(p => { const o = new Path2D(); p.forEach((e, i) => i ? o.lineTo(X(e[0]), Y(e[1])) : o.moveTo(X(e[0]), Y(e[1]))); o.closePath(); g.fill(o); return o; });
