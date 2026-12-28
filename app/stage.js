@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SURF } from '../surface.js';
+import { PHONE } from '../phone.js';
 import { $, clamp, AA } from '../app.js';
 export { renderer, scene, cam, pmrem, studio, key, rim, rim2, body, BEND, CUTZ, RINGH, cutY, bendPt, PIVOT };
 
 // ---------- scene
-const renderer = (() => { try { return new THREE.WebGLRenderer({ canvas: $('c'), antialias: !!AA, alpha: true }); } catch (e) { const b = $('bootS'); if (b) b.textContent = 'The graphics card is not answering. Close some other programs, then close and open this one again.'; throw e; } })();
+const renderer = (() => { try { return new THREE.WebGLRenderer({ canvas: $('c'), antialias: !!AA, alpha: true }); } catch (e) { const b = $('bootS'), o = $('boot'); if (b) { /* a browser also says no for a while after it lost the picture a few times. So the opening picture stays, with a way out */ o.dataset.stay = 1; b.textContent = PHONE ? 'The graphics of this phone are not answering. Close some other apps, then load again. If that does not help, close the browser completely and open it again.' : 'The graphics card is not answering. Close some other programs, then load again. If that does not help, close the browser completely and open it again.'; const r = document.createElement('button'); r.textContent = 'Load again'; r.onclick = () => location.reload(); o.append(r); } throw e; } })();
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 900);
 const pmrem = new THREE.PMREMGenerator(renderer), studio = pmrem.fromScene(new RoomEnvironment(), .03).texture; scene.environment = studio; scene.environmentIntensity = .8;

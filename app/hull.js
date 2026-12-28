@@ -7,7 +7,7 @@ import { satStack } from '../starlink.js';
 import { fall, sim, fly, sceneT, after, tileCount, state, clamp, lerp, rad, smooth, rnd, rr, S, body, BEND, CUTZ, RINGH } from '../app.js';
 export { R, H, NOSE, radius, FACE, at, SPLIT, std, steel, black, dark, bronze, uSlot, parts, part, matA, matB, matHole, matDoor, hat, HATY, lids,
   tallAt, frostS, frostB, frostK, frostLine, fuel, frosty, uBurn, uWear, uStk, uHol, LOST, rollWear, scarred, flows, burnt, burnStep, bay,
-  liner, door, PITCH, SLOT, rack, uHeat, TW, tileMat, tileMesh };
+  liner, door, PITCH, SLOT, rack, uHeat, TW, tileMat, tileMesh, tiles, TILE };
 
 // Starship V3 (Block 3) upper stage, in metres. z in the comments = height above the aft skirt's bottom edge.
 // Angles are measured from the LEEWARD centreline (the bare steel side, which faces the camera).
@@ -200,8 +200,10 @@ tileMat.onBeforeCompile = s => {
       }`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n scar(vFl.xyz,step(2.5,vFl.w),0.,diffuseColor.rgb,roughnessFactor,metalnessFactor);');
 };
 const hexR = TW / 2 / .866;
+// one tile: its edge and outer face, its underside, and last a flat stand-in for far away, as wide as the tile at its foot. TILE says which of the 24 + 6 triangles are drawn (app/hidden.js chooses)
+const TILE = { near: [0, 54], loose: [0, 72], far: [72, 18] }, tiles = [], tileShape = () => { const g = new THREE.CylinderGeometry(hexR * .9, hexR * .975, .05, 6), far = new THREE.CircleGeometry(hexR * .975, 6, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, .025, 0), n = g.attributes.position.count; g.clearGroups(); for (const k of ['position', 'normal', 'uv']) { const a = g.attributes[k], b = far.attributes[k], v = new Float32Array(a.array.length + b.array.length); v.set(a.array); v.set(b.array, a.array.length); g.setAttribute(k, new THREE.BufferAttribute(v, a.itemSize)); } g.setIndex([...g.index.array, ...[...far.index.array].map(i => i + n)]); g.setDrawRange(...TILE.near); tiles.push(g); return g; };
 function tileMesh(list, loose) {
-  const g = new THREE.CylinderGeometry(hexR * .9, hexR * .975, .05, 6), n = list.length, v = new Float32Array(n * 3), x = new Float32Array(n * 4), im = new THREE.InstancedMesh(g, tileMat, n), m = new THREE.Matrix4(), X = new THREE.Vector3(), c = new THREE.Color(); let fl = null;
+  const g = tileShape(), n = list.length, v = new Float32Array(n * 3), x = new Float32Array(n * 4), im = new THREE.InstancedMesh(g, tileMat, n), m = new THREE.Matrix4(), X = new THREE.Vector3(), c = new THREE.Color(); let fl = null;
   list.forEach((t, i) => {
     X.crossVectors(t.N, t.T); im.setMatrixAt(i, m.makeBasis(X, t.N, t.T).scale(new THREE.Vector3(t.s || 1, 1, 1)).setPosition(t.P));
     const l = rnd() < .002 ? .05 : rr(.006, .016); im.setColorAt(i, c.setRGB(l, l, l * 1.1));

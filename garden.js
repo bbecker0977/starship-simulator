@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toXZ0 } from './earth.js';
-import { SEAT } from './spmt.js';
+import { SEAT } from './spmt.js'; import { unseen } from './unseen.js';
 // The vehicles on show at the production site, built from the shapes and materials of the big models.
 // Rocket garden: Ship 20 (the first flight-worthy ship, 2021: 50 m, black tiles over half the hull with a stepped edge, big front flaps right at the sides) and Booster 12 (71 m, the first one the tower caught:
 // four grid fins, a plain skirt over the outer engines, no truss on top). In the Gigabay: Ship 42, and Ship 40 with its rear flaps taken off
@@ -54,5 +54,5 @@ export function* garden({ prod, stands, body, aft, booster, mats, fixed, radius,
     mesh(mergeGeometries(m), M.metal, g); mesh(mergeGeometries(d), M.dark, g); mesh(mergeGeometries(f), M.fin, g); mesh(mergeGeometries(c), M.metal, g); g.children.forEach(o => o.position.y = SEAT.booster); stand('booster', g); const [x, z] = P(-3311, -1208); yield place(g, x, z, face(.6, -1)); }
   // ---------- two ships of today in the Gigabay: the big model as it stands, melted into a few pieces
   { const Q = yield* melt({ body, aft, mats, FACE }), A = Q.all.map(([q, k]) => [q, M[k]]), B = Q.rear.map(([q, k]) => [q, M[k]]), disc = flat(new THREE.CircleGeometry(4.45, 48).rotateX(Math.PI / 2).translate(0, .5, 0));
-    prod.giga.cells.forEach(([x, z], i) => { const g = new THREE.Group(); for (const [q, mat] of i ? A : [...A, ...B]) mesh(q, mat, g).position.y = SEAT.ship; mesh(disc, M.dark, g).position.y = SEAT.ship; stand('ship', g); prod.group.add(place(g, x, z, prod.giga.yaw + Math.PI / 2)); }); yield; }
+    prod.giga.cells.forEach(([x, z], i) => { const g = new THREE.Group(); for (const [q, mat] of i ? A : [...A, ...B]) mesh(q, mat, g).position.y = SEAT.ship; mesh(disc, M.dark, g).position.y = SEAT.ship; stand('ship', g); prod.group.add(place(g, x, z, prod.giga.yaw + Math.PI / 2)); unseen(g, p => p.dot < .7); /* deep in the hall: from the launch pad, 3 km away, nobody finds them */ }); yield; }
 }

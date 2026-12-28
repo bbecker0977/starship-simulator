@@ -32,6 +32,7 @@ export * from './app/coach.js';         // The landing game on the screen: score
 export * from './app/hangar.js';        // The hangar: which ship and which booster fly
 export * from './app/road.js';          // The rollout, the panels of Studio and Orbit, and the keys that steer
 export * from './app/perches.js';       // The sneeze, and where the grackles sit
+export * from './app/hidden.js';        // What is left out of a picture because its camera can't see it
 export * from './app/sidepicture.js';   // The extra picture (booster, tank, satellite), and putting the whole picture together
 export * from './app/wall.js';          // The camera window, and the window with the keys
 export * from './app/sky.js';           // The real sky, the names of stars, and visits to them
