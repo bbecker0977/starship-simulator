@@ -41,7 +41,7 @@ const float SC=${SC.toFixed(1)};
 vec4 bush(vec2 c){ float a=h1(c+.5), b=h1(c.yx+17.3), d=h1(c*1.7+5.1); vec2 p=(c+.5+(vec2(a,b)-.5)*.66)*SC; vec2 v=textureLod(tV,mapUV(p),0.).rg*vec2(1.,6.); if(v.y<.35||d>v.x*1.15) return vec4(p,0.,0.); float h=v.y*(.62+.55*fract(a*7.7)); return vec4(p,clamp(h*(.55+.4*b),.55,2.5),h); }
 `;
 // light, haze, rain clouds and fog exactly as on the painted ground of earth.js, so that the model runs out into the picture without an edge
-const LIGHT = `
+export const LIGHT = `
 uniform vec3 uSun; uniform vec4 uW,uF; uniform float uH; uniform mat4 uM;
 #define modelMatrix uM
 vec3 skyAt(vec3 d){ float day=smoothstep(-.14,.16,uSun.y), low=smoothstep(.42,.02,abs(uSun.y))*day; vec2 dh=d.xz/max(length(d.xz),1e-4), sh=uSun.xz/max(length(uSun.xz),1e-4); vec3 hz=mix(vec3(.70,.80,.90),vec3(1.,.55,.24),low*(.25+.6*pow(max(dot(dh,sh),0.),3.))); return mix(mix(hz,vec3(.13,.32,.66),pow(clamp(d.y*1.15,0.,1.),.5)),mix(vec3(.70,.74,.79),vec3(.22,.24,.28),uW.y),uW.x*.85)*day; }
@@ -67,7 +67,7 @@ vec3 fire(vec3 g, vec3 nV){ vec3 s=vec3(0.);
 #endif
   return s; }
 `;
-const VERT = `
+export const VERT = `
 #include <common>
 #include <shadowmap_pars_vertex>
 varying vec3 vW,vV; uniform sampler2D tB; 

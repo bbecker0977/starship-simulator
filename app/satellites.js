@@ -9,7 +9,7 @@ export { sats, hot, popT, taken, Q1, deploy, clearSats, spine, nn, vv, t1, t2, w
 
 // ---------- satellites as real rigid bodies: they slide off the rail, then drift, fall or burn depending on where the ship is, and bounce off the hull, the flaps, the ground and each other
 const sats = [], hot = new Set(); let popT = 0, drop = 0, popN = 0, taken = 0; const Q1 = new THREE.Quaternion(), M1 = new THREE.Matrix4();
-function deploy(n = 1) { if (refuel) { sayNo('bSat'); return; } if (S.sat && !fall) state.queue = Math.min(queue + n, 60); }          // press, hold or spam: requests queue up and go out one behind the other
+function deploy(n = 1) { if (refuel) { sayNo('bSat'); return; } if (S.sat && !fall && !P?.away) state.queue = Math.min(queue + n, 60); }          // press, hold or spam: requests queue up and go out one behind the other
 function kill(i) { const s = sats[i]; solid.drop(s); sats.splice(i, 1); }
 function clearSats() { while (sats.length) kill(0); for (const f of frags) f.t = 99; state.queue = 0; taken = 0; }
 const HB = new THREE.Vector3(3.5, .16, 1.78), INV = new THREE.Vector3(1 / 1.02, 1 / 5.1, 1 / 4.09), busPts = []; for (const x of [-3.5, 0, 3.5]) for (const y of [-.16, .16]) for (const z of [-1.78, 1.78]) busPts.push([x, y, z, 0]);
