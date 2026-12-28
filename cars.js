@@ -37,7 +37,7 @@ const WAYS = {
 export const OPEN = { open: ['far', 'works', 'both', 'west', 'far', 'village', 'works', 'both'], closed: ['both', 'west', 'town', 'both', 'west'], roll: ['inner'] };
 
 // a round trip begins in the middle of its longest straight piece, so that no corner is left where its end meets its start
-const loop = l => { l = l.filter((p, i) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 3); if (Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 3) l.pop(); let b = 0, k = 0; l.forEach((p, i) => { const q = l[(i + 1) % l.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > b) b = d, k = i; }); const A = l[k], B = l[(k + 1) % l.length], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; return [m, ...l.slice(k + 1), ...l.slice(0, k + 1), m]; };
+const loop = l => { l = l.reduce((o, p) => { const q = o[o.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) o.push(p); return o; }, []); /* measured from the last point that was kept, or a finely drawn curve would vanish as a whole */ if (Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 3) l.pop(); let b = 0, k = 0; l.forEach((p, i) => { const q = l[(i + 1) % l.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > b) b = d, k = i; }); const A = l[k], B = l[(k + 1) % l.length], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; return [m, ...l.slice(k + 1), ...l.slice(0, k + 1), m]; };
 // one way as a table with a line per metre: x, z, heading and the speed a careful driver goes there (m/s), already braking for the next bend
 export function table(name) {
   if (name.startsWith('garage')) return visit(+name.slice(6));
