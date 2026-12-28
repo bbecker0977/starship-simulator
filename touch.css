@@ -116,11 +116,12 @@ html.phone.done body.scored #land{left:0;width:100vw!important;top:auto;bottom:0
   #tMid{left:calc(var(--sl) + 202px);right:calc(var(--sr) + 162px)} html.phone #navB{left:calc(var(--sl) + 202px);right:calc(var(--sr) + 162px)} html.phone #awP em{display:none} html.phone #holds{left:auto;right:calc((var(--sr) + 164px) / .82);transform:none;zoom:.82;bottom:calc(var(--sb) + 178px)}
   html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone #mapB{left:auto;width:300px;max-height:calc(100dvh - 120px)}
 }
-/* a narrow phone: smaller buttons at the top, so that the numbers fit, and the ball above the two small buttons in the middle */
-@media (max-width:389px) and (orientation:portrait){
+/* a phone held upright: the ball above the two small buttons in the middle, which take two rows there. A narrow one also gets smaller buttons at the top, so that the numbers fit */
+@media (max-width:430px) and (orientation:portrait){html.phone #navB{bottom:calc(var(--sb) + 112px)} html.phone #holds{bottom:calc(var(--sb) + 262px)} }
+@media (max-width:402px) and (orientation:portrait){
   #touch #tTop button{width:40px;min-width:40px;height:40px;min-height:40px} #touch #tTop{gap:3px} #touch #tStrip{padding-left:9px;padding-right:4px} #touch #tStrip div{font-size:14px;gap:8px}
-  html.game #tStrip div :first-child{font-size:25px!important} html.phone #navB{bottom:calc(var(--sb) + 112px)} html.phone #holds{bottom:calc(var(--sb) + 262px)}
 }
+@media (max-width:389px) and (orientation:portrait){html.game #tStrip div :first-child{font-size:25px!important}}
 /* a tablet has the room: nothing has to stretch over the whole width */
 @media (min-width:700px) and (min-height:600px){ html.phone .pane{left:50%!important;right:auto;width:min(680px,100vw)!important;translate:-50% 0;border-radius:16px 16px 0 0} html.phone #ov{left:-20vw;width:140vw} html.phone.film:not(.hands) #tMid{bottom:calc(var(--foot,0px) + 18vw)} }
 @media (min-width:700px) and (min-height:600px) and (orientation:landscape){ html.phone #ov :is(.ovp,.ovc){display:inline} html.phone .pane{left:auto!important;translate:none;right:var(--rail);width:440px!important;border-radius:0} html.phone #ov{left:calc(var(--rail) / -2);width:100vw} }
