@@ -43,6 +43,7 @@
 - Storm debris (`junkStep` in `app/satellites.js`) starts and ends far outside the picture, or grows and shrinks there: how far out depends on the zoom (`reach`). Take things away with `fadeOut`, not by hiding them.
 - `thick()` in `clouds.js` leaves out fine detail for far clouds, shadows and light. What is left out has to stand in with its mean (`MQ`), or clouds vanish or grow as the camera comes near.
 - The clouds leave no trace in the depth picture. Whatever is see-through or can be faded and stands on the ground needs a `renderOrder` below -1.5, or it is drawn after them and shines through (the production site and the water tanks of Pad 2 did).
+- From high up the picture is drawn in two passes (`paint1` in `app/loop.js`): the site with the clouds over it, then everything else on top. Whatever stands on the ground belongs to the first pass (`ground`), or it lies on top of the clouds: the booster beside the tower did, in the catch game.
 - The clouds are drawn in two parts, before and behind the vehicle. Both have to take the same steps along the line of sight and to add up, on the screen, to what one part would show (`show()`), or the border between them is seen as a line that moves through the clouds with the camera.
 - The steps along a line of sight in `clouds.js` have to reach its far end from every height. Try changes with the free camera right above, at and below the top of the cloud layer (`uC0.z`).
 - `over()` in `clouds.js` repeats the sum of the shader's `cover()` for the light on the ship. Change both.
