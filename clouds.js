@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { toXZ } from './earth.js';
+import { foggy, toXZ } from './earth.js';
 // The clouds: real volumes in the air between two heights, worked out along every line of sight, so they look right from below, from inside, from above and from the side. They drift with the wind over the ground, on the same grid of metres
 // east and north as the map. Above about 60 km the painted clouds and the day's satellite picture take over (earth.js).
 // Drawn small and put over the picture in up to three layers: their shadows on the ground (shade), everything beyond the vehicle (far) and what is between it and the camera (near). Heights, sizes and brightness are chosen after ordinary cloud types, by eye.
@@ -94,7 +94,7 @@ const OVER = HEAD + DEPTH + `out vec4 o; uniform sampler2D tC,tB; uniform float 
     { vec3 d=normalize(uCam*vec3(vN*uR,-1.)); vec2 s=span(d), I=cross_(${f1(CIR)},d); float t=s.y>s.x?s.x:1e9; if(uC1.x>.01&&I.x<=I.y){ float ti=uH<${f1(CIR)}?I.y:I.x; if(ti>0.) t=min(t,ti); } gl_FragDepth=dep(max(t,split(d))); }
     o=vec4(min(q,vec3(1.))*a,a); }`;
 const SHADE = HEAD + DEPTH + `out vec4 o; void main(){ vec3 d=normalize(uCam*vec3(vN*uR,-1.)); float t=land_(d); if(t>4e5) discard; vec2 e=kE(d)*t*uRad/(uRad+uH+t*d.y); float mid=mix(uC0.y,uC0.z,.3), up=max(uSun.y,.12), s=0.; for(int i=0;i<3;i++){ float y=mix(uC0.y,uC0.z,.14+.2*float(i)); s+=thick(vec3(e+kE(uSun)*y/up,y),y,0,clamp(log2(t/4e3),0.,4.)); }
-    float low=smoothstep(.02,.2,uSun.y), sh=1.-exp(-s*2.6), far_=exp(-t/4.5e4), hz=(1.-exp(-t/3.4e4))*uC1.w*.85*exp(-uH/6e3); float k=1.-.58*sh*low*far_; float a=(1.-(1.-hz)*pow(k,1./2.2))*uVo; if(a<.003) discard;
+    float low=smoothstep(.02,.2,uSun.y), sh=1.-exp(-s*2.6), far_=exp(-t/4.5e4), hz=(1.-exp(-t/3.4e4))*uC1.w*.85*exp(-uH/6e3); /* what hangs between here and the ground lies in no shadow: without this the ground far off in the rain was darker than the fog itself, and the buildings on it looked white */ float clear_=1.-${foggy('t', '(uF.a*.0045)')}*exp(-uH/8500.), k=1.-.58*sh*low*far_*clear_; float a=(1.-(1.-hz)*pow(k,1./2.2))*uVo; if(a<.003) discard;
     float day=smoothstep(-.14,.16,uSun.y); gl_FragDepth=dep(t*max(.35,1.-3./max(uH,3.1))*.996); o=vec4(pow(grey()*day,vec3(1./2.2))*hz*uVo,a); }`;
 
 export function createClouds(renderer, scene, U, WV) {

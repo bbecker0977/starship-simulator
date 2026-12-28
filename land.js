@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NOISE, SKYLOW, toXZ0 } from './earth.js'; import { WU, WATER } from './water.js';
+import { NOISE, SKYLOW, foggy, toXZ0 } from './earth.js'; import { WU, WATER } from './water.js';
 import { GRAIN, PATCH, GRAINS, makeGrain } from './grain.js';
 // The land around the launch site and the production site as a model: ground, water, surf, grass, brush and palms, 8.2 by 8.7 km.
 // Everything stands where land.bin says. That file is made by tools/land from aerial photos with infrared (NAIP, June 2022), laser-measured heights of ground and plants (USGS 3DEP, 2018) and OpenStreetMap.
@@ -45,7 +45,7 @@ uniform vec3 uSun; uniform vec4 uW,uF; uniform float uH; uniform mat4 uM;
 #define modelMatrix uM
 vec3 skyAt(vec3 d){ float day=smoothstep(-.14,.16,uSun.y), low=smoothstep(.42,.02,abs(uSun.y))*day; vec2 dh=d.xz/max(length(d.xz),1e-4), sh=uSun.xz/max(length(uSun.xz),1e-4); vec3 hz=mix(vec3(.70,.80,.90),vec3(1.,.55,.24),low*(.25+.6*pow(max(dot(dh,sh),0.),3.))); return mix(mix(hz,vec3(.13,.32,.66),pow(clamp(d.y*1.15,0.,1.),.5)),mix(vec3(.70,.74,.79),vec3(.22,.24,.28),uW.y),uW.x*.85)*day; }
 vec3 lightOn(vec3 g, vec3 n, float lit){ float dP=smoothstep(-.10,.22,uSun.y); return g*(.10+1.35*clamp(dot(n,uSun)*1.15+.18,0.,1.)*(.12+.88*lit))*dP+g*.004; }
-vec3 through(vec3 col, vec3 d, float t){ float h=max(uH,1.), dP=smoothstep(-.10,.22,uSun.y), sl=max(-d.y,0.), sp=smoothstep(1.2e4,8.5e4,h); float tau=.13*(1.-exp(-h/8500.))/(mix(sl,abs(d.y),.7)+.035); tau=mix(min(t/3.4e4,3.),tau,smoothstep(1700.,13600.,h)); vec3 hz=skyAt(vec3(d.x,0.,d.z)); col=mix(col,hz,clamp(1.-exp(-tau),0.,1.)); float air=exp(-h/8500.); col*=1.-.55*uW.y*air; col=mix(col,uF.rgb*dP,(1.-exp(-pow(t*uF.a*.0045,2.)))*air); return col+uW.z*air*vec3(.12,.13,.17); }
+vec3 through(vec3 col, vec3 d, float t){ float h=max(uH,1.), dP=smoothstep(-.10,.22,uSun.y), sl=max(-d.y,0.), sp=smoothstep(1.2e4,8.5e4,h); float tau=.13*(1.-exp(-h/8500.))/(mix(sl,abs(d.y),.7)+.035); tau=mix(min(t/3.4e4,3.),tau,smoothstep(1700.,13600.,h)); vec3 hz=skyAt(vec3(d.x,0.,d.z)); col=mix(col,hz,clamp(1.-exp(-tau),0.,1.)); float air=exp(-h/8500.); col*=1.-.55*uW.y*air; col=mix(col,uF.rgb*dP,${foggy('t', '(uF.a*.0045)')}*air); return col+uW.z*air*vec3(.12,.13,.17); }
 vec3 out_(vec3 c){ return pow(max(c,0.),vec3(1./2.2)); }
 #include <common>
 #include <packing>
