@@ -126,7 +126,10 @@ export async function createMcGregor({ U: sky, fixed }) {
   const sheet = new THREE.Mesh(new THREE.ShapeGeometry(shape), gm); sheet.receiveShadow = true; sheet.frustumCulled = false; sheet.renderOrder = -10; sheet.userData.ghost = sheet.userData.noCast = true; group.add(sheet);
 
   // ---------- both stands
-  const M = Object.fromEntries(Object.entries(STUFF).map(([k, [color, metalness, roughness, side = 0]]) => [k, fixed(new THREE.MeshStandardMaterial({ color, metalness, roughness, side, envMapIntensity: 1.1 }))])); for (const k in M) if (/conc|floor|wall|burnt|rock/.test(k)) worn(M[k], 2); /* the stands are new: no rust on the steel */ M.lamp.emissive = new THREE.Color(0xfff1d8); M.lamp.emissiveIntensity = 0;
+  const M = Object.fromEntries(Object.entries(STUFF).map(([k, [color, metalness, roughness, side = 0]]) => [k, fixed(new THREE.MeshStandardMaterial({ color, metalness, roughness, side, envMapIntensity: 1.1 }))])); for (const k in M) if (/conc|floor|wall|burnt|rock/.test(k)) worn(M[k], 2); /* the stands are new: no rust on the steel */ // in the X-ray nothing of the stand is drawn between the camera and the engine (a = lip, b = top of the engine in the world, x = how far the X-ray is on)
+  const view = { a: v(V3()), b: v(V3()), x: v(0) }; for (const k in M) M[k].onBeforeCompile = function (s) { THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.wA = view.a; s.uniforms.wB = view.b; s.uniforms.wX = view.x; s.fragmentShader = 'uniform vec3 wA,wB; uniform float wX;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    if(wX>.01){ vec3 a=(viewMatrix*vec4(wA,1.)).xyz, b=(viewMatrix*vec4(wB,1.)).xyz, d=-normalize(vViewPosition), e=b-a; float de=dot(d,e), t=clamp((dot(d,a)*de-dot(a,e))/max(1e-4,dot(e,e)-de*de),0.,1.); vec3 c=a+e*t; float z=dot(c,d), r=length(c-d*z); if(length(vViewPosition)<z+.3&&r<1.9*wX) discard; }`); };
+  M.lamp.emissive = new THREE.Color(0xfff1d8); M.lamp.emissiveIntensity = 0;
   const seal = (b, g) => { for (const k in b) { const o = new THREE.Mesh(flat(b[k]), M[k]); o.castShadow = !/floor|wall|burnt|seam|grate/.test(k); o.receiveShadow = true; if (k !== 'lamp') o.userData.still = true; g.add(o); } blend(g, false); }, { bag, more } = parts(), north = new THREE.Group(); north.rotation.y = TILT; seal(bag, north); group.add(north);
   const south = new THREE.Group(); south.position.set(SOUTH[0], 0, SOUTH[1]); south.rotation.y = TILT; for (const o of north.children) { const c = new THREE.Mesh(o.geometry, o.material); c.castShadow = false; c.receiveShadow = false; south.add(c); } seal(more, south); group.add(south);
   // the line that joins the two, on low posts, with a loop where it may stretch
@@ -156,6 +159,8 @@ export async function createMcGregor({ U: sky, fixed }) {
 
   let due = 0, wet = 0; const c0 = new THREE.Matrix4(), a3 = V3(), d3 = V3(), emit = (puffs, U, V, y, vU, vV, vy, o) => { a3.set(...P(U, V, y)).applyMatrix4(north.matrixWorld).sub(puffs.origin); d3.set(vU, vy, -vV).transformDirection(north.matrixWorld).multiplyScalar(Math.hypot(vU, vy, vV)); puffs.emit({ x: a3.x, y: a3.y, z: a3.z, vx: d3.x, vy: d3.y, vz: d3.z, ...o }); };
   return { group, engine, mount, north, south, M, HIT,
+    // before each picture: where the engine is, and how far its X-ray is on
+    look() { view.x.value = engine.seen || 0; view.a.value.set(0, -1, 0); view.b.value.set(0, engine.MOUNT.y, 0); engine.group.localToWorld(view.a.value); engine.group.localToWorld(view.b.value); },
     // the ground at a place of the scene: 0, or less in one of the trenches
     low(p) { for (const g of [north, south]) { g.worldToLocal(a3.copy(p)); const U = a3.x + EU, V = EV - a3.z, y = floorAt(U); if (U > T.w && U < T.e && Math.abs(V) < footAt(U) + (topAt(U) - footAt(U)) * cl((a3.y - y) / Math.max(.1, -y)) - .6) return y; } return 0; },
     // in the frame of the scene: turned as the world is turned for the pad in use
