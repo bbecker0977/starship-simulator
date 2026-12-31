@@ -106,6 +106,7 @@ function meetStep(dt, hd) {
   for (let i = out.length; i--;) {
     const e = out[i], { g, seen, r } = e.h; if (e.sim !== sim || e.b !== b || hurry) e.off ||= 1.2;
     if (e.d) { if (q && !jump && e.sim === sim && e.b === b && step > 0) { drift(e, was.r, q.r, step, mu); if (own) e.u = add(e.u, own, -1); } if (A) { toScene(A, e.d, p1); (e.p ??= new THREE.Vector3()).copy(p1); } } else if (!jump) e.p.addScaledVector(e.w, hd);
+    if (!e.p) { /* the scene was left before it was ever shown: it has no place */ g.visible = false; scene.remove(e.s); e.s.material.dispose(); out.splice(i, 1); tidy(); continue; }
     const D = e.p.length(), gone = D > (e.D ?? D), dt_ = sim ? Math.max(0, step) : hd; e.D = D; e.t += dt; if (!e.off && gone && D > e.S * 1.02) e.off = 9;
     if (!e.said && !e.off && D < e.near * 1.9 && $('msg').classList.contains('gone')) { e.said = true; msg(e.m.name + ', passing ' + Math.round(e.near / 5) * 5 + ' m away.'); }
     // fade: first a point of light, then the thing itself in ever more dots while the light goes out. The same backwards when it leaves
