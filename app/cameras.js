@@ -7,7 +7,7 @@ import { PHONE, SIDE } from '../phone.js';
 import { fall, sim, ctl, fly, P, arr, after, thrust, boost, menu, pickAt, state, $, clamp, lerp, rad, smooth, S, save, msg, v1, renderer, cam, body, cutY,
   bendPt, PIVOT, flaps, onNose, NOSECAM, boomAt, TX, TZ, world, flag, Qi, wreck, viewNew, sayNo, viewWhy, tkW, catchCam, tanker, BV, bvBox, bvView,
   WL, selLook, visit, starTip, VW, VH, setMenu, refresh } from '../app.js';
-export { tipView, C0, ENGCAM, CAMS, TKC, where, CT, view, base, Lq, XA, YA, ZA, tgt3, back3, film1, padCam, pick0, useCam, home, saveCam, dropCam, fullView,
+export { tipView, tipAt, C0, ENGCAM, CAMS, TKC, where, CT, view, base, Lq, XA, YA, ZA, tgt3, back3, film1, padCam, pick0, useCam, home, saveCam, dropCam, fullView,
   RL, rollCam, unroll, rollOf, rollLevel, FC, freeWhy, freeKeys, freeLook, freeOff, freeKey, freeTurn, camStep, cutP, armClip, armCut, lens, mountCam, placeCam, FRAMED, under33 };
 
 // ---------- camera. a = round, e = up, r = roll, h = metres of height framed, x/y/z = the point on the ship it looks at, f = lens angle
@@ -42,7 +42,7 @@ CAMS.mentry = CAMS.reentry; CAMS.mflop = CAMS.flop.map(([n, c]) => [n.replace('S
 const where = () => sim && !sim.calm ? 'sim' : fall?.game?.cat ? 'catch' : fly >= 0 ? 'mission' : CAMS[S.scene] ? S.scene : 'plain', CT = { ...C0 }, view = { ...C0 }, base = () => where() === 'mission' ? MIS : C0;
 const Lq = new THREE.Quaternion(), Fq = new THREE.Quaternion(), qa = new THREE.Quaternion(), XA = new THREE.Vector3(1, 0, 0), YA = new THREE.Vector3(0, 1, 0), ZA = new THREE.Vector3(0, 0, 1), tgt3 = new THREE.Vector3(), back3 = new THREE.Vector3(); let cutK = 0;
 // a camera that stands on the pad is only of use there, until the stack has flown off
-const film1 = () => fly >= 0 && !(CT.abs > .5), padCam = () => fly < 0 && !sim || !!P?.boost && (P.alt < 260 || !!arr), tipView = () => onNose() && fly < 0 && !NOSHIP(where()), pick0 = () => S.cams[where()] ? -1 : tipView() ? CAMS[where()].length - 1 : 0; let padWas = true;
+const film1 = () => fly >= 0 && !(CT.abs > .5), padCam = () => fly < 0 && !sim || !!P?.boost && (P.alt < 260 || !!arr), tipView = () => onNose() && fly < 0 && !NOSHIP(where()), tipAt = () => Math.max(0, CAMS[where()].findIndex(c => c[1] === NOSECAM)) /* the views from the inside come after it */, pick0 = () => S.cams[where()] ? -1 : tipView() ? tipAt() : 0; let padWas = true;
 function useCam(c, now) { if (FC.on && now !== 'keep' && (c || !now)) freeOff(true); /* a view picked by hand ends the free camera; what the program picks by itself does not */ const mine = S.cams[where()], w = { ...base(), ...(c || mine || (tipView() ? NOSECAM : CAMS[where()][0][1])) }; w.a = view.a + Math.atan2(Math.sin(w.a - view.a), Math.cos(w.a - view.a)); w.r = view.r + Math.atan2(Math.sin(w.r - view.r), Math.cos(w.r - view.r)); if ((w.abs || 0) !== (CT.abs || 0) || (w.in || 0) !== (CT.in || 0) || (w.mt || 0) !== (CT.mt || 0)) now = true; Object.assign(CT, w); if (now) Object.assign(view, CT); }
 const home = () => { WL.sel = null; const k = where(); state.pickAt = 0; useCam(CAMS[k][0][1]); msg(S.cams[k] ? 'Back to the built-in view. Your saved view for this scene is still under Views.' : 'Back to the built-in view.'); refresh(); };
 const saveCam = () => { if (sayNo('bKeep')) return; S.cams = { ...S.cams, [where()]: { ...CT } }; state.pickAt = -1; viewNew(); save(); refresh(); msg('Saved. This scene now always starts with this view.'); };

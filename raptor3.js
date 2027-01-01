@@ -200,6 +200,8 @@ export function createRaptor3({ env = null } = {}) {
   const eng = { group, state, MOUNT, LOX, CH4, throttle: 1, xray: false, rate: 1, room: 60, time: 0 }; let going = false, stopT = 99, was = 0, sO = 0, sF = 0, X = 0; const fill = Object.fromEntries(ROUTE.map(k => [k, 0])), lvl = Object.fromEntries(ROUTE.map(k => [k, 0])), ease = (a, b, d, up, dn) => a + (b - a) * (1 - Math.exp(-d / (b > a ? up : dn)));
   eng.fire = () => { if (going) return false; going = state.on = true; state.t = 0; return true; };
   eng.stop = () => { if (!going) return false; going = state.on = false; stopT = 0; was = state.t; return true; };
+  // off and still at once, for when nobody is there to see it run down
+  eng.rest = () => { eng.stop(); stopT = 99; Object.assign(state, { level: 0, preO: 0, preF: 0, rpmO: 0, rpmF: 0 }); bk.set(() => false, 0, true); };
   eng.update = dt => {
     const d = Math.min(dt, .1) * eng.rate, s = state; eng.time += d; if (d > 0) { if (going) s.t += d; else stopT = Math.min(99, stopT + d); }
     const t = s.t, L = eng.throttle, off = !going, late = off && stopT < 5 && was > .5;
