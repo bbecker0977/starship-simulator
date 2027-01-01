@@ -1,13 +1,14 @@
 // A tanker comes to the ship in orbit, docks side by side and pumps propellant across.
-// Known: Version 3 ships carry four docking receivers on the bare side (two under the payload door, two at the skirt) and the tanker brings the matching probes and does the active part; Musk speaks of about 200 t per tanker; small jets push the liquid to the bottom of the tanks and pressure moves it across.
+// Known: Version 3 ships carry four docking receivers on the bare side (two under the payload door, two at the skirt) and the tanker brings the matching probes and does the active part; small jets push the liquid to the bottom of the tanks and pressure moves it across.
 // Not published, so assumed: how it comes closer (here: from below, as cargo ships go to the space station), all speeds and distances, how fast it pumps, and how hard its thrusters push.
+// The tanker always comes with full tanks, as one that other flights have filled in orbit: a tanker straight from the ground would have about 200 t to give. So one is enough to fill any ship.
 // What is real here: the way between the two is worked out from the pull of the Earth on each and from the tanker's own thrusters. Only its start is a gift: it appears where a tanker launched to meet you would be, a few kilometres behind and below in the same plane.
-export const SEP = 10.6, CARRY = 230e3, GIVE = 200e3, DRY = 150e3, PUMP = 170, SETTLE = .0015;
+export const SEP = 10.6, CARRY = 1890e3, DRY = 150e3, PUMP = 1000, SETTLE = .0015;
 /* CAP = how fast time may run at most: 20 while the two are close, because the ship turns along at up to 20 times and no more (turnStep in flight.js). PACE = what each step starts with, until somebody picks a speed by hand (m.mine) */
 const PUSH = 8e4, CAP = ph => ph === 'far' ? 100 : 20, PACE = { far: 100, close: 10, look: 4, final: 5, soft: 1, settle: 5, flow: 20, drain: 5, part: 3, leave: 20 }, HOLD = 250, STOP = 30;
 export const SAY = { far: 'On its way to you', close: 'Coming closer', look: 'Waiting, probes going out', final: 'Docking', soft: 'Latching', settle: 'Settling the liquid', flow: 'Pumping', drain: 'Emptying the lines', part: 'Letting go', leave: 'Flying away' };
 export function createMate({ s, grav, orbit, room, dot, cross, add, mul, len, unit, cl }) {
-  const m = { ph: 'far', t: 0, all: 0, d: null, u: null, n: null, b: null, w: [0, 0, 0], fuel: CARRY, given: 0, rate: 0, gas: 0, probes: 0, lock: false, fire: [0, 0, 0], push: [0, 0, 0], shown: 0, gap: 9e9, v: 0, off: 0, cap: 1, mine: false, settle: false, over: false, tries: 0 }; let left = 2100, need = null, next = 0, on = false, pull = null;
+  const m = { ph: 'far', t: 0, all: 0, d: null, u: null, n: null, b: null, w: [0, 0, 0], fuel: CARRY, given: 0, due: 0, rate: 0, gas: 0, probes: 0, lock: false, fire: [0, 0, 0], push: [0, 0, 0], shown: 0, gap: 9e9, v: 0, off: 0, cap: 1, mine: false, settle: false, over: false, tries: 0 }; let left = 2100, need = null, next = 0, on = false, pull = null;
   const frame = (r, v) => { const X = unit(r), h = cross(r, v), Z = unit(h); return { X, Y: cross(Z, X), Z, w: mul(Z, len(h) / dot(r, r)), n: len(h) / dot(r, r) }; }, out = (F, a) => add(add(mul(F.X, a[0]), F.Y, a[1]), F.Z, a[2]), into = (F, a) => [dot(a, F.X), dot(a, F.Y), dot(a, F.Z)], mass = () => DRY + m.fuel;
   const say = (ph, note) => { m.ph = ph; m.t = 0; m.cap = CAP(ph); s.warp = m.mine ? Math.min(s.warp, m.cap) : PACE[ph]; if (note) s.note = note; };
   // the speed that brings it from p to g in T seconds, both seen from the ship in the turning frame (Clohessy and Wiltshire's equations)
@@ -26,7 +27,7 @@ export function createMate({ s, grav, orbit, room, dot, cross, add, mul, len, un
       const to = mul(A.z, SEP), k = m.ph === 'soft' ? 1 - Math.exp(-h * .6) : 1; pull = mul(pull, 1 - k); m.d = add(to, pull); m.u = cross(s.w, m.d); m.n = A.y; m.b = A.z; m.w = s.w; m.fire = [0, 0, 0]; m.v = 0; m.gap = 0; m.rate = 0; m.off = len(pull);
       if (m.ph === 'soft' && m.t > 8) say('settle', 'Docked. Small jets at the foot of both ships push the liquid to the bottom of the tanks.');
       else if (m.ph === 'settle' && m.t > 60) say('flow', 'Pumping: gas pressure in the tanker pushes the propellant across. The see-through hull (9) shows it.');
-      else if (m.ph === 'flow') { const more = Math.min(GIVE - m.given, room(), m.fuel - 5e3); m.rate = PUMP * cl(m.t / 30, .05, 1) * cl(more / 6e3, .12, 1); const q = Math.min(m.rate * h, Math.max(0, more)); m.fuel -= q; m.given += q; s.fS += q; s.hu = Math.max(0, s.hu - q); if (more <= 1) { m.rate = 0; say('drain', Math.round(m.given / 1000) + ' t have come across.'); } }
+      else if (m.ph === 'flow') { const more = Math.max(0, Math.min(room(), m.fuel - 5e3)); m.due = m.given + more; m.rate = PUMP * cl(m.t / 30, .05, 1) * cl(more / 24e3, .12, 1); const q = Math.min(m.rate * h, more); m.fuel -= q; m.given += q; s.fS += q; s.hu = Math.max(0, s.hu - q); if (more <= 1) { m.rate = 0; say('drain', Math.round(m.given / 1000) + ' t have come across.'); } }
       else if (m.ph === 'drain' && m.t > 20) letGo();
       m.settle = m.ph === 'settle' && m.t > 2 || m.ph === 'flow'; if (m.settle) { s.v = add(s.v, s.n, SETTLE * h); m.gas += (mass() + DRY + s.fS) * SETTLE * h / 590; } if (m.ph !== 'soft') m.probes = 1; return;
     }

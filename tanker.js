@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { melt } from './garden.js';
-import { SEP } from './rendezvous.js';
+import { SEP, PUMP } from './rendezvous.js';
 // The tanker: a Version 3 ship that carries nothing but propellant. It is built from the shapes of the big model, without a payload door, and has what the ship lacks: four probes, the counterparts of the ship's four docking receivers, and a filling line.
 // Known: matching probes on the tanker, two up by the payload section and two at the skirt; bare side to bare side, noses the same way (SpaceX's own picture); propellant goes across at the foot of the ship, where the ground lines plug in too.
 // Not published, so assumed: what the probes look like (here: cones that fit the receivers, on telescopic rods that slide back into the hull), the filling line, no payload door, the flashing lights, where its thrusters sit. The tanks inside are in inside.js.
@@ -55,7 +55,7 @@ export function createTanker({ scene, body, aft, mats, FACE, radius, fixed, spli
     show(m, w, xray, dt, day = 1, cam = null) {
       if (!m || !ready) { g.visible = false; return; } g.visible = true; w(m.n, Y); w(m.b, Z).negate(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); g.quaternion.setFromRotationMatrix(m4.makeBasis(X, Y, Z)); w(m.d, P); g.position.set(0, PIV, 0).add(P).sub(f.set(0, PIV, 0).applyQuaternion(g.quaternion)); hull.visible = !xray || P.length() >= NEAR; reach(m.probes);
       const out = m.lock ? m.ph === 'soft' ? 0 : m.ph === 'settle' ? smooth(m.t, 5, 45) : m.ph === 'drain' ? 1 - smooth(m.t, 10, 19) : 1 : 0; boom.position.z = R + .1 + (GAP - .14) * out; boom.visible = out > .005; lines.visible = xray && m.lock && out > .99; if (glassy !== xray) { glassy = xray; for (const q of [boom, base]) q.traverse(o => { if (!o.isMesh) return; const own = o.userData.mat ??= o.material; o.material = xray ? clear : own; }); }
-      flow += ((m.rate || 0) / 170 - flow) * (1 - Math.exp(-dt * 3)); for (const U of flows) { U.at.value = (U.at.value + dt * flow * 4.2) % 1.1; U.k.value = flow; }
+      flow += ((m.rate || 0) / PUMP - flow) * (1 - Math.exp(-dt * 3)); for (const U of flows) { U.at.value = (U.at.value + dt * flow * 4.2) % 1.1; U.k.value = flow; }
       flash += dt; const on = flash % 1.4 < .09 || flash % 1.4 > .2 && flash % 1.4 < .29, dist = cam ? cam.position.distanceTo(g.position) : 100; lamps.forEach(l => { l.tube.emissiveIntensity = on ? 9 : 0; l.glass.emissiveIntensity = on ? 2.2 : 0; l.pool.visible = on && !xray; l.pool.material.opacity = .4; const w = smooth(dist, 150, 500), k = Math.max(.45, dist * .009) * (on ? 1 : .35); l.s.visible = on || dist > 900; l.s.material.opacity = .35 + .65 * w; l.s.scale.set(k, k, 1); });
       if (m.shown !== seen) { seen = m.shown; puff = .3; f.set(...m.push); X.set(f.dot(X), f.dot(Y), f.dot(Z)); const big = Math.max(Math.abs(X.x), Math.abs(X.y), Math.abs(X.z)) || 1; for (const p of puffs) p.on = -X.getComponent(p.i) * p.s > big * .45; } puff -= dt; coneM.uniforms.k.value = Math.max(0, Math.min(1, puff * 5)) * (.3 + .7 * day); for (const p of puffs) p.m.visible = puff > 0 && !!p.on; for (const v of vents) { v.visible = !!m.settle; v.material.uniforms.k.value = .45 * (.3 + .7 * day); } } };
 }

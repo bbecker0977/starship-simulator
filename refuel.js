@@ -2,7 +2,7 @@
 // Known: a tanker filled by other flights waits in orbit and the ship that needs the propellant comes to it and docks (NASA's plan for the Moon lander); bare side to bare side, noses the same way; a small steady push settles the liquid, and pressure moves it across (see rendezvous.js for the ports).
 // Not published, so assumed: from how far below it comes, all speeds, distances and times, and which engines burn. The way up is a real one: half a lap from a lower, faster orbit (Clohessy and Wiltshire's equations). It ends at the tanker's height with a few metres per second too little, and the thrusters make up for those.
 // The long stretches are hurried: the way up takes three quarters of an hour, the filling would take hours.
-import { SEP } from './rendezvous.js';
+import { SEP, CARRY, PUMP } from './rendezvous.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (t, a, b) => { const u = cl((t - a) / (b - a)); return u * u * (3 - 2 * u); }, soft = (t, a, b) => { const u = cl((t - a) / (b - a)); return u * u * u * (u * (6 * u - 15) + 10); };
 // LOW = how far below the tanker it starts, HOLD = where it stops first, NEAR = where the probes come out: metres between the middles of the two. OFF = how far it still has to shift along then
 const LOW = 4e4, HOLD = 110, NEAR = SEP + 26, OFF = 4, HURRY = 2.2;
@@ -10,7 +10,7 @@ const LOW = 4e4, HOLD = 110, NEAR = SEP + 26, OFF = 4, HURRY = 2.2;
 export const AT = { turn: 0, burn: 9.5, coast: 13, brake: 29, hold: 37, near: 39, look: 50, final: 56, soft: 69, settle: 74, flow: 81, drain: 105, part: 110, clear: 118, burn2: 128, away: 135, back: 143, end: 152 };
 export const SAY = { turn: 'Turning for the burn', burn: 'Burn: climbing to the tanker', coast: 'Catching up, time runs faster', brake: 'Thrusters: slowing down', hold: 'Below the tanker', near: 'Thrusters: moving in', look: 'Waiting, probes coming out', final: 'Docking', soft: 'Latching', settle: 'Settling the liquid', flow: 'Filling up, time runs faster', drain: 'Emptying the lines', part: 'Letting go', clear: 'Thrusters: backing away', burn2: 'Burn: leaving the tanker', away: 'Leaving the tanker behind', back: 'Turning back' };
 const PARTS = Object.keys(SAY);
-export const LOAD = 17e5;      // what the tanker holds at the start, kg
+export const LOAD = CARRY;      // what the tanker holds at the start, kg
 // the ship's thrusters: from, to, push along the hull, push towards the tanker
 const JETS = [[29, 36.6, .9, 0], [39, 40.6, 0, .8], [39.6, 40.4, .6, 0], [47.6, 49.8, 0, -.8], [48, 48.8, -.6, 0], [56, 57.6, 0, .5], [61, 61.3, 0, -.5], [64, 64.3, .5, 0], [66, 68.6, 0, -.4], [110.2, 111.4, 0, -.6], [118, 120.4, 0, -.9], [125.4, 127.6, 0, .8]];
 // n = how fast it goes round, radians per second
@@ -34,7 +34,7 @@ export function createRefuel(n) {
     me.en = t >= AT.burn && t < AT.coast ? .75 : t >= AT.burn2 && t < AT.away ? .9 : 0; me.engines = t < AT.look ? 1 : 6;      // one in the middle is plenty for the nearly empty ship; the full one is eight times as heavy
     me.jet[0] = me.jet[1] = 0; for (const [a, b, h, u] of JETS) if (t >= a && t < b) { me.jet[0] += h; me.jet[1] += u; }
     me.fill = sm(t, AT.flow, AT.drain) * .5 + .5 * cl((t - AT.flow) / (AT.drain - AT.flow));
-    m.ph = ph; m.lock = t >= AT.soft && t < AT.part; m.t = ph === 'settle' ? 5 + 40 * (t - AT.settle) / (AT.flow - AT.settle) : ph === 'drain' ? 4 * (t - AT.drain) : t - AT[ph]; m.probes = sm(t, AT.look, AT.look + 5) * (1 - sm(t, AT.part + 2, AT.part + 7)); m.settle = t > AT.settle + 1 && t < AT.drain; m.rate = 170 * sm(t, AT.flow, AT.flow + 2) * (1 - sm(t, AT.drain - 2, AT.drain));
+    m.ph = ph; m.lock = t >= AT.soft && t < AT.part; m.t = ph === 'settle' ? 5 + 40 * (t - AT.settle) / (AT.flow - AT.settle) : ph === 'drain' ? 4 * (t - AT.drain) : t - AT[ph]; m.probes = sm(t, AT.look, AT.look + 5) * (1 - sm(t, AT.part + 2, AT.part + 7)); m.settle = t > AT.settle + 1 && t < AT.drain; m.rate = PUMP * sm(t, AT.flow, AT.flow + 2) * (1 - sm(t, AT.drain - 2, AT.drain));
     return me;
   };
   return me.go(0), me;
