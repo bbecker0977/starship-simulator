@@ -3,6 +3,7 @@
 // - What is added to the scene first is drawn first, and the first to listen for a key hears it first.
 // Every part gets what it needs from the others through this file: import { P, world } from '../app.js'.
 // So a name can be given out only once in all of app/. Never import one part from another directly: that changes the order.
+import './phone.js';                   // First, because on a phone it changes how pictures are painted
 export * from './app/state.js';         // What several parts change: fly, P, sim, ... and how to change it
 export * from './app/settings.js';      // Small helpers, the saved settings (S) and graphics presets, and the short messages at the edge of the screen
 export * from './app/stage.js';         // The renderer, the scene with its lights, and the bending of the ship in the shaders
