@@ -128,7 +128,7 @@ html.phone.done body.scored #land{left:0;width:100vw!important;top:auto;bottom:0
   html.phone #views{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone #mapB{left:auto;width:300px;max-height:calc(100dvh - 120px)}
 }
 /* a phone held upright: the ball above the two small buttons in the middle, which take two rows there. A narrow one also gets smaller buttons at the top, so that the numbers fit */
-@media (max-width:430px) and (orientation:portrait){html.phone #navB{bottom:calc(var(--sb) + 112px)} html.phone #holds{bottom:calc(var(--sb) + 262px)} }
+@media (max-width:430px) and (orientation:portrait){#visit .tag>span{width:min-content;min-width:76px;white-space:normal;text-align:center} html.phone #navB{bottom:calc(var(--sb) + 112px)} html.phone #holds{bottom:calc(var(--sb) + 262px)} }
 @media (max-width:402px) and (orientation:portrait){
   #touch #tTop button{width:40px;min-width:40px;height:40px;min-height:40px} #touch #tTop{gap:3px} #touch #tStrip{padding-left:9px;padding-right:4px} #touch #tStrip div{font-size:14px;gap:8px}
 }
