@@ -1,0 +1,10 @@
+// LERC2, one band of floats; nodata -> NaN
+export function lerc(b){if(b.toString('latin1',0,6)!=='Lerc2 ')throw Error('no lerc2 '+b.subarray(0,8).toString('hex'));let p=6;const I=()=>{p+=4;return b.readInt32LE(p-4)},D=()=>{p+=8;return b.readDoubleLE(p-8)};const v=I();if(v>5)throw Error('v'+v);if(v>=3)I();const H=I(),W=I(),nd=v>=4?I():1,nv=I(),mb=I(),size=I(),dt=I(),err=D(),lo=D(),hi=D();if(dt!==6||nd!==1)throw Error('dt '+dt+' '+nd);
+ const o=new Float32Array(W*H).fill(NaN),m=new Uint8Array(W*H);let nm=I();if(nm){const q=new Uint8Array((W*H+7)>>3);let k=0,e=p+nm;for(;;){const c=b.readInt16LE(p);p+=2;if(c===-32768)break;if(c>0){q.set(b.subarray(p,p+c),k);p+=c;k+=c}else{q.fill(b[p++],k,k-c);k-=c}}p=e;for(let i=0;i<W*H;i++)m[i]=q[i>>3]>>(7-(i&7))&1}else if(nv===W*H)m.fill(1);
+ if(!nv)return{W,H,o};const all=x=>{for(let i=0;i<W*H;i++)if(m[i])o[i]=x;return{W,H,o}};if(lo===hi)return all(lo);if(v>=4){const a=b.readFloatLE(p),c=b.readFloatLE(p+4);p+=8;if(a===c)return all(a)}
+ if(b[p++]){for(let i=0;i<W*H;i++)if(m[i]){o[i]=b.readFloatLE(p);p+=4}return{W,H,o}}
+ const un=(n,bits)=>{const a=new Uint32Array(n);if(v<3)throw Error('v2');let P=p*8;for(let i=0;i<n;i++){let x=0;for(let g=0;g<bits;){const r=P&7,t=Math.min(8-r,bits-g);x+=((b[P>>3]>>r)&((1<<t)-1))*2**g;g+=t;P+=t}a[i]=x}p+=Math.ceil(n*bits/8);return a};
+ for(let y=0;y<H;y+=mb)for(let x=0;x<W;x+=mb){const f=b[p++],t=f&3,h=f>>6,Y=Math.min(H,y+mb),X=Math.min(W,x+mb);if(t===2){for(let j=y;j<Y;j++)for(let i=x;i<X;i++)if(m[j*W+i])o[j*W+i]=0;continue}if(t===0){for(let j=y;j<Y;j++)for(let i=x;i<X;i++)if(m[j*W+i]){o[j*W+i]=b.readFloatLE(p);p+=4}continue}
+  let off;if(h===0){off=b.readFloatLE(p);p+=4}else if(h===1){off=b.readInt16LE(p);p+=2}else off=b[p++];if(t===3){for(let j=y;j<Y;j++)for(let i=x;i<X;i++)if(m[j*W+i])o[j*W+i]=off;continue}
+  const c=b[p++],k=c>>6,nb=k===0?4:3-k,bits=c&31;const n=b.readUIntLE(p,nb);p+=nb;let a;if(c&32){const nl=b[p++]-1,L=un(nl,bits);let bl=0;while(nl>>bl)bl++;const q=un(n,bl);a=q.map(z=>z?L[z-1]:0)}else a=bits?un(n,bits):new Uint32Array(n);let z=0;for(let j=y;j<Y;j++)for(let i=x;i<X;i++)if(m[j*W+i])o[j*W+i]=Math.min(hi,off+2*err*a[z++])}
+ return{W,H,o}}
