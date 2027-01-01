@@ -3,12 +3,13 @@
 // Not published, so assumed: how it comes closer (here: from below, as cargo ships go to the space station), all speeds and distances, how fast it pumps, and how hard its thrusters push.
 // What is real here: the way between the two is worked out from the pull of the Earth on each and from the tanker's own thrusters. Only its start is a gift: it appears where a tanker launched to meet you would be, a few kilometres behind and below in the same plane.
 export const SEP = 10.6, CARRY = 230e3, GIVE = 200e3, DRY = 150e3, PUMP = 170, SETTLE = .0015;
-const PUSH = 8e4, CAP = { far: 100, close: 10, look: 4, final: 5, soft: 1, settle: 5, flow: 20, drain: 5, part: 3, leave: 20 }, HOLD = 250, STOP = 30;
+/* CAP = how fast time may run at most: 20 while the two are close, because the ship turns along at up to 20 times and no more (turnStep in flight.js). PACE = what each step starts with, until somebody picks a speed by hand (m.mine) */
+const PUSH = 8e4, CAP = ph => ph === 'far' ? 100 : 20, PACE = { far: 100, close: 10, look: 4, final: 5, soft: 1, settle: 5, flow: 20, drain: 5, part: 3, leave: 20 }, HOLD = 250, STOP = 30;
 export const SAY = { far: 'On its way to you', close: 'Coming closer', look: 'Waiting, probes going out', final: 'Docking', soft: 'Latching', settle: 'Settling the liquid', flow: 'Pumping', drain: 'Emptying the lines', part: 'Letting go', leave: 'Flying away' };
 export function createMate({ s, grav, orbit, room, dot, cross, add, mul, len, unit, cl }) {
-  const m = { ph: 'far', t: 0, all: 0, d: null, u: null, n: null, b: null, w: [0, 0, 0], fuel: CARRY, given: 0, rate: 0, gas: 0, probes: 0, lock: false, fire: [0, 0, 0], push: [0, 0, 0], shown: 0, gap: 9e9, v: 0, off: 0, cap: 1, settle: false, over: false, tries: 0 }; let left = 2100, need = null, next = 0, on = false, pull = null;
+  const m = { ph: 'far', t: 0, all: 0, d: null, u: null, n: null, b: null, w: [0, 0, 0], fuel: CARRY, given: 0, rate: 0, gas: 0, probes: 0, lock: false, fire: [0, 0, 0], push: [0, 0, 0], shown: 0, gap: 9e9, v: 0, off: 0, cap: 1, mine: false, settle: false, over: false, tries: 0 }; let left = 2100, need = null, next = 0, on = false, pull = null;
   const frame = (r, v) => { const X = unit(r), h = cross(r, v), Z = unit(h); return { X, Y: cross(Z, X), Z, w: mul(Z, len(h) / dot(r, r)), n: len(h) / dot(r, r) }; }, out = (F, a) => add(add(mul(F.X, a[0]), F.Y, a[1]), F.Z, a[2]), into = (F, a) => [dot(a, F.X), dot(a, F.Y), dot(a, F.Z)], mass = () => DRY + m.fuel;
-  const say = (ph, note) => { m.ph = ph; m.t = 0; m.cap = CAP[ph]; s.warp = m.cap; if (note) s.note = note; };
+  const say = (ph, note) => { m.ph = ph; m.t = 0; m.cap = CAP(ph); s.warp = m.mine ? Math.min(s.warp, m.cap) : PACE[ph]; if (note) s.note = note; };
   // the speed that brings it from p to g in T seconds, both seen from the ship in the turning frame (Clohessy and Wiltshire's equations)
   const reach = (p, g, T, n) => { const c = Math.cos(n * T), q = Math.sin(n * T), a = q / n, b = 2 * (1 - c) / n, d = (4 * q - 3 * n * T) / n, x = g[0] - (4 - 3 * c) * p[0], y = g[1] - 6 * (q - n * T) * p[0] - p[1], D = a * d + b * b; return [(d * x - b * y) / D, (b * x + a * y) / D, (g[2] - c * p[2]) / a]; };
   { const F = frame(s.r, s.v), p = [-1200, -4200, 40]; m.d = out(F, p); m.u = add(out(F, [0, 1.5 * F.n * 1200, 0]), cross(F.w, m.d)); m.n = F.Y; m.b = mul(F.X, -1);
@@ -40,7 +41,7 @@ export function createMate({ s, grav, orbit, room, dot, cross, add, mul, len, un
       else if (m.ph === 'look') { m.probes = Math.min(1, m.probes + h / 25); if (m.t > 35 && steady && m.off < .3 && dot(m.n, A.y) > .9998) say('final'); }
       else if (m.ph === 'final') { if (!steady && m.gap > 1.5) { say('look', 'Your ship is turning. The tanker waits.'); } else if (m.gap <= .01) { if (m.off < .25 && dot(m.n, A.y) > .9986 && dot(m.b, A.z) > .9986) { m.lock = true; pull = add(m.d, A.z, -SEP); m.hit = m.v; const du = add(m.u, cross(s.w, m.d), -1), k2 = mass() / (mass() + DRY + s.fS); s.v = add(s.v, du, k2); s.rev++; say('soft', 'Contact, at ' + Math.round(m.v * 100) + ' cm/s. The probes sit in the receivers.'); } else { m.tries++; say('look', 'Not straight enough. The tanker backs off and tries again.'); } } }
       else if (m.ph === 'part') { m.probes = Math.max(0, m.probes - (m.gap > 2 ? h / 25 : 0)); if (m.gap > 4) say('leave'); }
-      else if (m.ph === 'leave') { m.probes = Math.max(0, m.probes - h / 25); if (m.gap > 90) m.cap = 1e4; if (len(m.d) > 700 || m.t > 2400) { m.over = true; s.warp = 1; } }
+      else if (m.ph === 'leave') { m.probes = Math.max(0, m.probes - h / 25); if (m.gap > 90) m.cap = 1e4; if (len(m.d) > 700 || m.t > 2400) { m.over = true; if (!m.mine) s.warp = 1; } }
     }
     m.d = add(m.d, m.u, h);
   };
