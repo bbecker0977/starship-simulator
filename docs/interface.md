@@ -64,4 +64,4 @@
 - The extra picture is only a small window or changed over on a phone, never half the screen.
 - Left out on phones: camera window, OBS, key list, face tracking.
 - **The Back button of a phone** closes what is open: start screen, star visit, map, tab, opened panel. In a flight it asks first, and a second time within 4 seconds ends the flight. With nothing open it leaves the page. The code is in `touch.js` (`popstate`); a new thing that covers the picture gets a place in `shut` there.
-- On an upright phone a scene moves to the part of the picture that no card covers (`SIDE.a`, `SIDE.b` in `touch.js`, `FRAMED` in `app/cameras.js`), and gets up to a quarter smaller. This holds for the cards of a scene, folded or open, and for the scorecard.
+- On an upright phone a scene moves to the part of the picture that no card covers (`SIDE.a`, `SIDE.b` in `touch.js`, `FRAMED` in `app/cameras.js`), and gets up to a quarter smaller. This holds for the cards of a scene, folded or open, and for the scorecard. The orbit map does the same above its panel (`midY` in `map.js`). Views that need another place on an upright phone ask for `TALL` in `app/cameras.js`.
